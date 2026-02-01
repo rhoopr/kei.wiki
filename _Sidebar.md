@@ -41,6 +41,7 @@
 - [[--threads-num|CLI‑threads-num]]
 - [[--max-retries|CLI‑max-retries]]
 - [[--retry-delay|CLI‑retry-delay]]
+- [[--no-progress-bar|CLI‑no-progress-bar]]
 - [[--dry-run|CLI‑dry-run]]
 
 **CLI Reference — Operational**

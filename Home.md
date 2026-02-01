@@ -49,6 +49,7 @@ Use `--dry-run` to preview what would be downloaded. Use `--auth-only` to verify
 | [`--threads-num`](CLI‑threads-num) | Concurrent downloads |
 | [`--max-retries`](CLI‑max-retries) | Retry limit per download |
 | [`--retry-delay`](CLI‑retry-delay) | Initial retry delay |
+| [`--no-progress-bar`](CLI‑no-progress-bar) | Disable progress bar |
 | [`--dry-run`](CLI‑dry-run) | Preview without writing files |
 
 ### Operational

@@ -28,9 +28,16 @@ Every download is verified against the SHA256 checksum provided by iCloud. Both 
 
 Downloads write to a temporary `.part` file, then atomically rename to the final path. This prevents partial files from appearing in the download directory.
 
+## Progress Bar
+
+A progress bar tracks downloads in real time, showing the number of assets processed out of the total. It auto-hides when stdout is not a TTY (e.g., cron jobs or piped output) or when [`--no-progress-bar`](CLI‑no-progress-bar) is set.
+
+The total is based on photo count. Each photo can produce multiple files (live photo MOVs, RAW alternates), so the counter may slightly overshoot the total. This matches the Python icloudpd behavior.
+
 ## Related Flags
 
 - [`--threads-num`](CLI‑threads-num)
 - [`--max-retries`](CLI‑max-retries)
 - [`--retry-delay`](CLI‑retry-delay)
+- [`--no-progress-bar`](CLI‑no-progress-bar)
 - [`--dry-run`](CLI‑dry-run)

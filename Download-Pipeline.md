@@ -32,7 +32,7 @@ Downloads write to a temporary `.part` file, then atomically rename to the final
 
 A progress bar tracks downloads in real time, showing the number of assets processed out of the total. It auto-hides when stdout is not a TTY (e.g., cron jobs or piped output) or when [`--no-progress-bar`](CLI‑no-progress-bar) is set.
 
-The total is based on photo count. Each photo can produce multiple files (live photo MOVs, RAW alternates), so the counter may slightly overshoot the total. This matches the Python icloudpd behavior.
+The total is based on photo count. Each photo can produce multiple files (live photo MOVs, RAW alternates), so the counter may slightly overshoot the total..
 
 ## Related Flags
 

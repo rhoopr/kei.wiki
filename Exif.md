@@ -14,8 +14,6 @@ When [`--set-exif-datetime`](CLI‑set-exif-datetime) is enabled, icloudpd-rs ch
 - `DateTimeOriginal` (tag 36867) — original capture date
 - `DateTimeDigitized` (tag 36868) — digitization date
 
-This matches the behavior of the Python icloudpd.
-
 This is useful for:
 
 - Screenshots that lack EXIF data

@@ -8,7 +8,13 @@ After downloading a JPEG file, the `DateTimeOriginal` EXIF tag is read. If prese
 
 ## Writing EXIF Dates
 
-When [`--set-exif-datetime`](CLI‑set-exif-datetime) is enabled, icloudpd-rs checks each downloaded JPEG for the `DateTimeOriginal` tag (EXIF tag 36867). If the tag is missing, the asset's iCloud creation date is written into it.
+When [`--set-exif-datetime`](CLI‑set-exif-datetime) is enabled, icloudpd-rs checks each downloaded JPEG for the `DateTimeOriginal` tag (EXIF tag 36867). If the tag is missing, the asset's iCloud creation date is written into all three standard EXIF date tags:
+
+- `DateTime` (tag 306) — file modification date
+- `DateTimeOriginal` (tag 36867) — original capture date
+- `DateTimeDigitized` (tag 36868) — digitization date
+
+This matches the behavior of the Python icloudpd.
 
 This is useful for:
 
@@ -19,11 +25,6 @@ This is useful for:
 ### Supported Formats
 
 EXIF writing currently applies to JPEG files only. HEIC files are not modified.
-
-### Current Limitations
-
-- Only the `DateTimeOriginal` tag (36867) is written. The Python version also writes `DateTime` (306) and `DateTimeDigitized` (36868) — this is planned.
-- The `little_exif` crate used for writing has a known issue where writes may silently fail to persist. This is under investigation.
 
 ## File Modification Time
 

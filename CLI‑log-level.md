@@ -10,7 +10,7 @@ icloudpd-rs -u my@email.address -d /photos --log-level info
 
 ## Details
 
-- **Default**: `debug`
+- **Default**: `error`
 - **Type**: Enum
 - **Values**: `debug`, `info`, `error`
 

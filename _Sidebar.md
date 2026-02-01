@@ -1,0 +1,49 @@
+**Features**
+
+- [[Authentication]]
+- [[Download Pipeline|Download-Pipeline]]
+- [[Live Photos|Live-Photos]]
+- [[Content Filtering|Content-Filtering]]
+- [[Retry & Resilience|Retry]]
+- [[Watch Mode|Watch-Mode]]
+- [[EXIF Handling|Exif]]
+- [[Folder Structure|Folder-Structure]]
+
+**CLI Reference — Authentication**
+
+- [[--username|CLI‑username]]
+- [[--password|CLI‑password]]
+- [[--auth-only|CLI‑auth-only]]
+- [[--domain|CLI‑domain]]
+- [[--cookie-directory|CLI‑cookie-directory]]
+
+**CLI Reference — Content Selection**
+
+- [[--album|CLI‑album]]
+- [[--list-albums|CLI‑list-albums]]
+- [[--list-libraries|CLI‑list-libraries]]
+- [[--recent|CLI‑recent]]
+- [[--skip-videos|CLI‑skip-videos]]
+- [[--skip-photos|CLI‑skip-photos]]
+- [[--skip-live-photos|CLI‑skip-live-photos]]
+- [[--skip-created-before|CLI‑skip-created-before]]
+- [[--skip-created-after|CLI‑skip-created-after]]
+
+**CLI Reference — Download Options**
+
+- [[--directory|CLI‑directory]]
+- [[--size|CLI‑size]]
+- [[--align-raw|CLI‑align-raw]]
+- [[--live-photo-size|CLI‑live-photo-size]]
+- [[--live-photo-mov-filename-policy|CLI‑live-photo-mov-filename-policy]]
+- [[--folder-structure|CLI‑folder-structure]]
+- [[--set-exif-datetime|CLI‑set-exif-datetime]]
+- [[--threads-num|CLI‑threads-num]]
+- [[--max-retries|CLI‑max-retries]]
+- [[--retry-delay|CLI‑retry-delay]]
+- [[--dry-run|CLI‑dry-run]]
+
+**CLI Reference — Operational**
+
+- [[--watch-with-interval|CLI‑watch-with-interval]]
+- [[--log-level|CLI‑log-level]]

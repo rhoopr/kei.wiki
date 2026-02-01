@@ -1,1 +1,72 @@
-Welcome to the icloudpd-rs wiki!
+# icloudpd-rs Documentation
+
+## Getting Started
+
+```sh
+cargo build --release
+./target/release/icloudpd-rs --username my@email.address --directory /photos
+```
+
+Use `--dry-run` to preview what would be downloaded. Use `--auth-only` to verify credentials without starting a download.
+
+## CLI Reference
+
+### Authentication
+
+| Flag | Description |
+|------|-------------|
+| [`-u, --username`](CLI‑username) | Apple ID email |
+| [`-p, --password`](CLI‑password) | iCloud password |
+| [`--auth-only`](CLI‑auth-only) | Authenticate without downloading |
+| [`--domain`](CLI‑domain) | iCloud region (com or cn) |
+| [`--cookie-directory`](CLI‑cookie-directory) | Session storage path |
+
+### Content Selection
+
+| Flag | Description |
+|------|-------------|
+| [`-a, --album`](CLI‑album) | Album(s) to download |
+| [`-l, --list-albums`](CLI‑list-albums) | List available albums |
+| [`--list-libraries`](CLI‑list-libraries) | List available libraries |
+| [`--recent`](CLI‑recent) | Download only N most recent photos |
+| [`--skip-videos`](CLI‑skip-videos) | Don't download videos |
+| [`--skip-photos`](CLI‑skip-photos) | Don't download photos |
+| [`--skip-live-photos`](CLI‑skip-live-photos) | Don't download live photos |
+| [`--skip-created-before`](CLI‑skip-created-before) | Skip assets before a date |
+| [`--skip-created-after`](CLI‑skip-created-after) | Skip assets after a date |
+
+### Download Options
+
+| Flag | Description |
+|------|-------------|
+| [`-d, --directory`](CLI‑directory) | Local download directory |
+| [`--size`](CLI‑size) | Image size variant |
+| [`--align-raw`](CLI‑align-raw) | RAW/JPEG alignment policy |
+| [`--live-photo-size`](CLI‑live-photo-size) | Live photo MOV size variant |
+| [`--live-photo-mov-filename-policy`](CLI‑live-photo-mov-filename-policy) | MOV filename style |
+| [`--folder-structure`](CLI‑folder-structure) | Date-based folder template |
+| [`--set-exif-datetime`](CLI‑set-exif-datetime) | Write EXIF tags |
+| [`--threads-num`](CLI‑threads-num) | Concurrent downloads |
+| [`--max-retries`](CLI‑max-retries) | Retry limit per download |
+| [`--retry-delay`](CLI‑retry-delay) | Initial retry delay |
+| [`--dry-run`](CLI‑dry-run) | Preview without writing files |
+
+### Operational
+
+| Flag | Description |
+|------|-------------|
+| [`--watch-with-interval`](CLI‑watch-with-interval) | Continuous sync mode |
+| [`--log-level`](CLI‑log-level) | Log verbosity |
+
+## Features
+
+| Topic | Description |
+|-------|-------------|
+| [Authentication & 2FA](Authentication) | SRP-6a, trusted device codes, session persistence |
+| [Download Pipeline](Download-Pipeline) | Streaming, resumable, concurrent downloads |
+| [Live Photos](Live-Photos) | MOV companion file handling |
+| [Content Filtering](Content-Filtering) | Media type, date range, album filters |
+| [Retry & Resilience](Retry) | Exponential backoff, checksum verification |
+| [Watch Mode](Watch-Mode) | Continuous sync with interval |
+| [EXIF Handling](Exif) | Date tag reading and writing |
+| [Folder Structure](Folder-Structure) | Date-based directory organization |

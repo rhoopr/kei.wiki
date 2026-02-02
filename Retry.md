@@ -8,8 +8,10 @@ Errors are classified as transient or permanent:
 
 | Type | Examples | Retried? |
 |------|----------|----------|
-| Transient | HTTP 5xx, 429 (rate limit), timeouts, connection resets | Yes |
-| Permanent | HTTP 4xx, checksum mismatch, missing asset | No |
+| Transient | HTTP 5xx, 429 (rate limit), timeouts, connection resets, checksum mismatch | Yes |
+| Permanent | HTTP 4xx (except 429), disk I/O errors | No |
+
+Checksum mismatches are treated as transient because they typically indicate a truncated transfer or expired CDN URL, not actual data corruption.
 
 ## Exponential Backoff
 

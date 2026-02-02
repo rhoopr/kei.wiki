@@ -25,7 +25,7 @@ The Python `{:%Y/%m/%d}` syntax is also accepted for compatibility with existing
 
 ## Filename Handling
 
-Within each folder, filenames are preserved from iCloud. Special characters that are invalid on the local filesystem are sanitized. Duplicate filenames within the same folder are handled by the deduplication policy (size-based suffix by default).
+Within each folder, filenames are preserved from iCloud. Characters that are invalid on the local filesystem (`/\:*?"<>|`) are stripped.
 
 ## Compatibility with Python Version
 

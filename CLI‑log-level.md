@@ -12,10 +12,10 @@ icloudpd-rs -u my@email.address -d /photos --log-level info
 
 - **Default**: `error`
 - **Type**: Enum
-- **Values**: `debug`, `info`, `error`
+- **Values**: `error`, `info`, `debug`
 
 | Level | Output |
 |-------|--------|
-| `debug` | Everything — API calls, response details, per-file progress |
+| `error` | Only failures (default) |
 | `info` | Downloads, skips, authentication events |
-| `error` | Only failures |
+| `debug` | Everything — API calls, response details, per-file progress |

@@ -18,7 +18,7 @@ The flow:
 
 After SRP authentication, Apple may require a 2FA code. icloudpd-rs supports trusted device codes — a 6-digit code is pushed to your other Apple devices, and you enter it at the prompt.
 
-Once verified, the session can be trusted so that future runs don't require 2FA again (subject to Apple's trust expiry).
+Once verified, the session can be trusted so that future runs don't require 2FA again. Apple controls trust token lifetime server-side and can invalidate tokens at any time.
 
 > [!NOTE]
 > SMS-based 2FA is not yet supported. See the project roadmap for planned features.
@@ -32,10 +32,6 @@ Files are written with `0o600` permissions. Corrupt files are detected and recov
 ### Lock Files
 
 A per-account lock file (`{cookie_dir}/{username}.lock`) prevents multiple icloudpd-rs instances from running against the same account simultaneously. The lock is advisory and held for the lifetime of the process. If a second instance is started for the same account, it fails immediately with an error message.
-
-### Trust Token Expiry Warnings
-
-Apple trust tokens last approximately 30 days. icloudpd-rs tracks when the trust token was last updated and logs a warning when it's within 7 days of expected expiry. This gives you time to re-authenticate (`--auth-only`) before the token lapses.
 
 ### Proactive Session Refresh
 

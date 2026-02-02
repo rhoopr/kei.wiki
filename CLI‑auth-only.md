@@ -17,4 +17,4 @@ Useful for:
 
 - Verifying your credentials work before a long download
 - Completing 2FA setup and establishing a trusted session
-- Refreshing an expiring session token without triggering downloads
+- Re-establishing a session if Apple has invalidated the trust token

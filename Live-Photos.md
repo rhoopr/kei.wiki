@@ -28,6 +28,10 @@ Replaces the extension with `.MOV`:
 | HEIC | `IMG_1234.HEIC` | `IMG_1234.MOV` |
 | JPEG | `IMG_1234.JPG` | `IMG_1234.MOV` |
 
+## MOV Collision Handling
+
+If a regular video already exists at the same path as a live photo companion MOV, icloudpd-rs detects the collision by comparing file sizes. When the sizes differ (indicating a different file), the companion MOV is saved with the asset ID appended before the extension — for example, `IMG_0001-ASSET_ID.MOV`. If the sizes match, the file is assumed to be already downloaded and is skipped.
+
 ## MOV Size
 
 The MOV video quality can be controlled independently from the still image using [`--live-photo-size`](CLI‑live-photo-size). Options are `original`, `medium`, and `thumb`.

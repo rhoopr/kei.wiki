@@ -24,6 +24,12 @@ After the main download pass, any failed downloads get a second attempt. The cle
 
 Every download is verified against the SHA256 checksum provided by iCloud. Both Apple's 32-byte raw format and 33-byte prefixed format are handled.
 
+## Graceful Shutdown
+
+When a shutdown signal is received (Ctrl+C, SIGTERM, SIGHUP), the pipeline finishes any downloads already in flight, then stops processing new ones. Partial `.part` files from interrupted downloads are preserved and resumed on the next run via HTTP Range requests.
+
+A second signal force-exits immediately.
+
 ## Atomic Writes
 
 Downloads write to a temporary `.part` file, then atomically rename to the final path. This prevents partial files from appearing in the download directory.

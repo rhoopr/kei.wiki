@@ -11,17 +11,25 @@ icloudpd-rs -u my@email.address -d /photos --watch-with-interval 3600
 
 ## How It Works
 
-After completing a full download pass (enumerate → filter → download), the process sleeps for the specified number of seconds, then starts a new pass. This repeats indefinitely until the process is killed.
+After completing a full download pass (enumerate → filter → download), the process sleeps for the specified number of seconds, then starts a new pass. This repeats indefinitely until stopped by a shutdown signal (Ctrl+C, SIGTERM, or SIGHUP).
 
 Each cycle performs a full enumeration from the API. Files that already exist locally are skipped based on filename presence.
+
+## Graceful Shutdown
+
+Sending Ctrl+C, SIGTERM, or SIGHUP during a watch mode cycle will:
+
+1. Finish any in-flight downloads (partial `.part` files are kept for resume)
+2. Skip remaining queued downloads
+3. Exit cleanly
+
+If the signal arrives during the sleep interval between cycles, the sleep is interrupted and the process exits immediately. A second signal at any point force-exits the process.
 
 ## Current Limitations
 
 Watch mode works but has several known gaps:
 
-- **No signal handling** — Ctrl+C or SIGTERM kills the process immediately, potentially leaving orphaned `.part` files or corrupt session state
 - **No album refresh** — Albums are fetched once at startup and reused across all iterations. New albums created in iCloud won't appear until restart
-- **No session refresh** — The authentication session is not re-validated between cycles. If the session expires, downloads will fail until the process is restarted
 - **No systemd/launchd integration** — No PID file, no `sd_notify`, no readiness signaling
 
 These are planned improvements.

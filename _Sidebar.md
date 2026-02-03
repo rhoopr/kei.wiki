@@ -37,6 +37,7 @@
 - [[--live-photo-size|CLI‑live-photo-size]]
 - [[--live-photo-mov-filename-policy|CLI‑live-photo-mov-filename-policy]]
 - [[--folder-structure|CLI‑folder-structure]]
+- [[--file-match-policy|CLI‑file-match-policy]]
 - [[--set-exif-datetime|CLI‑set-exif-datetime]]
 - [[--threads-num|CLI‑threads-num]]
 - [[--max-retries|CLI‑max-retries]]

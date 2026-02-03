@@ -41,6 +41,15 @@ When a shutdown signal is received (Ctrl+C, SIGTERM, SIGHUP), the pipeline finis
 
 A second signal force-exits immediately.
 
+## File Collision Handling
+
+When multiple iCloud assets share the same filename (common with generic names like `IMG_0001.jpg`), the default [`--file-match-policy`](CLI‑file-match-policy) (`name-size-dedup-with-suffix`) ensures both files are preserved:
+
+- If a file exists with the **same size**, it's considered already downloaded and skipped
+- If a file exists with a **different size**, the new file is saved with a size suffix (e.g., `photo-12345.jpg`)
+
+This matches Python icloudpd's behavior and ensures no photos are silently skipped due to filename collisions.
+
 ## Atomic Writes
 
 Downloads write to a temporary `.part` file, then atomically rename to the final path. This prevents partial files from appearing in the download directory.
@@ -58,5 +67,6 @@ The total is based on photo count. Each photo can produce multiple files (live p
 - [`--threads-num`](CLI‑threads-num)
 - [`--max-retries`](CLI‑max-retries)
 - [`--retry-delay`](CLI‑retry-delay)
+- [`--file-match-policy`](CLI‑file-match-policy)
 - [`--no-progress-bar`](CLI‑no-progress-bar)
 - [`--dry-run`](CLI‑dry-run)

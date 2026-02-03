@@ -37,6 +37,22 @@ A per-account lock file (`{cookie_dir}/{username}.lock`) prevents multiple iclou
 
 In watch mode (`--watch-with-interval`), the session is validated before each download cycle. If the session has expired, icloudpd-rs automatically re-authenticates using the stored password or prompts for credentials. This prevents long-running syncs from failing silently due to expired sessions.
 
+### Mid-Sync Session Recovery
+
+Apple can invalidate a session at any time, including during an active download. When this happens, downloads start failing with HTTP 401 or 403 errors.
+
+icloudpd-rs detects these auth errors during downloads and automatically triggers re-authentication:
+
+1. After 3 consecutive auth errors, the download pass is paused
+2. The session is re-validated and re-authenticated if needed
+3. The download pass resumes from where it left off (already-downloaded files are skipped)
+4. Up to 3 re-authentication attempts are made before giving up
+
+This ensures large syncs (which can run for hours) survive session invalidation without manual intervention.
+
+> [!NOTE]
+> In headless mode (non-interactive stdin), 2FA prompts won't work. If re-authentication requires 2FA, you'll see a message suggesting to run `icloudpd-rs --auth-only` interactively first, then restart the sync.
+
 ### Cookie Expiry
 
 Cookies with past expiry dates are pruned on load and skipped when persisting new Set-Cookie headers. This prevents stale cookies from accumulating in the cookie jar.

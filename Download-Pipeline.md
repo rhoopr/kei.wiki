@@ -31,6 +31,12 @@ Resume hashing uses a 256KB buffer for fast re-verification of large partial fil
 
 After the main download pass, any failed downloads get a second attempt. The cleanup pass re-fetches CDN URLs from iCloud before retrying, which fixes failures caused by expired download URLs on large files.
 
+## Session Recovery
+
+If Apple invalidates the session mid-sync (common on very large libraries that run for hours), downloads start failing with HTTP 401/403 errors. The pipeline detects these auth errors and, after a threshold is reached, pauses downloads and triggers automatic re-authentication.
+
+Once re-authenticated, the download pass resumes. Already-downloaded files are naturally skipped, so progress isn't lost. See [Authentication](Authentication#mid-sync-session-recovery) for details.
+
 ## Checksum Verification
 
 Every download is verified against the SHA256 checksum provided by iCloud. Both Apple's 32-byte raw format and 33-byte prefixed format are handled.

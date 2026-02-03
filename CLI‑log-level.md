@@ -5,17 +5,20 @@ Controls log output verbosity.
 ## Usage
 
 ```sh
-icloudpd-rs -u my@email.address -d /photos --log-level info
+icloudpd-rs -u my@email.address -d /photos --log-level warn
 ```
 
 ## Details
 
-- **Default**: `error`
+- **Default**: `info`
 - **Type**: Enum
-- **Values**: `error`, `info`, `debug`
+- **Values**: `error`, `warn`, `info`, `debug`
 
 | Level | Output |
 |-------|--------|
-| `error` | Only failures (default) |
-| `info` | Downloads, skips, authentication events |
-| `debug` | Everything — API calls, response details, per-file progress |
+| `error` | Only failures |
+| `warn` | Failures and retry warnings |
+| `info` | Downloads, summaries, authentication events, retries (default) |
+| `debug` | Everything — API calls, response details, per-file sizes |
+
+The `RUST_LOG` environment variable overrides this flag when set.

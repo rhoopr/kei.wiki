@@ -4,7 +4,7 @@ icloudpd-rs uses a streaming, concurrent download architecture designed for larg
 
 ## Streaming Enumeration
 
-Assets flow from the iCloud API directly into the download pipeline. The API is paginated, and while one page of results is being downloaded, the next page is being fetched. This eliminates the multi-minute startup delay that the Python version experiences on large libraries.
+Assets flow from the iCloud API directly into the download pipeline. The API is paginated, and while one page of results is being downloaded, the next page is being fetched. Downloads begin as soon as the first page of photos is returned, without waiting to count the total library size first.
 
 For a library with 100k+ photos, downloads begin within seconds of authentication completing.
 

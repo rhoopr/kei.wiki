@@ -9,6 +9,39 @@ cargo build --release
 
 Use `--dry-run` to preview what would be downloaded. Use `--auth-only` to verify credentials without starting a download.
 
+## Commands
+
+icloudpd-rs uses subcommands for different operations. Running without a subcommand defaults to `sync`.
+
+| Command | Description |
+|---------|-------------|
+| `sync` | Download photos from iCloud (default) |
+| `status` | Show sync status and database summary |
+| `retry-failed` | Reset failed downloads to pending and re-sync |
+| `reset-state` | Delete the state database and start fresh |
+| `import-existing` | Import existing local files into the state database |
+| `verify` | Verify downloaded files exist and optionally check checksums |
+
+```sh
+# These are equivalent
+icloudpd-rs --username my@email.address --directory /photos
+icloudpd-rs sync --username my@email.address --directory /photos
+
+# Check sync status
+icloudpd-rs status --username my@email.address
+
+# List failed downloads
+icloudpd-rs status --username my@email.address --failed
+
+# Retry failed downloads
+icloudpd-rs retry-failed --username my@email.address --directory /photos
+
+# Verify files exist and checksums match
+icloudpd-rs verify --username my@email.address --checksums
+```
+
+See [State Tracking](State-Tracking) for details on how the database works.
+
 ## CLI Reference
 
 ### Authentication
@@ -45,6 +78,7 @@ Use `--dry-run` to preview what would be downloaded. Use `--auth-only` to verify
 | [`--live-photo-size`](CLI‑live-photo-size) | Live photo MOV size variant |
 | [`--live-photo-mov-filename-policy`](CLI‑live-photo-mov-filename-policy) | MOV filename style |
 | [`--folder-structure`](CLI‑folder-structure) | Date-based folder template |
+| [`--file-match-policy`](CLI‑file-match-policy) | File deduplication policy |
 | [`--set-exif-datetime`](CLI‑set-exif-datetime) | Write EXIF tags |
 | [`--threads-num`](CLI‑threads-num) | Concurrent downloads |
 | [`--max-retries`](CLI‑max-retries) | Retry limit per download |
@@ -63,6 +97,7 @@ Use `--dry-run` to preview what would be downloaded. Use `--auth-only` to verify
 
 | Topic | Description |
 |-------|-------------|
+| [State Tracking](State-Tracking) | SQLite database for sync state and resume |
 | [Authentication & 2FA](Authentication) | SRP-6a, trusted device codes, session persistence |
 | [Download Pipeline](Download-Pipeline) | Streaming, resumable, concurrent downloads |
 | [Live Photos](Live-Photos) | MOV companion file handling |

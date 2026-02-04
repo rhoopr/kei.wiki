@@ -13,7 +13,7 @@ icloudpd-rs -u my@email.address -d /photos --watch-with-interval 3600
 
 After completing a full download pass (enumerate → filter → download), the process sleeps for the specified number of seconds, then starts a new pass. This repeats indefinitely until stopped by a shutdown signal (Ctrl+C, SIGTERM, or SIGHUP).
 
-Each cycle performs a full enumeration from the API. Files that already exist locally are skipped based on filename presence.
+Each cycle performs a full enumeration from the API. Assets already marked as downloaded in the [state database](State-Tracking) are skipped.
 
 ## Graceful Shutdown
 

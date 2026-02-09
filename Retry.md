@@ -53,7 +53,7 @@ These use the same backoff strategy.
 After all downloads complete, a summary is printed with:
 
 - Total assets processed
-- Successful downloads
+- Successful downloads (with EXIF failure count if any occurred)
 - Failed downloads
 - Elapsed time
 

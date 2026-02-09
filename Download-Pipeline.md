@@ -27,6 +27,8 @@ If a download is interrupted, the partially downloaded `.part` file is kept. On 
 
 Resume hashing uses a 256KB buffer for fast re-verification of large partial files.
 
+If the server does not support Range requests and returns HTTP 200 instead of 206, the download restarts from the beginning. This is logged at info level so you can see when a resume was reset.
+
 ## Two-Phase Cleanup
 
 After the main download pass, any failed downloads get a second attempt. The cleanup pass re-fetches CDN URLs from iCloud before retrying, which fixes failures caused by expired download URLs on large files.
@@ -39,7 +41,7 @@ Once re-authenticated, the download pass resumes. Already-downloaded files are n
 
 ## Checksum Verification
 
-Every download is verified against the SHA256 checksum provided by iCloud. Both Apple's 32-byte raw format and 33-byte prefixed format are handled.
+Every download is verified against the SHA256 checksum provided by iCloud. Both Apple's 32-byte raw format and 33-byte prefixed format are handled. If an unknown checksum format is encountered (neither 32 nor 33 bytes), a warning is logged and verification is skipped rather than silently passing.
 
 ## Graceful Shutdown
 
@@ -55,6 +57,10 @@ When multiple iCloud assets share the same filename (common with generic names l
 - If a file exists with a **different size**, the new file is saved with a size suffix (e.g., `photo-12345.jpg`)
 
 This matches Python icloudpd's behavior and ensures no photos are silently skipped due to filename collisions.
+
+### AM/PM Filename Variants
+
+macOS screenshots include time-of-day in the filename, with the AM/PM separator varying by locale: a regular space (`1.40.01 PM`), a narrow no-break space U+202F (`1.40.01 PM`), or no space (`1.40.01PM`). icloudpd-rs normalizes these variants when checking for existing files, so a screenshot downloaded with one locale setting won't be re-downloaded after switching locales.
 
 ## Atomic Writes
 

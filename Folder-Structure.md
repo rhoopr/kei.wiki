@@ -27,6 +27,15 @@ The Python `{:%Y/%m/%d}` syntax is also accepted for compatibility with existing
 
 Within each folder, filenames are preserved from iCloud. Characters that are invalid on the local filesystem (`/\:*?"<>|`) are stripped.
 
+## Album Name Sanitization
+
+When downloading from specific albums, album names are used as directory components. These are sanitized to prevent path traversal attacks or invalid directories:
+
+- Directory traversal sequences (`..`) are replaced with `_`
+- Leading/trailing dots and spaces are stripped
+- Windows reserved names (`CON`, `NUL`, `PRN`, `COM1`–`COM9`, `LPT1`–`LPT9`) are prefixed with `_`
+- Invalid filesystem characters are removed
+
 ## Compatibility with Python Version
 
 The Rust version produces identical folder paths when using the same template string. If you're migrating from the Python version with the default folder structure, your existing directory layout will be preserved.

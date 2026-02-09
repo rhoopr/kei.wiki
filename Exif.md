@@ -24,6 +24,10 @@ This is useful for:
 
 EXIF writing currently applies to JPEG files only. HEIC files are not modified.
 
+### Failure Tracking
+
+EXIF failures (read errors, write errors) are logged per-file as warnings and counted across the sync session. The download summary includes the count when any EXIF operations failed — for example: `10 downloaded (2 EXIF failures), 0 failed`. The download itself is still considered successful; only the EXIF metadata was not applied.
+
 ## File Modification Time
 
 Regardless of the `--set-exif-datetime` flag, the file modification time is always synced to the asset's creation date from iCloud. This ensures correct chronological ordering in file managers.

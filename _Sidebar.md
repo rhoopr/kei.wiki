@@ -21,6 +21,7 @@
 **CLI Reference — Content Selection**
 
 - [[--album|CLI‑album]]
+- [[--library|CLI‑library]]
 - [[--list-albums|CLI‑list-albums]]
 - [[--list-libraries|CLI‑list-libraries]]
 - [[--recent|CLI‑recent]]
@@ -34,11 +35,13 @@
 
 - [[--directory|CLI‑directory]]
 - [[--size|CLI‑size]]
+- [[--force-size|CLI‑force-size]]
 - [[--align-raw|CLI‑align-raw]]
 - [[--live-photo-size|CLI‑live-photo-size]]
 - [[--live-photo-mov-filename-policy|CLI‑live-photo-mov-filename-policy]]
 - [[--folder-structure|CLI‑folder-structure]]
 - [[--file-match-policy|CLI‑file-match-policy]]
+- [[--keep-unicode-in-filenames|CLI‑keep-unicode-in-filenames]]
 - [[--set-exif-datetime|CLI‑set-exif-datetime]]
 - [[--threads-num|CLI‑threads-num]]
 - [[--max-retries|CLI‑max-retries]]

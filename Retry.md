@@ -48,6 +48,19 @@ Retries apply not just to downloads but also to API calls:
 
 These use the same backoff strategy.
 
+## CloudKit Server Errors
+
+CloudKit sometimes returns success HTTP status codes (200) but embeds error codes in the JSON response body. icloudpd-rs detects these server-side errors and retries them automatically:
+
+| Error Code | Meaning |
+|------------|---------|
+| `TRY_AGAIN_LATER` | General server overload |
+| `CAS_OP_LOCK` | Concurrent access conflict |
+| `RETRY_LATER` | Throttle signal |
+| `THROTTLED` | Rate limiting |
+
+These errors are most common during photo enumeration of large libraries, where they can cause silent page loss if not retried. The same exponential backoff strategy is used.
+
 ## Download Summary
 
 After all downloads complete, a summary is printed with:

@@ -57,6 +57,25 @@ This ensures large syncs (which can run for hours) survive session invalidation 
 
 Cookies with past expiry dates are pruned on load and skipped when persisting new Set-Cookie headers. This prevents stale cookies from accumulating in the cookie jar.
 
+## Advanced Data Protection (ADP)
+
+Apple's [Advanced Data Protection](https://support.apple.com/en-us/108756) encrypts iCloud data end-to-end, which prevents third-party tools (including icloudpd-rs) from accessing iCloud Photos via the CloudKit API.
+
+When ADP is enabled, icloudpd-rs detects the incompatibility during zone discovery and displays a clear error message:
+
+```
+iCloud Photos service is not activated for this account.
+
+This usually means Advanced Data Protection (ADP) is enabled.
+icloudpd-rs cannot access photos when ADP is active because
+the data is end-to-end encrypted.
+
+To use icloudpd-rs, disable ADP in:
+  Settings → Apple ID → iCloud → Advanced Data Protection
+```
+
+The detection covers multiple CloudKit error responses: `ZONE_NOT_FOUND`, `AUTHENTICATION_FAILED`, `ACCESS_DENIED`, and `private db access disabled`.
+
 ## Related Flags
 
 - [`--username`](CLI‑username)

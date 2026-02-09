@@ -36,6 +36,10 @@ If a regular video already exists at the same path as a live photo companion MOV
 
 The MOV video quality can be controlled independently from the still image using [`--live-photo-size`](CLI‑live-photo-size). Options are `original`, `medium`, and `thumb`.
 
+## Dedup Suffix Consistency
+
+When two live photos share the same base filename and size-based deduplication adds a suffix to the HEIC (e.g., `IMG_1234-12345.HEIC`), the MOV companion now derives from the deduped HEIC name (`IMG_1234-12345_HEVC.MOV`). This keeps the pair visually matched on disk.
+
 ## Skipping Live Photos
 
 Use [`--skip-live-photos`](CLI‑skip-live-photos) to download only the still images without the MOV companions. This does not affect standalone videos — use [`--skip-videos`](CLI‑skip-videos) for that.

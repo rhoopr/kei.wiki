@@ -16,14 +16,10 @@ icloudpd-rs -u my@email.address -d /photos --watch-with-interval 3600
 
 After completing a download pass, waits the specified number of seconds, then runs the entire download cycle again. Runs indefinitely until interrupted.
 
-> [!WARNING]
-> Current limitations in watch mode:
-> - No signal handling — Ctrl+C may leave orphaned `.part` files
-> - Albums are fetched once and not refreshed between iterations
-> - Session is not re-validated between cycles
->
-> These are planned improvements. See [Watch Mode](Watch-Mode) for details.
+Watch mode re-resolves albums each cycle (so new albums are discovered), re-validates the session before each pass, handles graceful shutdown on Ctrl+C/SIGTERM, and tolerates partial failures without exiting.
 
 ## See Also
 
 - [Watch Mode](Watch-Mode)
+- [`--notify-systemd`](CLI‑notify-systemd)
+- [`--pid-file`](CLI‑pid-file)

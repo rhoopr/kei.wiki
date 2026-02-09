@@ -25,15 +25,51 @@ Sending Ctrl+C, SIGTERM, or SIGHUP during a watch mode cycle will:
 
 If the signal arrives during the sleep interval between cycles, the sleep is interrupted and the process exits immediately. A second signal at any point force-exits the process.
 
-## Current Limitations
+## Album Refresh
 
-Watch mode works but has several known gaps:
+Albums are re-resolved at the start of each watch cycle. If you create a new album in iCloud, it will be discovered on the next cycle without restarting the daemon.
 
-- **No album refresh** — Albums are fetched once at startup and reused across all iterations. New albums created in iCloud won't appear until restart
-- **No systemd/launchd integration** — No PID file, no `sd_notify`, no readiness signaling
+## Error Tolerance
 
-These are planned improvements.
+When a download cycle ends with partial failures (some files downloaded, some failed), watch mode logs a warning and continues to the next cycle instead of exiting. Transient failures are expected in long-running sessions — the next cycle retries failed assets automatically via the state database.
+
+Only a complete failure (no files downloaded at all) causes the daemon to exit.
+
+## systemd Integration
+
+On Linux, use [`--notify-systemd`](CLI‑notify-systemd) to integrate with systemd's service manager. icloudpd-rs sends:
+
+- `READY=1` after authentication completes
+- `STATUS=` with cycle progress updates
+- `STOPPING=1` on shutdown
+- `WATCHDOG=1` heartbeats (if `WatchdogSec=` is configured)
+
+Use [`--pid-file`](CLI‑pid-file) to write a PID file for service managers that need it.
+
+### Example systemd unit
+
+```ini
+[Unit]
+Description=icloudpd-rs photo sync
+After=network-online.target
+
+[Service]
+Type=notify
+ExecStart=/usr/local/bin/icloudpd-rs \
+    --username my@email.address \
+    --directory /photos \
+    --watch-with-interval 3600 \
+    --notify-systemd \
+    --pid-file /run/icloudpd-rs.pid
+Restart=on-failure
+WatchdogSec=7200
+
+[Install]
+WantedBy=multi-user.target
+```
 
 ## Related Flags
 
 - [`--watch-with-interval`](CLI‑watch-with-interval)
+- [`--notify-systemd`](CLI‑notify-systemd)
+- [`--pid-file`](CLI‑pid-file)

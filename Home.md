@@ -94,6 +94,9 @@ See [State Tracking](State-Tracking) for details on how the database works.
 | Flag | Description |
 |------|-------------|
 | [`--watch-with-interval`](CLI‑watch-with-interval) | Continuous sync mode |
+| [`--notify-systemd`](CLI‑notify-systemd) | systemd sd_notify integration |
+| [`--pid-file`](CLI‑pid-file) | Write PID file for service managers |
+| [`--temp-suffix`](CLI‑temp-suffix) | Temp file suffix for partial downloads |
 | [`--log-level`](CLI‑log-level) | Log verbosity |
 
 ## Features

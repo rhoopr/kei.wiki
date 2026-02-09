@@ -23,11 +23,19 @@ API calls (authentication, album enumeration) continue to use a 30s total timeou
 
 ## Resumable Downloads
 
-If a download is interrupted, the partially downloaded `.part` file is kept. On the next run, the existing bytes are verified and the download resumes from where it left off using HTTP Range requests. The final SHA256 checksum covers the entire file (existing + new bytes).
+If a download is interrupted, the partially downloaded temp file is kept. On the next run, the existing bytes are verified and the download resumes from where it left off using HTTP Range requests. The final SHA256 checksum covers the entire file (existing + new bytes).
 
 Resume hashing uses a 256KB buffer for fast re-verification of large partial files.
 
 If the server does not support Range requests and returns HTTP 200 instead of 206, the download restarts from the beginning. This is logged at info level so you can see when a resume was reset.
+
+### Temp File Suffix
+
+Partial downloads use `.icloudpd-tmp` as the temp file suffix by default (changed from `.part` in v0.2.0). This avoids conflicts with Nextcloud, Seafile, and other WebDAV sync clients that reject or ignore `.part` files. The suffix is configurable via [`--temp-suffix`](CLI‑temp-suffix).
+
+### Content-Length Verification
+
+Before comparing checksums, the pipeline verifies that the number of bytes received matches the `Content-Length` header from Apple's CDN. This catches truncated downloads (e.g., Apple silently cutting off large videos at ~1 GB) early and triggers an automatic retry, avoiding wasted time computing a checksum on incomplete data.
 
 ## Two-Phase Cleanup
 
@@ -62,9 +70,17 @@ This matches Python icloudpd's behavior and ensures no photos are silently skipp
 
 macOS screenshots include time-of-day in the filename, with the AM/PM separator varying by locale: a regular space (`1.40.01 PM`), a narrow no-break space U+202F (`1.40.01 PM`), or no space (`1.40.01PM`). icloudpd-rs normalizes these variants when checking for existing files, so a screenshot downloaded with one locale setting won't be re-downloaded after switching locales.
 
+## Path Traversal Protection
+
+Album names received from iCloud are sanitized to prevent directory traversal attacks. The sanitizer strips `../` sequences, Windows reserved names (`CON`, `NUL`, etc.), and leading dots that could create hidden directories.
+
+## WEBP Recognition
+
+WEBP images (`org.webmproject.webp`) are correctly classified as images. Previously they defaulted to the movie type, which caused `--skip-videos` to incorrectly exclude WEBP photos.
+
 ## Atomic Writes
 
-Downloads write to a temporary `.part` file, then atomically rename to the final path. This prevents partial files from appearing in the download directory.
+Downloads write to a temporary file (`.icloudpd-tmp` by default), then atomically rename to the final path. This prevents partial files from appearing in the download directory.
 
 ## Progress Bar
 
@@ -79,6 +95,7 @@ The total is based on photo count. Each photo can produce multiple files (live p
 - [`--threads-num`](CLI‑threads-num)
 - [`--max-retries`](CLI‑max-retries)
 - [`--retry-delay`](CLI‑retry-delay)
+- [`--temp-suffix`](CLI‑temp-suffix)
 - [`--file-match-policy`](CLI‑file-match-policy)
 - [`--no-progress-bar`](CLI‑no-progress-bar)
 - [`--dry-run`](CLI‑dry-run)

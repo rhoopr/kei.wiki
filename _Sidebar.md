@@ -52,4 +52,7 @@
 **CLI Reference — Operational**
 
 - [[--watch-with-interval|CLI‑watch-with-interval]]
+- [[--notify-systemd|CLI‑notify-systemd]]
+- [[--pid-file|CLI‑pid-file]]
+- [[--temp-suffix|CLI‑temp-suffix]]
 - [[--log-level|CLI‑log-level]]

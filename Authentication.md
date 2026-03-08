@@ -4,7 +4,7 @@ icloudpd-rs authenticates with Apple's iCloud services using the same protocol a
 
 ## SRP-6a
 
-Authentication uses Apple's custom SRP-6a (Secure Remote Password) implementation. Your password is never sent to Apple's servers — instead, a zero-knowledge proof is exchanged.
+Authentication uses Apple's custom SRP-6a (Secure Remote Password) implementation. Your password is never sent to Apple's servers - instead, a zero-knowledge proof is exchanged.
 
 The flow:
 
@@ -16,7 +16,7 @@ The flow:
 
 ## Two-Factor Authentication
 
-After SRP authentication, Apple may require a 2FA code. icloudpd-rs supports trusted device codes — a 6-digit code is pushed to your other Apple devices, and you enter it at the prompt.
+After SRP authentication, Apple may require a 2FA code. icloudpd-rs supports trusted device codes - a 6-digit code is pushed to your other Apple devices, and you enter it at the prompt.
 
 Once verified, the session can be trusted so that future runs don't require 2FA again. Apple controls trust token lifetime server-side and can invalidate tokens at any time.
 
@@ -25,7 +25,7 @@ Once verified, the session can be trusted so that future runs don't require 2FA 
 
 ### Headless MFA (Docker / Cron)
 
-When stdin isn't a terminal — inside a Docker container, a cron job, or a systemd service — icloudpd-rs can't prompt for a 2FA code interactively. Instead, it fires a `2fa_required` notification (if a `--notification-script` is configured) and waits.
+When stdin isn't a terminal - inside a Docker container, a cron job, or a systemd service - icloudpd-rs can't prompt for a 2FA code interactively. Instead, it fires a `2fa_required` notification (if a `--notification-script` is configured) and waits.
 
 Submit the code from another shell:
 
@@ -41,7 +41,7 @@ The `submit-code` subcommand writes the code to the session's cookie directory, 
 
 A typical Docker workflow:
 
-1. Start the container — it authenticates and begins syncing
+1. Start the container - it authenticates and begins syncing
 2. Apple's session token expires (usually after a few weeks)
 3. The next sync cycle detects the expired session and fires `2fa_required`
 4. You get an alert from your notification script (Slack, email, push, whatever)

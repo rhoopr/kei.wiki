@@ -10,14 +10,14 @@ For a library with 100k+ photos, downloads begin within seconds of authenticatio
 
 ## Concurrent Downloads
 
-Multiple files can be downloaded simultaneously using [`--threads-num`](CLI‑threads-num) (default: 10). Downloads use `buffer_unordered` — files complete in whatever order they finish, not the order they were started.
+Multiple files can be downloaded simultaneously using [`--threads-num`](CLI‑threads-num) (default: 10). Downloads use `buffer_unordered` - files complete in whatever order they finish, not the order they were started.
 
 ## Separate Download Client
 
 File downloads use a dedicated HTTP client with no total request timeout. This prevents large files (e.g., 500MB MOV videos) from being killed mid-transfer when sharing bandwidth with many concurrent downloads. The download client uses:
 
-- **30s connect timeout** — fast failure for unreachable hosts
-- **120s read timeout** — detects stalled connections (no bytes received for 120s) without killing slow-but-progressing transfers
+- **30s connect timeout** - fast failure for unreachable hosts
+- **120s read timeout** - detects stalled connections (no bytes received for 120s) without killing slow-but-progressing transfers
 
 API calls (authentication, album enumeration) continue to use a 30s total timeout for fast failure on errors.
 

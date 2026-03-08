@@ -35,7 +35,7 @@ Use [`--album`](CLI‑album) to download from specific albums instead of the ent
 
 ## By Recency
 
-Use [`--recent N`](CLI‑recent) to download only the N most recently added photos. This limits API pagination — enumeration stops after N assets are found.
+Use [`--recent N`](CLI‑recent) to download only the N most recently added photos. This limits API pagination - enumeration stops after N assets are found.
 
 ## RAW Alignment
 

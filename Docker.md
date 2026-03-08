@@ -64,7 +64,7 @@ The default entrypoint runs:
 icloudpd-rs sync --config /config/config.toml --cookie-directory /config --directory /photos
 ```
 
-So drop a `config.toml` in your `/config` volume and it gets picked up automatically. If the file doesn't exist, that's fine — the container falls back to environment variables and built-in defaults.
+So drop a `config.toml` in your `/config` volume and it gets picked up automatically. If the file doesn't exist, that's fine - the container falls back to environment variables and built-in defaults.
 
 ## Config file
 
@@ -94,7 +94,7 @@ docker exec icloudpd-rs icloudpd-rs submit-code 123456
 
 To get alerted when this happens, set up a notification script. The `./config` directory on your host is volume-mounted as `/config` inside the container, so scripts you place there are immediately available.
 
-**1. Create the script on your host** — for example, a Slack webhook notifier:
+**1. Create the script on your host** - for example, a Slack webhook notifier:
 
 ```sh
 cat > ./config/notify.sh << 'EOF'
@@ -139,6 +139,6 @@ The image includes `bash` and `curl`, so shell scripts just work. See [`--notifi
 
 ## Related
 
-- [Configuration](Configuration) — TOML config reference
-- [Authentication](Authentication) — 2FA and headless MFA details
-- [`--notification-script`](CLI‑notification-script) — event notifications
+- [Configuration](Configuration) - TOML config reference
+- [Authentication](Authentication) - 2FA and headless MFA details
+- [`--notification-script`](CLI‑notification-script) - event notifications

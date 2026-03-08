@@ -31,7 +31,7 @@ Albums are re-resolved at the start of each watch cycle. If you create a new alb
 
 ## Error Tolerance
 
-When a download cycle ends with partial failures (some files downloaded, some failed), watch mode logs a warning and continues to the next cycle instead of exiting. Transient failures are expected in long-running sessions — the next cycle retries failed assets automatically via the state database.
+When a download cycle ends with partial failures (some files downloaded, some failed), watch mode logs a warning and continues to the next cycle instead of exiting. Transient failures are expected in long-running sessions - the next cycle retries failed assets automatically via the state database.
 
 Only a complete failure (no files downloaded at all) causes the daemon to exit.
 

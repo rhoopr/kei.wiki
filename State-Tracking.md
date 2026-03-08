@@ -92,8 +92,8 @@ This deletes the database file. The next sync will treat all assets as new.
 
 The database uses SQLite with two main tables:
 
-- `assets` — One row per iCloud asset
-- `sync_runs` — One row per sync execution
+- `assets` - One row per iCloud asset
+- `sync_runs` - One row per sync execution
 
 Schema migrations are handled automatically when upgrading icloudpd-rs versions.
 

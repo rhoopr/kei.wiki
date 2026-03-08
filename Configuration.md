@@ -1,6 +1,6 @@
 # Configuration
 
-icloudpd-rs can be configured via CLI flags, a TOML config file, or both. The config file is optional — CLI flags work exactly as before.
+icloudpd-rs can be configured via CLI flags, a TOML config file, or both. The config file is optional - CLI flags work exactly as before.
 
 ## Resolution order
 
@@ -73,7 +73,7 @@ Every field is optional. Only set what you need.
 
 ## Minimal examples
 
-Bare minimum — just credentials and a directory:
+Bare minimum - just credentials and a directory:
 
 ```toml
 [auth]
@@ -95,7 +95,7 @@ script = "/config/notify.sh"
 
 (Username, password, and directory come from environment variables and volume mounts in Docker.)
 
-Filtered sync — only recent favorites, no videos:
+Filtered sync - only recent favorites, no videos:
 
 ```toml
 [auth]
@@ -116,5 +116,5 @@ The config parser rejects unknown fields. If you typo a key name, you'll get a c
 
 ## Related
 
-- [`--config`](CLI‑config) — CLI flag reference
-- [Docker](Docker) — container setup
+- [`--config`](CLI‑config) - CLI flag reference
+- [Docker](Docker) - container setup

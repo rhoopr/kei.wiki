@@ -6,7 +6,7 @@
 
 Path to a TOML config file. Defaults to `~/.config/icloudpd-rs/config.toml`.
 
-If the default path doesn't exist, it's silently ignored — the config file is entirely optional. If you pass `--config` explicitly and the file doesn't exist, that's an error.
+If the default path doesn't exist, it's silently ignored - the config file is entirely optional. If you pass `--config` explicitly and the file doesn't exist, that's an error.
 
 ## How it works
 
@@ -31,5 +31,5 @@ The default Docker entrypoint passes `--config /config/config.toml`, so drop a `
 
 ## Related
 
-- [Configuration](Configuration) — full TOML config reference
+- [Configuration](Configuration) - full TOML config reference
 - [`--cookie-directory`](CLI‑cookie-directory)

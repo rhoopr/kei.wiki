@@ -30,7 +30,7 @@ Replaces the extension with `.MOV`:
 
 ## MOV Collision Handling
 
-If a regular video already exists at the same path as a live photo companion MOV, icloudpd-rs detects the collision by comparing file sizes. When the sizes differ (indicating a different file), the companion MOV is saved with the asset ID appended before the extension — for example, `IMG_0001-ASSET_ID.MOV`. If the sizes match, the file is assumed to be already downloaded and is skipped.
+If a regular video already exists at the same path as a live photo companion MOV, icloudpd-rs detects the collision by comparing file sizes. When the sizes differ (indicating a different file), the companion MOV is saved with the asset ID appended before the extension - for example, `IMG_0001-ASSET_ID.MOV`. If the sizes match, the file is assumed to be already downloaded and is skipped.
 
 ## MOV Size
 
@@ -42,7 +42,7 @@ When two live photos share the same base filename and size-based deduplication a
 
 ## Skipping Live Photos
 
-Use [`--skip-live-photos`](CLI‑skip-live-photos) to download only the still images without the MOV companions. This does not affect standalone videos — use [`--skip-videos`](CLI‑skip-videos) for that.
+Use [`--skip-live-photos`](CLI‑skip-live-photos) to download only the still images without the MOV companions. This does not affect standalone videos - use [`--skip-videos`](CLI‑skip-videos) for that.
 
 ## Related Flags
 

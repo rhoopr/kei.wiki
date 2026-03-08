@@ -16,7 +16,7 @@ icloudpd-rs -u my@email.address -d /photos --align-raw original
 
 | Policy | Behavior |
 |--------|----------|
-| `as-is` | No change — download versions exactly as iCloud reports them |
+| `as-is` | No change - download versions exactly as iCloud reports them |
 | `original` | If the Alternative version is a RAW file, swap it into the Original slot (RAW becomes the primary download) |
 | `alternative` | If the Original version is a RAW file, swap it into the Alternative slot (JPEG becomes the primary download) |
 
@@ -30,7 +30,7 @@ A camera that shoots RAW+JPEG may store the JPEG as Original and the RAW as Alte
 icloudpd-rs -u my@email.address -d /photos --align-raw original
 ```
 
-To ensure the JPEG is always the primary (even if iCloud puts the RAW as Original):
+To make sure the JPEG is always the primary (even if iCloud puts the RAW as Original):
 
 ```sh
 icloudpd-rs -u my@email.address -d /photos --align-raw alternative

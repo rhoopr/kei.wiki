@@ -13,7 +13,7 @@ icloudpd-rs -u my@email.address -d /photos --skip-live-photos
 - **Default**: `false`
 - **Type**: Boolean flag
 
-When a photo is a live photo, iCloud stores both a still image and a short MOV video. By default, both are downloaded. This flag skips the MOV companion — the still image is still downloaded.
+When a photo is a live photo, iCloud stores both a still image and a short MOV video. By default, both are downloaded. This flag skips the MOV companion - the still image is still downloaded.
 
 ## See Also
 

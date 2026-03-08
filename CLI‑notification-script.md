@@ -27,11 +27,11 @@ The script receives three environment variables:
 
 ## Behavior
 
-- **Fire-and-forget** — the script runs in a background task and never blocks the sync.
-- **30-second timeout** — if the script hasn't exited after 30 seconds, it's killed.
-- **Non-zero exit** — logged as a warning, but doesn't affect the sync.
-- **Missing script** — logged as a warning, no error.
-- **stderr** — inherited from the parent process, so script errors show up in the icloudpd-rs logs.
+- **Fire-and-forget** - the script runs in a background task and never blocks the sync.
+- **30-second timeout** - if the script hasn't exited after 30 seconds, it's killed.
+- **Non-zero exit** - logged as a warning, but doesn't affect the sync.
+- **Missing script** - logged as a warning, no error.
+- **stderr** - inherited from the parent process, so script errors show up in the icloudpd-rs logs.
 
 ## Example
 
@@ -58,6 +58,6 @@ script = "/config/notify.sh"
 
 ## Related
 
-- [Configuration](Configuration) — TOML config reference
-- [Docker](Docker) — headless setup where notifications matter most
-- [Authentication](Authentication) — headless MFA flow
+- [Configuration](Configuration) - TOML config reference
+- [Docker](Docker) - headless setup where notifications matter most
+- [Authentication](Authentication) - headless MFA flow

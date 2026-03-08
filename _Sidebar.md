@@ -16,7 +16,7 @@
 - [[Configuration]]
 - [[Docker]]
 
-**CLI Reference — Authentication**
+**CLI Reference - Authentication**
 
 - [[--username|CLI‑username]]
 - [[--password|CLI‑password]]
@@ -25,7 +25,7 @@
 - [[--cookie-directory|CLI‑cookie-directory]]
 - [[--config|CLI‑config]]
 
-**CLI Reference — Content Selection**
+**CLI Reference - Content Selection**
 
 - [[--album|CLI‑album]]
 - [[--library|CLI‑library]]
@@ -38,7 +38,7 @@
 - [[--skip-created-before|CLI‑skip-created-before]]
 - [[--skip-created-after|CLI‑skip-created-after]]
 
-**CLI Reference — Download Options**
+**CLI Reference - Download Options**
 
 - [[--directory|CLI‑directory]]
 - [[--size|CLI‑size]]
@@ -56,7 +56,7 @@
 - [[--no-progress-bar|CLI‑no-progress-bar]]
 - [[--dry-run|CLI‑dry-run]]
 
-**CLI Reference — Operational**
+**CLI Reference - Operational**
 
 - [[--watch-with-interval|CLI‑watch-with-interval]]
 - [[--notify-systemd|CLI‑notify-systemd]]

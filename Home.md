@@ -1,10 +1,19 @@
 # icloudpd-rs Documentation
 
+> **Coming from Python icloudpd?** See the [Migration Guide](Migration-from-Python) for flag mapping and how to import existing files.
+
 ## Getting Started
 
 ```sh
-cargo build --release
-./target/release/icloudpd-rs --username my@email.address --directory /photos
+# Homebrew (macOS & Linux)
+brew tap rhoopr/icloudpd-rs
+brew install icloudpd-rs
+
+# Or Docker
+docker pull ghcr.io/rhoopr/icloudpd-rs:latest
+
+# Then run
+icloudpd-rs --username my@email.address --directory /photos
 ```
 
 Use `--dry-run` to preview what would be downloaded. Use `--auth-only` to verify credentials without starting a download.
@@ -21,6 +30,7 @@ icloudpd-rs uses subcommands for different operations. Running without a subcomm
 | `reset-state` | Delete the state database and start fresh |
 | `import-existing` | Import existing local files into the state database |
 | `verify` | Verify downloaded files exist and optionally check checksums |
+| `submit-code` | Submit a 2FA code non-interactively (Docker / headless) |
 
 ```sh
 # These are equivalent
@@ -53,6 +63,7 @@ See [State Tracking](State-Tracking) for details on how the database works.
 | [`--auth-only`](CLI‑auth-only) | Authenticate without downloading |
 | [`--domain`](CLI‑domain) | iCloud region (com or cn) |
 | [`--cookie-directory`](CLI‑cookie-directory) | Session storage path |
+| [`--config`](CLI‑config) | TOML config file path |
 
 ### Content Selection
 
@@ -97,6 +108,7 @@ See [State Tracking](State-Tracking) for details on how the database works.
 | [`--notify-systemd`](CLI‑notify-systemd) | systemd sd_notify integration |
 | [`--pid-file`](CLI‑pid-file) | Write PID file for service managers |
 | [`--temp-suffix`](CLI‑temp-suffix) | Temp file suffix for partial downloads |
+| [`--notification-script`](CLI‑notification-script) | Run a script on sync events |
 | [`--log-level`](CLI‑log-level) | Log verbosity |
 
 ## Features
@@ -112,3 +124,5 @@ See [State Tracking](State-Tracking) for details on how the database works.
 | [Watch Mode](Watch-Mode) | Continuous sync with interval |
 | [EXIF Handling](Exif) | Date tag reading and writing |
 | [Folder Structure](Folder-Structure) | Date-based directory organization |
+| [Configuration](Configuration) | TOML config file guide |
+| [Docker](Docker) | Container setup and docker-compose |

@@ -1,3 +1,7 @@
+**Getting Started**
+
+- [[Migration from Python|Migration-from-Python]]
+
 **Features**
 
 - [[State Tracking|State-Tracking]]
@@ -9,6 +13,8 @@
 - [[Watch Mode|Watch-Mode]]
 - [[EXIF Handling|Exif]]
 - [[Folder Structure|Folder-Structure]]
+- [[Configuration]]
+- [[Docker]]
 
 **CLI Reference — Authentication**
 
@@ -17,6 +23,7 @@
 - [[--auth-only|CLI‑auth-only]]
 - [[--domain|CLI‑domain]]
 - [[--cookie-directory|CLI‑cookie-directory]]
+- [[--config|CLI‑config]]
 
 **CLI Reference — Content Selection**
 
@@ -55,4 +62,5 @@
 - [[--notify-systemd|CLI‑notify-systemd]]
 - [[--pid-file|CLI‑pid-file]]
 - [[--temp-suffix|CLI‑temp-suffix]]
+- [[--notification-script|CLI‑notification-script]]
 - [[--log-level|CLI‑log-level]]

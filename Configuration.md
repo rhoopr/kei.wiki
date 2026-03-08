@@ -1,0 +1,120 @@
+# Configuration
+
+icloudpd-rs can be configured via CLI flags, a TOML config file, or both. The config file is optional — CLI flags work exactly as before.
+
+## Resolution order
+
+1. CLI flags (highest priority)
+2. TOML config file
+3. Built-in defaults
+
+If you pass `--threads-num 20` on the command line and the config file says `threads_num = 5`, you get 20.
+
+## Config file location
+
+By default, icloudpd-rs looks for `~/.config/icloudpd-rs/config.toml`. If it doesn't exist, it's silently ignored.
+
+Pass `--config <path>` to use a different file. If you pass `--config` explicitly and the file is missing, that's an error.
+
+In Docker, the entrypoint defaults to `--config /config/config.toml`.
+
+## Full reference
+
+```toml
+log_level = "info"  # debug, info, warn, error
+
+[auth]
+username = "me@example.com"
+password = "mypassword"         # ICLOUD_PASSWORD env var also works
+domain = "com"                  # "com" or "cn"
+cookie_directory = "~/.icloudpd-rs"
+
+[download]
+directory = "/photos"
+folder_structure = "%Y/%m/%d"
+threads_num = 10
+temp_suffix = ".icloudpd-tmp"
+set_exif_datetime = true
+no_progress_bar = false
+
+[download.retry]
+max_retries = 3
+delay = 5                       # seconds, base for exponential backoff
+
+[filters]
+library = "PrimarySync"         # or "SharedSync"
+albums = ["Favorites", "Travel"]
+skip_videos = false
+skip_photos = false
+skip_live_photos = false
+recent = 100
+skip_created_before = "2024-01-01"  # also accepts intervals like "30d"
+skip_created_after = "2025-01-01"
+
+[photos]
+size = "original"               # original, medium, thumb, adjusted, alternative
+live_photo_size = "original"    # original, medium, thumb
+live_photo_mov_filename_policy = "suffix"  # suffix, original
+align_raw = "as-is"             # as-is, original, alternative
+file_match_policy = "name-size-dedup-with-suffix"
+force_size = false
+keep_unicode_in_filenames = false
+
+[watch]
+interval = 3600                 # seconds
+notify_systemd = false
+pid_file = "/var/run/icloudpd-rs.pid"
+
+[notifications]
+script = "/path/to/notify.sh"
+```
+
+Every field is optional. Only set what you need.
+
+## Minimal examples
+
+Bare minimum — just credentials and a directory:
+
+```toml
+[auth]
+username = "me@example.com"
+
+[download]
+directory = "/photos"
+```
+
+Docker with watch mode and notifications:
+
+```toml
+[watch]
+interval = 3600
+
+[notifications]
+script = "/config/notify.sh"
+```
+
+(Username, password, and directory come from environment variables and volume mounts in Docker.)
+
+Filtered sync — only recent favorites, no videos:
+
+```toml
+[auth]
+username = "me@example.com"
+
+[download]
+directory = "~/Photos/iCloud"
+
+[filters]
+albums = ["Favorites"]
+recent = 500
+skip_videos = true
+```
+
+## Unknown fields
+
+The config parser rejects unknown fields. If you typo a key name, you'll get a clear error on startup rather than a silent misconfiguration.
+
+## Related
+
+- [`--config`](CLI‑config) — CLI flag reference
+- [Docker](Docker) — container setup

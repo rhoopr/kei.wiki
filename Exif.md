@@ -24,6 +24,10 @@ This is useful for:
 
 EXIF writing currently applies to JPEG files only. HEIC files are not modified.
 
+### Compatibility note
+
+When `--set-exif-datetime` writes EXIF tags, the resulting file may differ by 29-58 bytes compared to the same file processed by Python icloudpd (which uses `piexif`). icloudpd-rs uses `little_exif`, which produces slightly different but equally valid EXIF metadata. The photos are visually identical and the metadata is correct — only the binary encoding differs slightly.
+
 ### Failure Tracking
 
 EXIF failures (read errors, write errors) are logged per-file as warnings and counted across the sync session. The download summary includes the count when any EXIF operations failed — for example: `10 downloaded (2 EXIF failures), 0 failed`. The download itself is still considered successful; only the EXIF metadata was not applied.

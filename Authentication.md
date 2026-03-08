@@ -23,6 +23,31 @@ Once verified, the session can be trusted so that future runs don't require 2FA 
 > [!NOTE]
 > SMS-based 2FA is not yet supported. See the project roadmap for planned features.
 
+### Headless MFA (Docker / Cron)
+
+When stdin isn't a terminal — inside a Docker container, a cron job, or a systemd service — icloudpd-rs can't prompt for a 2FA code interactively. Instead, it fires a `2fa_required` notification (if a `--notification-script` is configured) and waits.
+
+Submit the code from another shell:
+
+```sh
+# Locally
+icloudpd-rs submit-code 123456
+
+# Docker
+docker exec icloudpd-rs icloudpd-rs submit-code 123456
+```
+
+The `submit-code` subcommand writes the code to the session's cookie directory, where the running sync process picks it up. It accepts an optional `--username` if you're running multiple accounts, and `--config` to find the right cookie directory.
+
+A typical Docker workflow:
+
+1. Start the container — it authenticates and begins syncing
+2. Apple's session token expires (usually after a few weeks)
+3. The next sync cycle detects the expired session and fires `2fa_required`
+4. You get an alert from your notification script (Slack, email, push, whatever)
+5. Run `docker exec icloudpd-rs icloudpd-rs submit-code <code>` from your phone or laptop
+6. Sync resumes
+
 ## Session Persistence
 
 After successful authentication, session cookies and trust tokens are saved to the [`--cookie-directory`](CLI‑cookie-directory) (default `~/.icloudpd-rs`). On subsequent runs, these are loaded to avoid re-authentication.

@@ -120,13 +120,13 @@ chmod +x ./config/notify.sh
 script = "/config/notify.sh"
 ```
 
-The image includes `bash` and `curl`, so shell-based scripts work out of the box. See [`--notification-script`](CLI‑notification-script) for the full list of events and environment variables.
+The image includes `bash` and `curl`, so shell scripts just work. See [`--notification-script`](CLI‑notification-script) for the full list of events and environment variables.
 
 ## First run
 
 1. Start the container
 2. Check logs: `docker logs -f icloudpd-rs`
-3. You'll see SRP authentication begin, then a 2FA prompt notification (authentication completes after 2FA)
+3. You'll see authentication begin, then a 2FA prompt (sync starts after you approve 2FA)
 4. Submit the code: `docker exec icloudpd-rs icloudpd-rs submit-code 123456`
 5. Sync begins. Subsequent runs reuse the session until Apple invalidates it.
 

@@ -8,6 +8,8 @@ Assets flow from the iCloud API directly into the download pipeline. The API is 
 
 For a library with 100k+ photos, downloads begin within seconds of authentication completing.
 
+On subsequent runs, the pipeline checks for changes using a CloudKit syncToken before enumerating. If nothing changed, the cycle completes in 1-2 API calls. When changes exist, only the delta is processed - new assets go through the download pipeline, deletions are logged and skipped. Pass [`--no-incremental`](CLI‑no-incremental) to force a full enumeration. See [State Tracking](State-Tracking#incremental-sync) for details.
+
 ## Concurrent Downloads
 
 Multiple files can be downloaded simultaneously using [`--threads-num`](CLI‑threads-num) (default: 10). Downloads use `buffer_unordered` - files complete in whatever order they finish, not the order they were started.
@@ -98,4 +100,6 @@ The total is based on photo count. Each photo can produce multiple files (live p
 - [`--temp-suffix`](CLI‑temp-suffix)
 - [`--file-match-policy`](CLI‑file-match-policy)
 - [`--no-progress-bar`](CLI‑no-progress-bar)
+- [`--no-incremental`](CLI‑no-incremental)
+- [`--reset-sync-token`](CLI‑reset-sync-token)
 - [`--dry-run`](CLI‑dry-run)

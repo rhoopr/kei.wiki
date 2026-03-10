@@ -109,6 +109,8 @@ See [State Tracking](State-Tracking) for details on how the database works.
 | [`--pid-file`](CLI‑pid-file) | Write PID file for service managers |
 | [`--temp-suffix`](CLI‑temp-suffix) | Temp file suffix for partial downloads |
 | [`--notification-script`](CLI‑notification-script) | Run a script on sync events |
+| [`--no-incremental`](CLI‑no-incremental) | Force full library scan |
+| [`--reset-sync-token`](CLI‑reset-sync-token) | Clear sync tokens before syncing |
 | [`--log-level`](CLI‑log-level) | Log verbosity |
 
 ## Features

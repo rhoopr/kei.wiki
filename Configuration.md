@@ -36,6 +36,8 @@ threads_num = 10
 temp_suffix = ".icloudpd-tmp"
 set_exif_datetime = true
 no_progress_bar = false
+no_incremental = false          # force full scan every run
+reset_sync_token = false        # clear tokens before each sync
 
 [download.retry]
 max_retries = 3

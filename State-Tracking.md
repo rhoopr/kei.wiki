@@ -54,6 +54,30 @@ Assets that fail to download are marked as `failed` with their error message. Yo
 
 If a sync is interrupted (Ctrl+C, crash, reboot), the next run picks up where it left off. Assets already downloaded are skipped, and only pending/failed assets are attempted.
 
+## Incremental Sync
+
+After the first full sync, icloudpd-rs stores a CloudKit syncToken for each library zone. On the next run, it calls Apple's `changes/database` endpoint to check if anything changed. If nothing did, the sync completes in 1-2 API calls instead of the ~75 needed for full library enumeration.
+
+When changes exist, the `changes/zone` endpoint returns only new, modified, or deleted records since the last token. Created assets are downloaded normally. Deletions and hidden assets are logged and skipped. The token is updated after each page of results and persisted to the state DB, so interrupted incremental syncs resume from the last completed page.
+
+Tokens are stored per-zone in the `metadata` table as `sync_token:{zone_name}`.
+
+### Fallback behavior
+
+If Apple rejects a stored token (expired or invalid), icloudpd-rs logs a warning and automatically falls back to a full enumeration. The new token from the full sync is stored for next time. No manual intervention needed.
+
+### Forcing a full scan
+
+```sh
+# Skip incremental, do a full enumeration this run
+icloudpd-rs sync -u you@example.com -d ~/Photos --no-incremental
+
+# Clear all stored tokens, then sync
+icloudpd-rs sync -u you@example.com -d ~/Photos --reset-sync-token
+```
+
+Both flags are available on `sync` and `retry-failed`. See [`--no-incremental`](CLI‑no-incremental) and [`--reset-sync-token`](CLI‑reset-sync-token).
+
 ## Subcommands
 
 The state database enables several management commands:
@@ -90,10 +114,11 @@ This deletes the database file. The next sync will treat all assets as new.
 
 ## Database Schema
 
-The database uses SQLite with two main tables:
+The database uses SQLite with three tables:
 
 - `assets` - One row per iCloud asset
 - `sync_runs` - One row per sync execution
+- `metadata` - Key-value store for sync tokens and config hashes
 
 Schema migrations are handled automatically when upgrading icloudpd-rs versions.
 

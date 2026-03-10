@@ -62,5 +62,7 @@
 - [[--notify-systemd|CLI‑notify-systemd]]
 - [[--pid-file|CLI‑pid-file]]
 - [[--temp-suffix|CLI‑temp-suffix]]
+- [[--no-incremental|CLI‑no-incremental]]
+- [[--reset-sync-token|CLI‑reset-sync-token]]
 - [[--notification-script|CLI‑notification-script]]
 - [[--log-level|CLI‑log-level]]

@@ -29,6 +29,10 @@ icloudpd-rs -u me@email.com -d /photos \
   --skip-created-after 2024-12-31
 ```
 
+## By Library
+
+By default, downloads come from your personal library (`PrimarySync`). Use [`--library`](CLI‑library) to pick a specific shared library, or `--library all` to sync every library in one run. Use [`--list-libraries`](CLI‑list-libraries) to see what's available.
+
 ## By Album
 
 Use [`--album`](CLI‑album) to download from specific albums instead of the entire library. Use [`--list-albums`](CLI‑list-albums) to see what's available.

@@ -70,7 +70,7 @@ See [State Tracking](State-Tracking) for details on how the database works.
 | Flag | Description |
 |------|-------------|
 | [`-a, --album`](CLI‑album) | Album(s) to download |
-| [`--library`](CLI‑library) | Library to download from |
+| [`--library`](CLI‑library) | Library to download from (`all` for every library) |
 | [`-l, --list-albums`](CLI‑list-albums) | List available albums |
 | [`--list-libraries`](CLI‑list-libraries) | List available libraries |
 | [`--recent`](CLI‑recent) | Download only N most recent photos |

@@ -44,7 +44,7 @@ max_retries = 3
 delay = 5                       # seconds, base for exponential backoff
 
 [filters]
-library = "PrimarySync"         # or "SharedSync"
+library = "PrimarySync"         # or "SharedSync-...", or "all" for every library
 albums = ["Favorites", "Travel"]
 skip_videos = false
 skip_photos = false

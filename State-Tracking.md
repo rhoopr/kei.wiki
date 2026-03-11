@@ -62,9 +62,15 @@ When changes exist, the `changes/zone` endpoint returns only new, modified, or d
 
 Tokens are stored per-zone in the `metadata` table as `sync_token:{zone_name}`.
 
+### Token withholding on partial failure
+
+The sync token is only advanced when all downloads succeed. If downloads partially fail or the session expires mid-sync, the token stays at its previous value. On the next run, the same change events replay from the last good token, so nothing is silently lost.
+
 ### Fallback behavior
 
 If Apple rejects a stored token (expired or invalid), icloudpd-rs logs a warning and automatically falls back to a full enumeration. The new token from the full sync is stored for next time. No manual intervention needed.
+
+Transient zone-level errors (THROTTLED, RETRY_LATER, etc.) don't trigger a full re-enumeration. Only `InvalidToken` and `ZoneNotFound` cause a fallback. Other errors propagate and the sync retries with the existing token on the next cycle.
 
 ### Forcing a full scan
 

@@ -11,7 +11,7 @@ docker pull ghcr.io/rhoopr/kei:latest
 ```sh
 docker run -d \
   --name kei \
-  --restart unless-stopped \
+  --restart on-failure \
   -e ICLOUD_USERNAME=me@example.com \
   -e ICLOUD_PASSWORD=mypassword \
   -e TZ=America/New_York \
@@ -29,7 +29,7 @@ services:
   kei:
     image: ghcr.io/rhoopr/kei:latest
     container_name: kei
-    restart: unless-stopped
+    restart: on-failure
     environment:
       - ICLOUD_USERNAME=${ICLOUD_USERNAME}
       - ICLOUD_PASSWORD=${ICLOUD_PASSWORD}
@@ -84,12 +84,23 @@ See [Configuration](Configuration) for the full reference.
 
 ## Handling 2FA
 
-The container can't prompt for a 2FA code interactively. When Apple requires one, the sync fires a `2fa_required` notification and waits.
+The container can't prompt for a 2FA code interactively. When Apple requires 2FA, kei fires a `2fa_required` notification and the container stops cleanly (exit 0). With `restart: on-failure`, Docker will not restart it — giving you time to submit the code without hammering Apple's auth endpoints.
 
-Submit the code from outside the container:
+Submit the code using a one-off container that shares the same config volume:
 
 ```sh
-docker exec kei kei submit-code 123456
+docker run --rm \
+  -e ICLOUD_USERNAME=me@example.com \
+  -e ICLOUD_PASSWORD=mypassword \
+  -v ./config:/config \
+  ghcr.io/rhoopr/kei:latest \
+  kei submit-code 123456 --cookie-directory /config
+```
+
+Then restart the main container:
+
+```sh
+docker start kei
 ```
 
 To get alerted when this happens, set up a notification script. The `./config` directory on your host is volume-mounted as `/config` inside the container, so scripts you place there are immediately available.
@@ -124,11 +135,12 @@ The image includes `bash` and `curl`, so shell scripts just work. See [`--notifi
 
 ## First run
 
-1. Start the container
+1. Start the container: `docker compose up -d`
 2. Check logs: `docker logs -f kei`
-3. You'll see authentication begin, then a 2FA prompt (sync starts after you approve 2FA)
-4. Submit the code: `docker exec kei kei submit-code 123456`
-5. Sync begins. Subsequent runs reuse the session until Apple invalidates it.
+3. kei authenticates, detects 2FA is needed, logs a hint, and the container stops
+4. Submit the code (see [Handling 2FA](#handling-2fa) above)
+5. Restart the container: `docker start kei`
+6. Sync begins. Subsequent runs reuse the session until Apple invalidates it.
 
 ## Tags
 

@@ -6,10 +6,10 @@ Maximum number of retry attempts per failed download.
 
 ```sh
 # Disable retries
-icloudpd-rs -u my@email.address -d /photos --max-retries 0
+kei -u my@email.address -d /photos --max-retries 0
 
 # Increase retries for unreliable connections
-icloudpd-rs -u my@email.address -d /photos --max-retries 5
+kei -u my@email.address -d /photos --max-retries 5
 ```
 
 ## Details

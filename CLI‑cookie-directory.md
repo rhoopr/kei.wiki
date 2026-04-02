@@ -5,12 +5,12 @@ Directory for storing session cookies and authentication tokens.
 ## Usage
 
 ```sh
-icloudpd-rs -u my@email.address -d /photos --cookie-directory /path/to/sessions
+kei -u my@email.address -d /photos --cookie-directory /path/to/sessions
 ```
 
 ## Details
 
-- **Default**: `~/.icloudpd-rs`
+- **Default**: `~/.config/kei/cookies`
 - **Type**: String (path)
 
 The directory stores:
@@ -22,4 +22,4 @@ The directory stores:
 Files are created with `0o600` permissions. Tilde (`~`) is expanded to your home directory.
 
 > [!TIP]
-> If migrating from the Python version, that tool stores sessions at `~/.pyicloud/` in LWPCookieJar format, which is not compatible with icloudpd-rs. You will need to re-authenticate.
+> If migrating from the Python version, that tool stores sessions at `~/.pyicloud/` in LWPCookieJar format, which is not compatible with kei. You will need to re-authenticate.

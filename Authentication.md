@@ -1,6 +1,6 @@
 # Authentication & 2FA
 
-icloudpd-rs authenticates with Apple's iCloud services using the same protocol as icloud.com.
+kei authenticates with Apple's iCloud services using the same protocol as icloud.com.
 
 ## SRP-6a
 
@@ -16,7 +16,7 @@ The flow:
 
 ## Two-Factor Authentication
 
-After SRP authentication, Apple may require a 2FA code. icloudpd-rs supports trusted device codes - a 6-digit code is pushed to your other Apple devices, and you enter it at the prompt.
+After SRP authentication, Apple may require a 2FA code. kei supports trusted device codes - a 6-digit code is pushed to your other Apple devices, and you enter it at the prompt.
 
 Once verified, the session can be trusted so that future runs don't require 2FA again. Apple controls trust token lifetime server-side and can invalidate tokens at any time.
 
@@ -25,16 +25,16 @@ Once verified, the session can be trusted so that future runs don't require 2FA 
 
 ### Headless MFA (Docker / Cron)
 
-When stdin isn't a terminal - inside a Docker container, a cron job, or a systemd service - icloudpd-rs can't prompt for a 2FA code interactively. Instead, it fires a `2fa_required` notification (if a `--notification-script` is configured) and waits.
+When stdin isn't a terminal - inside a Docker container, a cron job, or a systemd service - kei can't prompt for a 2FA code interactively. Instead, it fires a `2fa_required` notification (if a `--notification-script` is configured) and waits.
 
 Submit the code from another shell:
 
 ```sh
 # Locally
-icloudpd-rs submit-code 123456
+kei submit-code 123456
 
 # Docker
-docker exec icloudpd-rs icloudpd-rs submit-code 123456
+docker exec kei kei submit-code 123456
 ```
 
 The `submit-code` subcommand writes the code to the session's cookie directory, where the running sync process picks it up. It accepts an optional `--username` if you're running multiple accounts, and `--config` to find the right cookie directory.
@@ -45,28 +45,28 @@ A typical Docker workflow:
 2. Apple's session token expires (usually after a few weeks)
 3. The next sync cycle detects the expired session and fires `2fa_required`
 4. You get an alert from your notification script (Slack, email, push, whatever)
-5. Run `docker exec icloudpd-rs icloudpd-rs submit-code <code>` from your phone or laptop
+5. Run `docker exec kei kei submit-code <code>` from your phone or laptop
 6. Sync resumes
 
 ## Session Persistence
 
-After successful authentication, session cookies and trust tokens are saved to the [`--cookie-directory`](CLI‑cookie-directory) (default `~/.icloudpd-rs`). On subsequent runs, these are loaded to avoid re-authentication.
+After successful authentication, session cookies and trust tokens are saved to the [`--cookie-directory`](CLI‑cookie-directory) (default `~/.config/kei/cookies`). On subsequent runs, these are loaded to avoid re-authentication.
 
 Files are written with `0o600` permissions. Corrupt files are detected and recovered automatically.
 
 ### Lock Files
 
-A per-account lock file (`{cookie_dir}/{username}.lock`) prevents multiple icloudpd-rs instances from running against the same account simultaneously. The lock is advisory and held for the lifetime of the process. If a second instance is started for the same account, it fails immediately with an error message.
+A per-account lock file (`{cookie_dir}/{username}.lock`) prevents multiple kei instances from running against the same account simultaneously. The lock is advisory and held for the lifetime of the process. If a second instance is started for the same account, it fails immediately with an error message.
 
 ### Proactive Session Refresh
 
-In watch mode (`--watch-with-interval`), the session is validated before each download cycle. If the session has expired, icloudpd-rs automatically re-authenticates using the stored password or prompts for credentials. This prevents long-running syncs from failing silently due to expired sessions.
+In watch mode (`--watch-with-interval`), the session is validated before each download cycle. If the session has expired, kei automatically re-authenticates using the stored password or prompts for credentials. This prevents long-running syncs from failing silently due to expired sessions.
 
 ### Mid-Sync Session Recovery
 
 Apple can invalidate a session at any time, including during an active download. When this happens, downloads start failing with HTTP 401 or 403 errors.
 
-icloudpd-rs detects these auth errors during downloads and automatically triggers re-authentication:
+kei detects these auth errors during downloads and automatically triggers re-authentication:
 
 1. After 3 consecutive auth errors, the download pass is paused
 2. The session is re-validated and re-authenticated if needed
@@ -76,7 +76,7 @@ icloudpd-rs detects these auth errors during downloads and automatically trigger
 This ensures large syncs (which can run for hours) survive session invalidation without manual intervention.
 
 > [!NOTE]
-> In headless mode (non-interactive stdin), 2FA prompts won't work. If re-authentication requires 2FA, you'll see a message suggesting to run `icloudpd-rs --auth-only` interactively first, then restart the sync.
+> In headless mode (non-interactive stdin), 2FA prompts won't work. If re-authentication requires 2FA, you'll see a message suggesting to run `kei --auth-only` interactively first, then restart the sync.
 
 ### Cookie Expiry
 
@@ -84,18 +84,18 @@ Cookies with past expiry dates are pruned on load and skipped when persisting ne
 
 ## Advanced Data Protection (ADP)
 
-Apple's [Advanced Data Protection](https://support.apple.com/en-us/108756) encrypts iCloud data end-to-end, which prevents third-party tools (including icloudpd-rs) from accessing iCloud Photos via the CloudKit API.
+Apple's [Advanced Data Protection](https://support.apple.com/en-us/108756) encrypts iCloud data end-to-end, which prevents third-party tools (including kei) from accessing iCloud Photos via the CloudKit API.
 
-When ADP is enabled, icloudpd-rs detects the incompatibility during zone discovery and displays a clear error message:
+When ADP is enabled, kei detects the incompatibility during zone discovery and displays a clear error message:
 
 ```
 iCloud Photos service is not activated for this account.
 
 This usually means Advanced Data Protection (ADP) is enabled.
-icloudpd-rs cannot access photos when ADP is active because
+kei cannot access photos when ADP is active because
 the data is end-to-end encrypted.
 
-To use icloudpd-rs, disable ADP in:
+To use kei, disable ADP in:
   Settings → Apple ID → iCloud → Advanced Data Protection
 ```
 

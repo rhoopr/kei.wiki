@@ -5,7 +5,7 @@ Don't download live photo MOV companion files.
 ## Usage
 
 ```sh
-icloudpd-rs -u my@email.address -d /photos --skip-live-photos
+kei -u my@email.address -d /photos --skip-live-photos
 ```
 
 ## Details

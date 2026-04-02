@@ -5,7 +5,7 @@ Don't download video files.
 ## Usage
 
 ```sh
-icloudpd-rs -u my@email.address -d /photos --skip-videos
+kei -u my@email.address -d /photos --skip-videos
 ```
 
 ## Details

@@ -21,9 +21,9 @@ The script receives three environment variables:
 
 | Variable | Example |
 |----------|---------|
-| `ICLOUDPD_EVENT` | `2fa_required` |
-| `ICLOUDPD_MESSAGE` | `Two-factor authentication code required` |
-| `ICLOUDPD_USERNAME` | `me@example.com` |
+| `KEI_EVENT` | `2fa_required` |
+| `KEI_MESSAGE` | `Two-factor authentication code required` |
+| `KEI_ICLOUD_USERNAME` | `me@example.com` |
 
 ## Behavior
 
@@ -31,7 +31,7 @@ The script receives three environment variables:
 - **30-second timeout** - if the script hasn't exited after 30 seconds, it's killed.
 - **Non-zero exit** - logged as a warning, but doesn't affect the sync.
 - **Missing script** - logged as a warning, no error.
-- **stderr** - inherited from the parent process, so script errors show up in the icloudpd-rs logs.
+- **stderr** - inherited from the parent process, so script errors show up in the kei logs.
 
 ## Example
 
@@ -41,12 +41,12 @@ A simple Slack webhook notification:
 #!/bin/bash
 curl -s -X POST "$SLACK_WEBHOOK_URL" \
   -H 'Content-Type: application/json' \
-  -d "{\"text\": \"icloudpd [$ICLOUDPD_EVENT]: $ICLOUDPD_MESSAGE ($ICLOUDPD_USERNAME)\"}"
+  -d "{\"text\": \"kei [$KEI_EVENT]: $KEI_MESSAGE ($KEI_ICLOUD_USERNAME)\"}"
 ```
 
 ```sh
 chmod +x notify.sh
-icloudpd-rs -u me@example.com -d ~/Photos --notification-script ./notify.sh
+kei -u me@example.com -d ~/Photos --notification-script ./notify.sh
 ```
 
 Or in `config.toml`:

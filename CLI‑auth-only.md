@@ -5,7 +5,7 @@ Authenticate with iCloud and exit without downloading anything.
 ## Usage
 
 ```sh
-icloudpd-rs -u my@email.address --auth-only
+kei -u my@email.address --auth-only
 ```
 
 ## Details

@@ -11,7 +11,7 @@ Available on `sync` and `retry-failed`.
 ## Usage
 
 ```sh
-icloudpd-rs sync -u you@example.com -d ~/Photos --reset-sync-token
+kei sync -u you@example.com -d ~/Photos --reset-sync-token
 ```
 
 ## TOML config

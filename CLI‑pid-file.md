@@ -5,7 +5,7 @@ Write the process PID to a file on startup.
 ## Usage
 
 ```sh
-icloudpd-rs -u my@email.address -d /photos --watch-with-interval 3600 --pid-file /run/icloudpd-rs.pid
+kei -u my@email.address -d /photos --watch-with-interval 3600 --pid-file /run/kei.pid
 ```
 
 ## Details

@@ -5,7 +5,7 @@ Image size variant to download.
 ## Usage
 
 ```sh
-icloudpd-rs -u my@email.address -d /photos --size medium
+kei -u my@email.address -d /photos --size medium
 ```
 
 ## Details

@@ -5,8 +5,8 @@ Local directory where photos are downloaded.
 ## Usage
 
 ```sh
-icloudpd-rs -u my@email.address -d /photos
-icloudpd-rs -u my@email.address --directory /photos
+kei -u my@email.address -d /photos
+kei -u my@email.address --directory /photos
 ```
 
 ## Details

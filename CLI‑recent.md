@@ -5,7 +5,7 @@ Download only the N most recent photos.
 ## Usage
 
 ```sh
-icloudpd-rs -u my@email.address -d /photos --recent 100
+kei -u my@email.address -d /photos --recent 100
 ```
 
 ## Details

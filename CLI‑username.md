@@ -5,8 +5,8 @@ Apple ID email address used to authenticate with iCloud.
 ## Usage
 
 ```sh
-icloudpd-rs -u my@email.address -d /photos
-icloudpd-rs --username my@email.address -d /photos
+kei -u my@email.address -d /photos
+kei --username my@email.address -d /photos
 ```
 
 ## Details

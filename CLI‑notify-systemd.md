@@ -5,7 +5,7 @@ Enable systemd service notifications via `sd_notify`.
 ## Usage
 
 ```sh
-icloudpd-rs -u my@email.address -d /photos --watch-with-interval 3600 --notify-systemd
+kei -u my@email.address -d /photos --watch-with-interval 3600 --notify-systemd
 ```
 
 ## Details
@@ -14,7 +14,7 @@ icloudpd-rs -u my@email.address -d /photos --watch-with-interval 3600 --notify-s
 - **Type**: Boolean flag
 - **Platform**: Linux only (no-op on macOS and Windows)
 
-When enabled, icloudpd-rs sends `sd_notify` messages to the systemd service manager:
+When enabled, kei sends `sd_notify` messages to the systemd service manager:
 
 | Message | When |
 |---------|------|
@@ -30,7 +30,7 @@ This flag is designed for use with [`--watch-with-interval`](CLI‑watch-with-in
 ```ini
 [Service]
 Type=notify
-ExecStart=/usr/local/bin/icloudpd-rs \
+ExecStart=/usr/local/bin/kei \
     --username my@email.address \
     --directory /photos \
     --watch-with-interval 3600 \

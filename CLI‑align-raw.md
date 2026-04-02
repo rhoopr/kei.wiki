@@ -5,7 +5,7 @@ Controls how RAW+JPEG pairs are treated when both an Original and Alternative ve
 ## Usage
 
 ```sh
-icloudpd-rs -u my@email.address -d /photos --align-raw original
+kei -u my@email.address -d /photos --align-raw original
 ```
 
 ## Details
@@ -27,13 +27,13 @@ The swap only occurs when the target version's `asset_type` contains `"raw"`. If
 A camera that shoots RAW+JPEG may store the JPEG as Original and the RAW as Alternative. To download the RAW file as the primary:
 
 ```sh
-icloudpd-rs -u my@email.address -d /photos --align-raw original
+kei -u my@email.address -d /photos --align-raw original
 ```
 
 To make sure the JPEG is always the primary (even if iCloud puts the RAW as Original):
 
 ```sh
-icloudpd-rs -u my@email.address -d /photos --align-raw alternative
+kei -u my@email.address -d /photos --align-raw alternative
 ```
 
 ## See Also

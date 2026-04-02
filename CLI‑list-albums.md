@@ -5,8 +5,8 @@ List all available albums and exit.
 ## Usage
 
 ```sh
-icloudpd-rs -u my@email.address -l
-icloudpd-rs -u my@email.address --list-albums
+kei -u my@email.address -l
+kei -u my@email.address --list-albums
 ```
 
 ## Details

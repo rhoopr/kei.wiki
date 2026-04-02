@@ -1,6 +1,6 @@
 # Retry & Resilience
 
-icloudpd-rs is designed to handle unreliable network conditions and transient iCloud API failures.
+kei is designed to handle unreliable network conditions and transient iCloud API failures.
 
 ## Error Classification
 
@@ -50,7 +50,7 @@ These use the same backoff strategy.
 
 ## CloudKit Server Errors
 
-CloudKit sometimes returns success HTTP status codes (200) but embeds error codes in the JSON response body. icloudpd-rs detects these server-side errors and retries them automatically:
+CloudKit sometimes returns success HTTP status codes (200) but embeds error codes in the JSON response body. kei detects these server-side errors and retries them automatically:
 
 | Error Code | Meaning |
 |------------|---------|

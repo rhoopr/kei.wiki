@@ -1,23 +1,23 @@
 # Docker
 
-Multi-arch images (amd64 and arm64) are published to `ghcr.io/rhoopr/icloudpd-rs`. The image is based on `debian:bookworm-slim` with `bash` and `curl` included, so notification scripts work out of the box.
+Multi-arch images (amd64 and arm64) are published to `ghcr.io/rhoopr/kei`. The image is based on `debian:bookworm-slim` with `bash` and `curl` included, so notification scripts work out of the box.
 
 ## Quick start
 
 ```sh
-docker pull ghcr.io/rhoopr/icloudpd-rs:latest
+docker pull ghcr.io/rhoopr/kei:latest
 ```
 
 ```sh
 docker run -d \
-  --name icloudpd-rs \
+  --name kei \
   --restart unless-stopped \
   -e ICLOUD_USERNAME=me@example.com \
   -e ICLOUD_PASSWORD=mypassword \
   -e TZ=America/New_York \
   -v ./config:/config \
   -v /path/to/photos:/photos \
-  ghcr.io/rhoopr/icloudpd-rs:latest
+  ghcr.io/rhoopr/kei:latest
 ```
 
 ## docker-compose
@@ -26,9 +26,9 @@ A `docker-compose.yml` is included in the repo:
 
 ```yaml
 services:
-  icloudpd-rs:
-    image: ghcr.io/rhoopr/icloudpd-rs:latest
-    container_name: icloudpd-rs
+  kei:
+    image: ghcr.io/rhoopr/kei:latest
+    container_name: kei
     restart: unless-stopped
     environment:
       - ICLOUD_USERNAME=${ICLOUD_USERNAME}
@@ -61,7 +61,7 @@ docker compose up -d
 The default entrypoint runs:
 
 ```
-icloudpd-rs sync --config /config/config.toml --cookie-directory /config --directory /photos
+kei sync --config /config/config.toml --cookie-directory /config --directory /photos
 ```
 
 So drop a `config.toml` in your `/config` volume and it gets picked up automatically. If the file doesn't exist, that's fine - the container falls back to environment variables and built-in defaults.
@@ -89,7 +89,7 @@ The container can't prompt for a 2FA code interactively. When Apple requires one
 Submit the code from outside the container:
 
 ```sh
-docker exec icloudpd-rs icloudpd-rs submit-code 123456
+docker exec kei kei submit-code 123456
 ```
 
 To get alerted when this happens, set up a notification script. The `./config` directory on your host is volume-mounted as `/config` inside the container, so scripts you place there are immediately available.
@@ -101,7 +101,7 @@ cat > ./config/notify.sh << 'EOF'
 #!/bin/bash
 curl -s -X POST "$SLACK_WEBHOOK_URL" \
   -H 'Content-Type: application/json' \
-  -d "{\"text\": \"icloudpd [$ICLOUDPD_EVENT]: $ICLOUDPD_MESSAGE\"}"
+  -d "{\"text\": \"kei [$KEI_EVENT]: $KEI_MESSAGE\"}"
 EOF
 chmod +x ./config/notify.sh
 ```
@@ -125,9 +125,9 @@ The image includes `bash` and `curl`, so shell scripts just work. See [`--notifi
 ## First run
 
 1. Start the container
-2. Check logs: `docker logs -f icloudpd-rs`
+2. Check logs: `docker logs -f kei`
 3. You'll see authentication begin, then a 2FA prompt (sync starts after you approve 2FA)
-4. Submit the code: `docker exec icloudpd-rs icloudpd-rs submit-code 123456`
+4. Submit the code: `docker exec kei kei submit-code 123456`
 5. Sync begins. Subsequent runs reuse the session until Apple invalidates it.
 
 ## Tags
@@ -135,7 +135,7 @@ The image includes `bash` and `curl`, so shell scripts just work. See [`--notifi
 | Tag | Description |
 |-----|-------------|
 | `latest` | Most recent release |
-| `v0.3.0` | Specific version |
+| `v0.5.0` | Specific version |
 
 ## Related
 

@@ -1,6 +1,6 @@
 # Folder Structure
 
-icloudpd-rs organizes downloaded photos into date-based subdirectories within your download directory.
+kei organizes downloaded photos into date-based subdirectories within your download directory.
 
 ## Default Layout
 

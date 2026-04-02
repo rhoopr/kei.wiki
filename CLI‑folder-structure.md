@@ -6,13 +6,13 @@ Template for organizing downloaded photos into date-based subdirectories.
 
 ```sh
 # Year/month/day (default)
-icloudpd-rs -u my@email.address -d /photos --folder-structure "%Y/%m/%d"
+kei -u my@email.address -d /photos --folder-structure "%Y/%m/%d"
 
 # Year only
-icloudpd-rs -u my@email.address -d /photos --folder-structure "%Y"
+kei -u my@email.address -d /photos --folder-structure "%Y"
 
 # Flat (no subdirectories)
-icloudpd-rs -u my@email.address -d /photos --folder-structure "none"
+kei -u my@email.address -d /photos --folder-structure "none"
 ```
 
 ## Details

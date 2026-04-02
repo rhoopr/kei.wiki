@@ -5,7 +5,7 @@ Disables the download progress bar.
 ## Usage
 
 ```sh
-icloudpd-rs -u my@email.address -d /photos --no-progress-bar
+kei -u my@email.address -d /photos --no-progress-bar
 ```
 
 ## Details

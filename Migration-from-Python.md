@@ -1,4 +1,4 @@
-See the full migration guide in the repo: [docs/migration-from-python.md](https://github.com/rhoopr/icloudpd-rs/blob/main/docs/migration-from-python.md)
+See the full migration guide in the repo: [docs/migration-from-python.md](https://github.com/rhoopr/kei/blob/main/docs/migration-from-python.md)
 
 It covers:
 

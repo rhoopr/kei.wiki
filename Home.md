@@ -1,4 +1,4 @@
-# icloudpd-rs Documentation
+# kei Documentation
 
 > **Coming from Python icloudpd?** See the [Migration Guide](Migration-from-Python) for flag mapping and how to import existing files.
 
@@ -6,21 +6,20 @@
 
 ```sh
 # Homebrew (macOS & Linux)
-brew tap rhoopr/icloudpd-rs
-brew install icloudpd-rs
+brew install rhoopr/kei/kei
 
 # Or Docker
-docker pull ghcr.io/rhoopr/icloudpd-rs:latest
+docker pull ghcr.io/rhoopr/kei:latest
 
 # Then run
-icloudpd-rs --username my@email.address --directory /photos
+kei --username my@email.address --directory /photos
 ```
 
 Use `--dry-run` to preview what would be downloaded. Use `--auth-only` to verify credentials without starting a download.
 
 ## Commands
 
-icloudpd-rs uses subcommands for different operations. Running without a subcommand defaults to `sync`.
+kei uses subcommands for different operations. Running without a subcommand defaults to `sync`.
 
 | Command | Description |
 |---------|-------------|
@@ -31,23 +30,24 @@ icloudpd-rs uses subcommands for different operations. Running without a subcomm
 | `import-existing` | Import existing local files into the state database |
 | `verify` | Verify downloaded files exist and optionally check checksums |
 | `submit-code` | Submit a 2FA code non-interactively (Docker / headless) |
+| `setup` | Interactive configuration wizard |
 
 ```sh
 # These are equivalent
-icloudpd-rs --username my@email.address --directory /photos
-icloudpd-rs sync --username my@email.address --directory /photos
+kei --username my@email.address --directory /photos
+kei sync --username my@email.address --directory /photos
 
 # Check sync status
-icloudpd-rs status --username my@email.address
+kei status --username my@email.address
 
 # List failed downloads
-icloudpd-rs status --username my@email.address --failed
+kei status --username my@email.address --failed
 
 # Retry failed downloads
-icloudpd-rs retry-failed --username my@email.address --directory /photos
+kei retry-failed --username my@email.address --directory /photos
 
 # Verify files exist and checksums match
-icloudpd-rs verify --username my@email.address --checksums
+kei verify --username my@email.address --checksums
 ```
 
 See [State Tracking](State-Tracking) for details on how the database works.

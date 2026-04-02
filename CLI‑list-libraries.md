@@ -5,7 +5,7 @@ List all available iCloud Photos libraries and exit.
 ## Usage
 
 ```sh
-icloudpd-rs -u my@email.address --list-libraries
+kei -u my@email.address --list-libraries
 ```
 
 ## Details

@@ -1,6 +1,6 @@
 # EXIF Handling
 
-icloudpd-rs reads and optionally writes EXIF date metadata in downloaded photos.
+kei reads and optionally writes EXIF date metadata in downloaded photos.
 
 ## Reading EXIF Dates
 
@@ -8,7 +8,7 @@ After downloading a JPEG file, the `DateTimeOriginal` EXIF tag is read. If prese
 
 ## Writing EXIF Dates
 
-When [`--set-exif-datetime`](CLI‑set-exif-datetime) is enabled, icloudpd-rs checks each downloaded JPEG for the `DateTimeOriginal` tag (EXIF tag 36867). If the tag is missing, the asset's iCloud creation date is written into all three standard EXIF date tags:
+When [`--set-exif-datetime`](CLI‑set-exif-datetime) is enabled, kei checks each downloaded JPEG for the `DateTimeOriginal` tag (EXIF tag 36867). If the tag is missing, the asset's iCloud creation date is written into all three standard EXIF date tags:
 
 - `DateTime` (tag 306) - file modification date
 - `DateTimeOriginal` (tag 36867) - original capture date
@@ -26,7 +26,7 @@ EXIF writing currently applies to JPEG files only. HEIC files are not modified.
 
 ### Compatibility note
 
-When `--set-exif-datetime` writes EXIF tags, the resulting file may differ by 29-58 bytes compared to the same file processed by Python icloudpd (which uses `piexif`). icloudpd-rs uses `little_exif`, which produces slightly different but equally valid EXIF metadata. The photos are visually identical and the metadata is correct - only the binary encoding differs slightly.
+When `--set-exif-datetime` writes EXIF tags, the resulting file may differ by 29-58 bytes compared to the same file processed by Python icloudpd (which uses `piexif`). kei uses `little_exif`, which produces slightly different but equally valid EXIF metadata. The photos are visually identical and the metadata is correct - only the binary encoding differs slightly.
 
 ### Failure Tracking
 

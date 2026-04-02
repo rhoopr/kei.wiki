@@ -5,7 +5,7 @@ Preview what would be downloaded without writing any files or modifying iCloud.
 ## Usage
 
 ```sh
-icloudpd-rs -u my@email.address -d /photos --dry-run
+kei -u my@email.address -d /photos --dry-run
 ```
 
 ## Details

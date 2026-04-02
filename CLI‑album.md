@@ -5,8 +5,8 @@ Download photos from specific album(s) instead of the entire library.
 ## Usage
 
 ```sh
-icloudpd-rs -u my@email.address -d /photos -a "Vacation 2024"
-icloudpd-rs -u my@email.address -d /photos -a "Vacation" -a "Favorites"
+kei -u my@email.address -d /photos -a "Vacation 2024"
+kei -u my@email.address -d /photos -a "Vacation" -a "Favorites"
 ```
 
 ## Details

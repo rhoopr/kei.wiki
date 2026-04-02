@@ -6,10 +6,10 @@ Skip assets created after a given date or time interval.
 
 ```sh
 # Skip everything after December 31, 2023
-icloudpd-rs -u my@email.address -d /photos --skip-created-after 2023-12-31
+kei -u my@email.address -d /photos --skip-created-after 2023-12-31
 
 # Skip everything from the last 7 days
-icloudpd-rs -u my@email.address -d /photos --skip-created-after 7d
+kei -u my@email.address -d /photos --skip-created-after 7d
 ```
 
 ## Details

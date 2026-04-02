@@ -5,7 +5,7 @@ Controls how live photo MOV companion files are named.
 ## Usage
 
 ```sh
-icloudpd-rs -u my@email.address -d /photos --live-photo-mov-filename-policy original
+kei -u my@email.address -d /photos --live-photo-mov-filename-policy original
 ```
 
 ## Details

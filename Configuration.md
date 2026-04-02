@@ -1,6 +1,6 @@
 # Configuration
 
-icloudpd-rs can be configured via CLI flags, a TOML config file, or both. The config file is optional - CLI flags work exactly as before.
+kei can be configured via CLI flags, a TOML config file, or both. The config file is optional - CLI flags work exactly as before.
 
 ## Resolution order
 
@@ -12,7 +12,7 @@ If you pass `--threads-num 20` on the command line and the config file says `thr
 
 ## Config file location
 
-By default, icloudpd-rs looks for `~/.config/icloudpd-rs/config.toml`. If it doesn't exist, it's silently ignored.
+By default, kei looks for `~/.config/kei/config.toml`. If it doesn't exist, it's silently ignored.
 
 Pass `--config <path>` to use a different file. If you pass `--config` explicitly and the file is missing, that's an error.
 
@@ -27,13 +27,13 @@ log_level = "info"  # debug, info, warn, error
 username = "me@example.com"
 password = "mypassword"         # ICLOUD_PASSWORD env var also works
 domain = "com"                  # "com" or "cn"
-cookie_directory = "~/.icloudpd-rs"
+cookie_directory = "~/.config/kei/cookies"
 
 [download]
 directory = "/photos"
 folder_structure = "%Y/%m/%d"
 threads_num = 10
-temp_suffix = ".icloudpd-tmp"
+temp_suffix = ".kei-tmp"
 set_exif_datetime = true
 no_progress_bar = false
 no_incremental = false          # force full scan every run
@@ -65,7 +65,7 @@ keep_unicode_in_filenames = false
 [watch]
 interval = 3600                 # seconds
 notify_systemd = false
-pid_file = "/var/run/icloudpd-rs.pid"
+pid_file = "/var/run/kei.pid"
 
 [notifications]
 script = "/path/to/notify.sh"

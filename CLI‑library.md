@@ -6,13 +6,13 @@ Select which iCloud Photos library to download from.
 
 ```sh
 # Download from the default (personal) library
-icloudpd-rs -u my@email.address -d /photos
+kei -u my@email.address -d /photos
 
 # Download from a shared library
-icloudpd-rs -u my@email.address -d /photos --library "SharedSync-ABCD1234-5678-90EF"
+kei -u my@email.address -d /photos --library "SharedSync-ABCD1234-5678-90EF"
 
 # Download from all libraries (personal + shared) in one run
-icloudpd-rs -u my@email.address -d /photos --library all
+kei -u my@email.address -d /photos --library all
 ```
 
 ## Details
@@ -46,13 +46,13 @@ Library: SharedSync-ABCD1234
 
 ```sh
 # 1. Discover available libraries
-icloudpd-rs -u my@email.address --list-libraries
+kei -u my@email.address --list-libraries
 
 # 2. Download from a specific library
-icloudpd-rs -u my@email.address -d /photos --library "SharedSync-ABCD1234"
+kei -u my@email.address -d /photos --library "SharedSync-ABCD1234"
 
 # 3. Or just download from everything
-icloudpd-rs -u my@email.address -d /photos --library all
+kei -u my@email.address -d /photos --library all
 ```
 
 ## TOML config

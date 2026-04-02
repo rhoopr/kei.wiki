@@ -5,7 +5,7 @@ Controls log output verbosity.
 ## Usage
 
 ```sh
-icloudpd-rs -u my@email.address -d /photos --log-level warn
+kei -u my@email.address -d /photos --log-level warn
 ```
 
 ## Details

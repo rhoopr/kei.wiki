@@ -1,12 +1,12 @@
 # Watch Mode
 
-Watch mode runs icloudpd-rs as a long-lived process, repeating the download cycle at a fixed interval.
+Watch mode runs kei as a long-lived process, repeating the download cycle at a fixed interval.
 
 ## Usage
 
 ```sh
 # Sync every hour
-icloudpd-rs -u my@email.address -d /photos --watch-with-interval 3600
+kei -u my@email.address -d /photos --watch-with-interval 3600
 ```
 
 ## How It Works
@@ -37,7 +37,7 @@ Only a complete failure (no files downloaded at all) causes the daemon to exit.
 
 ## systemd Integration
 
-On Linux, use [`--notify-systemd`](CLI‑notify-systemd) to integrate with systemd's service manager. icloudpd-rs sends:
+On Linux, use [`--notify-systemd`](CLI‑notify-systemd) to integrate with systemd's service manager. kei sends:
 
 - `READY=1` after authentication completes
 - `STATUS=` with cycle progress updates
@@ -50,17 +50,17 @@ Use [`--pid-file`](CLI‑pid-file) to write a PID file for service managers that
 
 ```ini
 [Unit]
-Description=icloudpd-rs photo sync
+Description=kei photo sync
 After=network-online.target
 
 [Service]
 Type=notify
-ExecStart=/usr/local/bin/icloudpd-rs \
+ExecStart=/usr/local/bin/kei \
     --username my@email.address \
     --directory /photos \
     --watch-with-interval 3600 \
     --notify-systemd \
-    --pid-file /run/icloudpd-rs.pid
+    --pid-file /run/kei.pid
 Restart=on-failure
 WatchdogSec=7200
 

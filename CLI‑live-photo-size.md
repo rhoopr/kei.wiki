@@ -5,7 +5,7 @@ Size variant for live photo MOV companion files.
 ## Usage
 
 ```sh
-icloudpd-rs -u my@email.address -d /photos --live-photo-size medium
+kei -u my@email.address -d /photos --live-photo-size medium
 ```
 
 ## Details

@@ -1,6 +1,6 @@
 # Download Pipeline
 
-icloudpd-rs uses a streaming, concurrent download architecture designed for large libraries.
+kei uses a streaming, concurrent download architecture designed for large libraries.
 
 ## Streaming Enumeration
 
@@ -33,7 +33,7 @@ If the server does not support Range requests and returns HTTP 200 instead of 20
 
 ### Temp File Suffix
 
-Partial downloads use `.icloudpd-tmp` as the temp file suffix by default (changed from `.part` in v0.2.0). This avoids conflicts with Nextcloud, Seafile, and other WebDAV sync clients that reject or ignore `.part` files. The suffix is configurable via [`--temp-suffix`](CLI‑temp-suffix).
+Partial downloads use `.kei-tmp` as the temp file suffix by default (changed from `.part` in v0.2.0). This avoids conflicts with Nextcloud, Seafile, and other WebDAV sync clients that reject or ignore `.part` files. The suffix is configurable via [`--temp-suffix`](CLI‑temp-suffix).
 
 ### Content-Length Verification
 
@@ -70,7 +70,7 @@ This matches Python icloudpd's behavior and ensures no photos are silently skipp
 
 ### AM/PM Filename Variants
 
-macOS screenshots include time-of-day in the filename, with the AM/PM separator varying by locale: a regular space (`1.40.01 PM`), a narrow no-break space U+202F (`1.40.01 PM`), or no space (`1.40.01PM`). icloudpd-rs normalizes these variants when checking for existing files, so a screenshot downloaded with one locale setting won't be re-downloaded after switching locales.
+macOS screenshots include time-of-day in the filename, with the AM/PM separator varying by locale: a regular space (`1.40.01 PM`), a narrow no-break space U+202F (`1.40.01 PM`), or no space (`1.40.01PM`). kei normalizes these variants when checking for existing files, so a screenshot downloaded with one locale setting won't be re-downloaded after switching locales.
 
 ## Path Traversal Protection
 
@@ -82,7 +82,7 @@ WEBP images (`org.webmproject.webp`) are correctly classified as images. Previou
 
 ## Atomic Writes
 
-Downloads write to a temporary file (`.icloudpd-tmp` by default), then atomically rename to the final path. This prevents partial files from appearing in the download directory.
+Downloads write to a temporary file (`.kei-tmp` by default), then atomically rename to the final path. This prevents partial files from appearing in the download directory.
 
 ## Progress Bar
 

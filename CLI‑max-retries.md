@@ -15,7 +15,7 @@ kei -u my@email.address -d /photos --max-retries 5
 ## Details
 
 - **Default**: `3`
-- **Type**: Integer (0 = no retries)
+- **Type**: Integer (0 = no retries, max 100)
 
 When a download fails with a transient error (HTTP 5xx, timeout, connection reset), it is retried up to this many times with exponential backoff. Permanent errors (HTTP 4xx) are not retried.
 

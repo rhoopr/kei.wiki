@@ -34,7 +34,9 @@ If a regular video already exists at the same path as a live photo companion MOV
 
 ## MOV Size
 
-The MOV video quality can be controlled independently from the still image using [`--live-photo-size`](CLI‑live-photo-size). Options are `original`, `medium`, and `thumb`.
+The MOV video quality can be controlled independently from the still image using [`--live-photo-size`](CLI‑live-photo-size). Options are `original`, `medium`, `thumb`, and `adjusted`.
+
+The `adjusted` option downloads Apple's edited version of the live photo MOV (if one exists). When no adjusted version is available, it falls back to `original` unless `--force-size` is set.
 
 ## Dedup Suffix Consistency
 

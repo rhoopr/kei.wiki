@@ -26,6 +26,8 @@ log_level = "info"  # debug, info, warn, error
 [auth]
 username = "me@example.com"
 password = "mypassword"         # ICLOUD_PASSWORD env var also works
+password_file = "/run/secrets/icloud_password"  # or read from a file
+password_command = "op read 'op://vault/icloud/password'"  # or run a command
 domain = "com"                  # "com" or "cn"
 cookie_directory = "~/.config/kei/cookies"
 
@@ -40,8 +42,8 @@ no_incremental = false          # force full scan every run
 reset_sync_token = false        # clear tokens before each sync
 
 [download.retry]
-max_retries = 3
-delay = 5                       # seconds, base for exponential backoff
+max_retries = 3                 # 0-100
+delay = 5                       # seconds, 1-3600, base for exponential backoff
 
 [filters]
 library = "PrimarySync"         # or "SharedSync-...", or "all" for every library
@@ -63,7 +65,7 @@ force_size = false
 keep_unicode_in_filenames = false
 
 [watch]
-interval = 3600                 # seconds
+interval = 3600                 # seconds (minimum 60)
 notify_systemd = false
 pid_file = "/var/run/kei.pid"
 
@@ -116,7 +118,12 @@ skip_videos = true
 
 The config parser rejects unknown fields. If you typo a key name, you'll get a clear error on startup rather than a silent misconfiguration.
 
+Only one of `password`, `password_file`, and `password_command` can be set. The parser rejects combinations.
+
+Config files containing a `password` field log a warning on startup if the file is group/world-readable.
+
 ## Related
 
 - [`--config`](CLI‑config) - CLI flag reference
+- [Credentials](Credentials) - password sources and credential store
 - [Docker](Docker) - container setup

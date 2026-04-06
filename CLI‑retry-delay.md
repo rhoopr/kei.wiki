@@ -11,7 +11,7 @@ kei -u my@email.address -d /photos --retry-delay 10
 ## Details
 
 - **Default**: `5`
-- **Type**: Integer (seconds)
+- **Type**: Integer (seconds, range 1-3600)
 
 The delay doubles with each subsequent retry (exponential backoff) and includes random jitter to avoid thundering herd problems.
 

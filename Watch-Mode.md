@@ -15,15 +15,17 @@ After completing a full download pass (enumerate → filter → download), the p
 
 Each cycle checks for changes using a stored CloudKit syncToken. If nothing changed since the last cycle, the check completes in 1-2 API calls and the cycle ends immediately. When changes are detected, only the delta is downloaded. On the first cycle (no stored token), a full enumeration is performed. See [State Tracking](State-Tracking#incremental-sync) for details.
 
+The minimum interval is 60 seconds. Values below 60 are rejected at startup. Apple rate-limits aggressively, and short intervals risk account lockouts.
+
 ## Graceful Shutdown
 
 Sending Ctrl+C, SIGTERM, or SIGHUP during a watch mode cycle will:
 
-1. Finish any in-flight downloads (partial `.part` files are kept for resume)
+1. Finish any in-flight downloads (partial `.kei-tmp` files are kept for resume)
 2. Skip remaining queued downloads
 3. Exit cleanly
 
-If the signal arrives during the sleep interval between cycles, the sleep is interrupted and the process exits immediately. A second signal at any point force-exits the process.
+If in-flight downloads don't finish within 30 seconds, they're cancelled and the process exits. If the signal arrives during the sleep interval between cycles, the sleep is interrupted and the process exits immediately. A second signal at any point force-exits the process.
 
 ## Album Refresh
 

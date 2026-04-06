@@ -29,7 +29,7 @@ Random jitter is added to prevent multiple concurrent downloads from retrying at
 
 The download pipeline has two phases:
 
-1. **Main pass** - Downloads all assets with per-file retries (up to [`--max-retries`](CLI‑max-retries), default: 3)
+1. **Main pass** - Downloads all assets with per-file retries (up to [`--max-retries`](CLI‑max-retries), default: 3, max 100)
 2. **Cleanup pass** - Re-fetches CDN URLs from iCloud for all failures, then retries them at concurrency 1
 
 The cleanup pass addresses a common failure mode: CDN download URLs expire during long syncs. By re-fetching URLs from iCloud, the cleanup pass gets fresh URLs that are more likely to succeed. Running at concurrency 1 gives large files full bandwidth.

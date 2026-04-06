@@ -101,10 +101,19 @@ To use kei, disable ADP in:
 
 The detection covers multiple CloudKit error responses: `ZONE_NOT_FOUND`, `AUTHENTICATION_FAILED`, `ACCESS_DENIED`, and `private db access disabled`.
 
+## Password Handling
+
+Passwords are never stored as plain strings in memory. kei uses `SecretString` values that are auto-zeroized when dropped and redacted from debug/log output.
+
+Multiple password sources are supported - interactive prompt, environment variable, file, shell command, or OS keyring. See [Credentials](Credentials) for the full breakdown.
+
 ## Related Flags
 
 - [`--username`](CLI‑username)
 - [`--password`](CLI‑password)
+- [`--password-file`](CLI‑password-file)
+- [`--password-command`](CLI‑password-command)
+- [`--save-password`](CLI‑save-password)
 - [`--auth-only`](CLI‑auth-only)
 - [`--domain`](CLI‑domain)
 - [`--cookie-directory`](CLI‑cookie-directory)

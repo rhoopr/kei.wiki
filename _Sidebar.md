@@ -6,6 +6,7 @@
 
 - [[State Tracking|State-Tracking]]
 - [[Authentication]]
+- [[Credentials]]
 - [[Download Pipeline|Download-Pipeline]]
 - [[Live Photos|Live-Photos]]
 - [[Content Filtering|Content-Filtering]]
@@ -20,6 +21,9 @@
 
 - [[--username|CLI‑username]]
 - [[--password|CLI‑password]]
+- [[--password-file|CLI‑password-file]]
+- [[--password-command|CLI‑password-command]]
+- [[--save-password|CLI‑save-password]]
 - [[--auth-only|CLI‑auth-only]]
 - [[--domain|CLI‑domain]]
 - [[--cookie-directory|CLI‑cookie-directory]]

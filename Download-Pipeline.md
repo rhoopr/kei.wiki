@@ -53,11 +53,19 @@ Once re-authenticated, the download pass resumes. Already-downloaded files are n
 
 Every download is verified against the SHA256 checksum provided by iCloud. Both Apple's 32-byte raw format and 33-byte prefixed format are handled. If an unknown checksum format is encountered (neither 32 nor 33 bytes), a warning is logged and verification is skipped rather than silently passing.
 
+## Crash Safety
+
+State is flushed to SQLite after each successful download. If the process is killed mid-sync, the worst case is one file gets re-downloaded on the next run - nothing is lost.
+
+EXIF datetime tags are written to the `.kei-tmp` file before it's renamed to the final path. If the EXIF write fails, the file still lands in the download directory (with a warning), but the final path never contains a half-written EXIF block.
+
+Content is validated (SHA256 checksum and size) while the file is still `.kei-tmp`. A failed checksum doesn't leave garbage in the download directory.
+
 ## Graceful Shutdown
 
-When a shutdown signal is received (Ctrl+C, SIGTERM, SIGHUP), the pipeline finishes any downloads already in flight, then stops processing new ones. Partial `.part` files from interrupted downloads are preserved and resumed on the next run via HTTP Range requests.
+When a shutdown signal is received (Ctrl+C, SIGTERM, SIGHUP), the pipeline finishes any downloads already in flight, then stops processing new ones. Partial `.kei-tmp` files from interrupted downloads are preserved and resumed on the next run via HTTP Range requests.
 
-A second signal force-exits immediately.
+After 30 seconds, remaining in-flight downloads are cancelled. A second signal force-exits immediately.
 
 ## File Collision Handling
 
@@ -72,9 +80,15 @@ This matches Python icloudpd's behavior and ensures no photos are silently skipp
 
 macOS screenshots include time-of-day in the filename, with the AM/PM separator varying by locale: a regular space (`1.40.01 PM`), a narrow no-break space U+202F (`1.40.01 PM`), or no space (`1.40.01PM`). kei normalizes these variants when checking for existing files, so a screenshot downloaded with one locale setting won't be re-downloaded after switching locales.
 
+## Filename Handling
+
+Invalid filesystem characters in filenames are replaced with `_`. A file named `photo:/name` becomes `photo__name`.
+
+Filenames exceeding the 255-byte filesystem limit are truncated while preserving the extension.
+
 ## Path Traversal Protection
 
-Album names received from iCloud are sanitized to prevent directory traversal attacks. The sanitizer strips `../` sequences, Windows reserved names (`CON`, `NUL`, etc.), and leading dots that could create hidden directories.
+Both album names and `--folder-structure` values are sanitized to prevent directory traversal. The sanitizer strips `../` sequences, Windows reserved names (`CON`, `NUL`, etc.), and leading dots that could create hidden directories.
 
 ## WEBP Recognition
 

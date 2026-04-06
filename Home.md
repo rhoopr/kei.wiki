@@ -30,6 +30,8 @@ kei uses subcommands for different operations. Running without a subcommand defa
 | `import-existing` | Import existing local files into the state database |
 | `verify` | Verify downloaded files exist and optionally check checksums |
 | `submit-code` | Submit a 2FA code non-interactively (Docker / headless) |
+| `get-code` | Request a 2FA push notification from Apple |
+| `credential` | Manage stored passwords (`set`, `clear`, `backend`) |
 | `setup` | Interactive configuration wizard |
 
 ```sh
@@ -60,6 +62,9 @@ See [State Tracking](State-Tracking) for details on how the database works.
 |------|-------------|
 | [`-u, --username`](CLI‑username) | Apple ID email |
 | [`-p, --password`](CLI‑password) | iCloud password |
+| [`--password-file`](CLI‑password-file) | Read password from a file |
+| [`--password-command`](CLI‑password-command) | Run a command to get the password |
+| [`--save-password`](CLI‑save-password) | Persist password to credential store |
 | [`--auth-only`](CLI‑auth-only) | Authenticate without downloading |
 | [`--domain`](CLI‑domain) | iCloud region (com or cn) |
 | [`--cookie-directory`](CLI‑cookie-directory) | Session storage path |
@@ -119,6 +124,7 @@ See [State Tracking](State-Tracking) for details on how the database works.
 |-------|-------------|
 | [State Tracking](State-Tracking) | SQLite database for sync state and resume |
 | [Authentication & 2FA](Authentication) | SRP-6a, trusted device codes, session persistence |
+| [Credentials](Credentials) | Password sources, OS keyring, encrypted file store |
 | [Download Pipeline](Download-Pipeline) | Streaming, resumable, concurrent downloads |
 | [Live Photos](Live-Photos) | MOV companion file handling |
 | [Content Filtering](Content-Filtering) | Media type, date range, album filters |

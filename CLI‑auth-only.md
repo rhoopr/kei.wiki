@@ -13,6 +13,8 @@ kei -u my@email.address --auth-only
 - **Default**: `false`
 - **Type**: Boolean flag
 
+Conflicts with `--watch-with-interval`, `--list-albums`, and `--list-libraries`.
+
 Useful for:
 
 - Verifying your credentials work before a long download

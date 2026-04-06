@@ -12,13 +12,15 @@ docker pull ghcr.io/rhoopr/kei:latest
 docker run -d \
   --name kei \
   --restart on-failure \
+  --stop-timeout 30 \
   -e ICLOUD_USERNAME=me@example.com \
-  -e ICLOUD_PASSWORD=mypassword \
   -e TZ=America/New_York \
   -v ./config:/config \
   -v /path/to/photos:/photos \
   ghcr.io/rhoopr/kei:latest
 ```
+
+On first run you'll be prompted for 2FA. See [Passwords](#passwords) below for how to provide your iCloud password.
 
 ## docker-compose
 
@@ -30,9 +32,9 @@ services:
     image: ghcr.io/rhoopr/kei:latest
     container_name: kei
     restart: unless-stopped
+    stop_grace_period: 30s
     environment:
       - ICLOUD_USERNAME=${ICLOUD_USERNAME}
-      - ICLOUD_PASSWORD=${ICLOUD_PASSWORD}
       - TZ=${TZ:-UTC}
     volumes:
       - ./config:/config
@@ -43,7 +45,6 @@ Create a `.env` file next to it:
 
 ```
 ICLOUD_USERNAME=me@example.com
-ICLOUD_PASSWORD=mypassword
 TZ=America/New_York
 ```
 
@@ -51,11 +52,50 @@ TZ=America/New_York
 docker compose up -d
 ```
 
+The `stop_grace_period` gives in-flight downloads 30 seconds to finish before Docker sends SIGKILL.
+
+## Passwords
+
+The default compose file no longer includes `ICLOUD_PASSWORD` as an environment variable. Env vars are visible in `docker inspect` output, so there are better options. See [Credentials](Credentials) for the full picture.
+
+**Encrypted credential store** (recommended):
+
+```sh
+# First run - store interactively
+docker exec -it kei kei credential set --username my@email.address
+
+# Subsequent runs decrypt from /config automatically
+```
+
+**Docker secrets:**
+
+```yaml
+services:
+  kei:
+    secrets:
+      - icloud_password
+    command: >-
+      sync --config /config/config.toml
+      --cookie-directory /config --directory /photos
+      --password-file /run/secrets/icloud_password
+
+secrets:
+  icloud_password:
+    file: ./icloud_password.txt
+```
+
+**Environment variable** (if you prefer simplicity over security):
+
+```yaml
+environment:
+  - ICLOUD_PASSWORD=${ICLOUD_PASSWORD}
+```
+
 ## Volumes
 
 | Path | Purpose |
 |------|---------|
-| `/config` | Cookies, state database, and `config.toml` |
+| `/config` | Cookies, state database, `config.toml`, and `health.json` |
 | `/photos` | Downloaded photos and videos |
 
 The default entrypoint runs:
@@ -132,15 +172,31 @@ The image includes `bash` and `curl`, so shell scripts just work. See [`--notifi
 4. Submit the code: `docker exec -it kei kei submit-code 123456`
 5. Sync begins. Subsequent runs reuse the session until Apple invalidates it.
 
+## Health checks
+
+The Docker image includes a built-in HEALTHCHECK. kei writes a `health.json` file to `/config` after each sync cycle with fields like `last_sync_at`, `consecutive_failures`, and `last_error`.
+
+The HEALTHCHECK marks the container unhealthy when:
+
+- 5 or more consecutive sync failures, or
+- No sync has completed in the last 2 hours
+
+You can read the file directly for custom monitoring:
+
+```sh
+docker exec kei cat /config/health.json | jq .
+```
+
 ## Tags
 
 | Tag | Description |
 |-----|-------------|
 | `latest` | Most recent release |
-| `v0.5.0` | Specific version |
+| `v0.6.0` | Specific version |
 
 ## Related
 
+- [Credentials](Credentials) - password sources and credential store
 - [Configuration](Configuration) - TOML config reference
 - [Authentication](Authentication) - 2FA and headless MFA details
 - [`--notification-script`](CLI‑notification-script) - event notifications

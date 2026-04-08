@@ -25,28 +25,33 @@ Once verified, the session can be trusted so that future runs don't require 2FA 
 
 ### Headless MFA (Docker / Cron)
 
-When stdin isn't a terminal - inside a Docker container, a cron job, or a systemd service - kei can't prompt for a 2FA code interactively. Instead, it fires a `2fa_required` notification (if a `--notification-script` is configured) and waits.
+When stdin isn't a terminal - inside a Docker container, a cron job, or a systemd service - kei can't prompt for a 2FA code interactively. Instead, it fires a `2fa_required` notification (if a `--notification-script` is configured) and waits for the session file to be updated.
 
-Submit the code from another shell:
+Use `get-code` to trigger a push notification, then `submit-code` to complete 2FA:
 
 ```sh
 # Locally
+kei get-code
 kei submit-code 123456
 
 # Docker
-docker exec kei kei submit-code 123456
+docker exec kei kei get-code
+docker exec -it kei kei submit-code 123456
 ```
 
-The `submit-code` subcommand writes the code to the session's cookie directory, where the running sync process picks it up. It accepts an optional `--username` if you're running multiple accounts, and `--config` to find the right cookie directory.
+`get-code` performs SRP authentication (if needed) and triggers Apple to push a 2FA code to your trusted devices. `submit-code` authenticates and submits the code in one step, updating the session file. The running sync process detects the session update and resumes automatically.
+
+Both accept `--username` if you're running multiple accounts, and `--config` / `--cookie-directory` to find the right session.
 
 A typical Docker workflow:
 
-1. Start the container - it authenticates and begins syncing
-2. Apple's session token expires (usually after a few weeks)
-3. The next sync cycle detects the expired session and fires `2fa_required`
-4. You get an alert from your notification script (Slack, email, push, whatever)
-5. Run `docker exec kei kei submit-code <code>` from your phone or laptop
-6. Sync resumes
+1. Complete first-time setup (see [Docker - Setup](Docker#setup))
+2. The container runs headless, syncing on an interval
+3. Apple's session token expires (usually after a few weeks)
+4. The next sync cycle detects the expired session and fires `2fa_required`
+5. You get an alert from your notification script (Slack, email, push, whatever)
+6. Run `get-code` then `submit-code` from your phone or laptop
+7. Sync resumes
 
 ## Session Persistence
 

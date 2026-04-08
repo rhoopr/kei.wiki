@@ -52,7 +52,7 @@ The `docker-compose.yml` includes commented examples for each approach. From mos
 **Encrypted credential store** (recommended for Docker)
 
 ```sh
-# Store the password interactively — run once, then kei decrypts from /config automatically
+# Store the password interactively - run once, then kei decrypts from /config automatically
 docker compose run -it --rm kei credential set --cookie-directory /config
 ```
 

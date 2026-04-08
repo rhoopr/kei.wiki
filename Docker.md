@@ -74,7 +74,7 @@ This prompts for your iCloud password and encrypts it to the `/config` volume. Y
 <summary><b>docker compose</b></summary>
 
 ```sh
-docker compose run -it --rm kei sync --cookie-directory /config --directory /photos
+docker compose run -it --rm kei sync --cookie-directory /config --auth-only
 ```
 
 </details>
@@ -85,16 +85,14 @@ docker compose run -it --rm kei sync --cookie-directory /config --directory /pho
 ```sh
 docker run -it --rm \
   -e ICLOUD_USERNAME=me@example.com \
-  -e TZ=America/New_York \
   -v ./config:/config \
-  -v /path/to/photos:/photos \
   ghcr.io/rhoopr/kei:latest \
-  sync --cookie-directory /config --directory /photos
+  sync --cookie-directory /config --auth-only
 ```
 
 </details>
 
-kei reads the stored password, authenticates with Apple, and prompts for your 2FA code. Once you see auth succeed, Ctrl-C.
+kei reads the stored password, authenticates with Apple, and prompts for your 2FA code. Exits automatically once auth succeeds.
 
 ### Step 4 - Run headless
 

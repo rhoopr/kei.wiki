@@ -52,10 +52,8 @@ The `docker-compose.yml` includes commented examples for each approach. From mos
 **Encrypted credential store** (recommended for Docker)
 
 ```sh
-# First run - store the password interactively
-docker exec -it kei kei credential set --username my@email.address
-
-# Subsequent runs decrypt from /config automatically
+# Store the password interactively — run once, then kei decrypts from /config automatically
+docker compose run -it --rm kei credential set
 ```
 
 **Docker secrets**

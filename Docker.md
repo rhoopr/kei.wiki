@@ -8,6 +8,20 @@ Multi-arch images (amd64 and arm64) are published to `ghcr.io/rhoopr/kei`. The i
 docker pull ghcr.io/rhoopr/kei:latest
 ```
 
+Run interactively the first time to authenticate:
+
+```sh
+docker run -it --rm \
+  --name kei \
+  -e ICLOUD_USERNAME=me@example.com \
+  -e TZ=America/New_York \
+  -v ./config:/config \
+  -v /path/to/photos:/photos \
+  ghcr.io/rhoopr/kei:latest
+```
+
+kei prompts for your password, authenticates, and asks for your 2FA code. Once auth succeeds, Ctrl-C and switch to detached mode:
+
 ```sh
 docker run -d \
   --name kei \
@@ -20,7 +34,7 @@ docker run -d \
   ghcr.io/rhoopr/kei:latest
 ```
 
-On first run you'll be prompted for 2FA. See [Passwords](#passwords) below for how to provide your iCloud password.
+See [Passwords](#passwords) for how to persist your password for headless operation.
 
 ## docker-compose
 
@@ -56,15 +70,15 @@ The `stop_grace_period` gives in-flight downloads 30 seconds to finish before Do
 
 ## Passwords
 
-The default compose file no longer includes `ICLOUD_PASSWORD` as an environment variable. Env vars are visible in `docker inspect` output, so there are better options. See [Credentials](Credentials) for the full picture.
+The container needs a password to authenticate with Apple. On first run, the interactive prompt handles this (see [First run](#first-run) above). For headless operation afterward, configure a persistent password source.
+
+See [Credentials](Credentials) for the full picture.
 
 **Encrypted credential store** (recommended):
 
 ```sh
-# First run - store interactively
-docker exec -it kei kei credential set --username my@email.address
-
-# Subsequent runs decrypt from /config automatically
+# Store interactively — run once, then kei decrypts from /config automatically
+docker compose run -it --rm kei credential set
 ```
 
 **Docker secrets:**
@@ -122,19 +136,9 @@ Username, password, and directory are already handled by the environment variabl
 
 See [Configuration](Configuration) for the full reference.
 
-## Handling 2FA
+## Notifications
 
-The container can't prompt for a 2FA code interactively. When Apple requires 2FA, kei fires a `2fa_required` notification and waits — no restart loops, no repeated Apple API calls.
-
-Submit the code from outside the container:
-
-```sh
-docker exec -it kei kei submit-code 123456
-```
-
-kei detects the session update and automatically retries authentication.
-
-To get alerted when this happens, set up a notification script. The `./config` directory on your host is volume-mounted as `/config` inside the container, so scripts you place there are immediately available.
+To get alerted when 2FA is needed (or any other event), set up a notification script. The `./config` directory on your host is volume-mounted as `/config` inside the container, so scripts you place there are immediately available.
 
 **1. Create the script on your host** - for example, a Slack webhook notifier:
 
@@ -166,11 +170,36 @@ The image includes `bash` and `curl`, so shell scripts just work. See [`--notifi
 
 ## First run
 
-1. Start the container: `docker compose up -d`
-2. Check logs: `docker logs -f kei`
-3. kei authenticates, detects 2FA is needed, logs a hint, and waits
-4. Submit the code: `docker exec -it kei kei submit-code 123456`
-5. Sync begins. Subsequent runs reuse the session until Apple invalidates it.
+Run the container interactively the first time so kei can prompt for your password and 2FA code:
+
+```sh
+docker compose run -it --rm kei
+```
+
+This prompts for your password, authenticates with Apple, asks for your 2FA code, and starts an initial sync. Once it completes (or you Ctrl-C after confirming auth works), switch to detached mode:
+
+```sh
+docker compose up -d
+```
+
+Subsequent runs reuse the session until Apple invalidates it. To avoid entering your password again, store it in the encrypted credential store before going headless:
+
+```sh
+docker compose run -it --rm kei credential set
+```
+
+See [Credentials](Credentials) for other password options (Docker secrets, `--password-command`, etc.).
+
+### Re-authenticating after session expiry
+
+When Apple invalidates the session, kei fires a `2fa_required` notification and waits. Submit the code from outside the container:
+
+```sh
+docker exec kei kei get-code
+docker exec -it kei kei submit-code 123456
+```
+
+kei detects the session update and automatically resumes syncing.
 
 ## Health checks
 

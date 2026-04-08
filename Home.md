@@ -104,6 +104,7 @@ See [State Tracking](State-Tracking) for details on how the database works.
 | [`--retry-delay`](CLI‑retry-delay) | Initial retry delay |
 | [`--no-progress-bar`](CLI‑no-progress-bar) | Disable progress bar |
 | [`--dry-run`](CLI‑dry-run) | Preview without writing files |
+| [`--only-print-filenames`](CLI‑only-print-filenames) | Print download paths for scripting |
 
 ### Operational
 

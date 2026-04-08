@@ -48,7 +48,7 @@ TZ=America/New_York
 Then store your password:
 
 ```sh
-docker compose run -it --rm kei credential set
+docker compose run -it --rm kei credential set --cookie-directory /config
 ```
 
 </details>
@@ -61,7 +61,7 @@ docker run -it --rm \
   -e ICLOUD_USERNAME=me@example.com \
   -v ./config:/config \
   ghcr.io/rhoopr/kei:latest \
-  credential set
+  credential set --cookie-directory /config
 ```
 
 </details>
@@ -74,7 +74,7 @@ This prompts for your iCloud password and encrypts it to the `/config` volume. Y
 <summary><b>docker compose</b></summary>
 
 ```sh
-docker compose run -it --rm kei
+docker compose run -it --rm kei sync --cookie-directory /config --directory /photos
 ```
 
 </details>
@@ -88,7 +88,8 @@ docker run -it --rm \
   -e TZ=America/New_York \
   -v ./config:/config \
   -v /path/to/photos:/photos \
-  ghcr.io/rhoopr/kei:latest
+  ghcr.io/rhoopr/kei:latest \
+  sync --cookie-directory /config --directory /photos
 ```
 
 </details>

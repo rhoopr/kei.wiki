@@ -250,7 +250,7 @@ docker exec kei cat /config/health.json | jq .
 | Tag | Description |
 |-----|-------------|
 | `latest` | Most recent release |
-| `v0.6.0` | Specific version |
+| `v0.6.2` | Specific version |
 
 ## Related
 

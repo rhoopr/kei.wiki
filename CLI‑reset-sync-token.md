@@ -16,10 +16,7 @@ kei sync -u you@example.com -d ~/Photos --reset-sync-token
 
 ## TOML config
 
-```toml
-[download]
-reset_sync_token = true
-```
+Not available in the TOML config file. This is a one-shot recovery flag intended for CLI use only.
 
 ## Related
 

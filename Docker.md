@@ -8,11 +8,24 @@ Multi-arch images (amd64 and arm64) are published to `ghcr.io/rhoopr/kei`. The i
 docker pull ghcr.io/rhoopr/kei:latest
 ```
 
-Run interactively the first time to authenticate:
+Three steps to get running. You need a terminal for the first two (they prompt for input), then it's fully headless.
+
+**Step 1 — Store your password:**
 
 ```sh
 docker run -it --rm \
-  --name kei \
+  -e ICLOUD_USERNAME=me@example.com \
+  -v ./config:/config \
+  ghcr.io/rhoopr/kei:latest \
+  credential set
+```
+
+This prompts for your iCloud password and encrypts it to the `/config` volume.
+
+**Step 2 — Authenticate and complete 2FA:**
+
+```sh
+docker run -it --rm \
   -e ICLOUD_USERNAME=me@example.com \
   -e TZ=America/New_York \
   -v ./config:/config \
@@ -20,7 +33,9 @@ docker run -it --rm \
   ghcr.io/rhoopr/kei:latest
 ```
 
-kei prompts for your password, authenticates, and asks for your 2FA code. Once auth succeeds, Ctrl-C and switch to detached mode:
+kei reads the stored password, authenticates with Apple, and prompts for your 2FA code. Once auth succeeds, Ctrl-C.
+
+**Step 3 — Run headless:**
 
 ```sh
 docker run -d \
@@ -34,7 +49,7 @@ docker run -d \
   ghcr.io/rhoopr/kei:latest
 ```
 
-See [Passwords](#passwords) for how to persist your password for headless operation.
+See [Passwords](#passwords) for alternative password options (Docker secrets, `--password-command`, etc.).
 
 ## docker-compose
 
@@ -62,22 +77,19 @@ ICLOUD_USERNAME=me@example.com
 TZ=America/New_York
 ```
 
-```sh
-docker compose up -d
-```
+Before running `docker compose up -d`, complete the [First run](#first-run) steps to store your password and authenticate.
 
 The `stop_grace_period` gives in-flight downloads 30 seconds to finish before Docker sends SIGKILL.
 
 ## Passwords
 
-The container needs a password to authenticate with Apple. On first run, the interactive prompt handles this (see [First run](#first-run) above). For headless operation afterward, configure a persistent password source.
+The container needs a password to authenticate with Apple. Without one, it exits immediately. You must configure a password source **before** starting the container — see [First run](#first-run) for the recommended setup.
 
 See [Credentials](Credentials) for the full picture.
 
 **Encrypted credential store** (recommended):
 
 ```sh
-# Store interactively — run once, then kei decrypts from /config automatically
 docker compose run -it --rm kei credential set
 ```
 
@@ -170,25 +182,33 @@ The image includes `bash` and `curl`, so shell scripts just work. See [`--notifi
 
 ## First run
 
-Run the container interactively the first time so kei can prompt for your password and 2FA code:
+Three steps. You need a terminal for the first two, then it's fully headless.
 
-```sh
-docker compose run -it --rm kei
-```
-
-This prompts for your password, authenticates with Apple, asks for your 2FA code, and starts an initial sync. Once it completes (or you Ctrl-C after confirming auth works), switch to detached mode:
-
-```sh
-docker compose up -d
-```
-
-Subsequent runs reuse the session until Apple invalidates it. To avoid entering your password again, store it in the encrypted credential store before going headless:
+**Step 1 — Store your password:**
 
 ```sh
 docker compose run -it --rm kei credential set
 ```
 
-See [Credentials](Credentials) for other password options (Docker secrets, `--password-command`, etc.).
+Prompts for your iCloud password and encrypts it to the `/config` volume.
+
+**Step 2 — Authenticate and complete 2FA:**
+
+```sh
+docker compose run -it --rm kei
+```
+
+kei reads the stored password, authenticates with Apple, and prompts for your 2FA code. Once auth succeeds, Ctrl-C.
+
+**Step 3 — Run headless:**
+
+```sh
+docker compose up -d
+```
+
+Subsequent runs reuse the session until Apple invalidates it. The stored credential means kei can re-authenticate without prompting for the password again.
+
+See [Credentials](Credentials) for alternative password options (Docker secrets, `--password-command`, etc.).
 
 ### Re-authenticating after session expiry
 

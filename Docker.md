@@ -2,58 +2,26 @@
 
 Multi-arch images (amd64 and arm64) are published to `ghcr.io/rhoopr/kei`. The image is based on `debian:bookworm-slim` with `bash` and `curl` included, so notification scripts work out of the box.
 
-## Quick start
+## Setup
+
+> **Important:** kei needs a stored password **before** it can run in the background. Without one, the container exits immediately. Follow all three steps below before running headless.
+
+### Step 1 — Create your volumes and config
+
+Pick a directory for kei's config and one for your photos:
 
 ```sh
-docker pull ghcr.io/rhoopr/kei:latest
+mkdir -p ./config /path/to/photos
 ```
 
-Three steps to get running. You need a terminal for the first two (they prompt for input), then it's fully headless.
+Optionally create a `./config/config.toml` (see [Config file](#config-file) below). If you skip this, kei uses environment variables and built-in defaults.
 
-**Step 1 — Store your password:**
+### Step 2 — Store your password
 
-```sh
-docker run -it --rm \
-  -e ICLOUD_USERNAME=me@example.com \
-  -v ./config:/config \
-  ghcr.io/rhoopr/kei:latest \
-  credential set
-```
+<details>
+<summary><b>docker compose</b> (recommended)</summary>
 
-This prompts for your iCloud password and encrypts it to the `/config` volume.
-
-**Step 2 — Authenticate and complete 2FA:**
-
-```sh
-docker run -it --rm \
-  -e ICLOUD_USERNAME=me@example.com \
-  -e TZ=America/New_York \
-  -v ./config:/config \
-  -v /path/to/photos:/photos \
-  ghcr.io/rhoopr/kei:latest
-```
-
-kei reads the stored password, authenticates with Apple, and prompts for your 2FA code. Once auth succeeds, Ctrl-C.
-
-**Step 3 — Run headless:**
-
-```sh
-docker run -d \
-  --name kei \
-  --restart on-failure \
-  --stop-timeout 30 \
-  -e ICLOUD_USERNAME=me@example.com \
-  -e TZ=America/New_York \
-  -v ./config:/config \
-  -v /path/to/photos:/photos \
-  ghcr.io/rhoopr/kei:latest
-```
-
-See [Passwords](#passwords) for alternative password options (Docker secrets, `--password-command`, etc.).
-
-## docker-compose
-
-A `docker-compose.yml` is included in the repo:
+Create a `docker-compose.yml`:
 
 ```yaml
 services:
@@ -77,21 +45,100 @@ ICLOUD_USERNAME=me@example.com
 TZ=America/New_York
 ```
 
-Before running `docker compose up -d`, complete the [First run](#first-run) steps to store your password and authenticate.
-
-The `stop_grace_period` gives in-flight downloads 30 seconds to finish before Docker sends SIGKILL.
-
-## Passwords
-
-The container needs a password to authenticate with Apple. Without one, it exits immediately. You must configure a password source **before** starting the container — see [First run](#first-run) for the recommended setup.
-
-See [Credentials](Credentials) for the full picture.
-
-**Encrypted credential store** (recommended):
+Then store your password:
 
 ```sh
 docker compose run -it --rm kei credential set
 ```
+
+</details>
+
+<details>
+<summary><b>docker run</b></summary>
+
+```sh
+docker run -it --rm \
+  -e ICLOUD_USERNAME=me@example.com \
+  -v ./config:/config \
+  ghcr.io/rhoopr/kei:latest \
+  credential set
+```
+
+</details>
+
+This prompts for your iCloud password and encrypts it to the `/config` volume. You only need to do this once.
+
+### Step 3 — Authenticate and complete 2FA
+
+<details>
+<summary><b>docker compose</b></summary>
+
+```sh
+docker compose run -it --rm kei
+```
+
+</details>
+
+<details>
+<summary><b>docker run</b></summary>
+
+```sh
+docker run -it --rm \
+  -e ICLOUD_USERNAME=me@example.com \
+  -e TZ=America/New_York \
+  -v ./config:/config \
+  -v /path/to/photos:/photos \
+  ghcr.io/rhoopr/kei:latest
+```
+
+</details>
+
+kei reads the stored password, authenticates with Apple, and prompts for your 2FA code. Once you see auth succeed, Ctrl-C.
+
+### Step 4 — Run headless
+
+<details>
+<summary><b>docker compose</b></summary>
+
+```sh
+docker compose up -d
+```
+
+</details>
+
+<details>
+<summary><b>docker run</b></summary>
+
+```sh
+docker run -d \
+  --name kei \
+  --restart on-failure \
+  --stop-timeout 30 \
+  -e ICLOUD_USERNAME=me@example.com \
+  -e TZ=America/New_York \
+  -v ./config:/config \
+  -v /path/to/photos:/photos \
+  ghcr.io/rhoopr/kei:latest
+```
+
+</details>
+
+kei runs in the background, syncing your photos. The session and stored credential persist in `/config`, so restarts and re-authentication work automatically.
+
+## Re-authenticating after session expiry
+
+When Apple invalidates the session, kei fires a `2fa_required` notification and waits — no restart loops, no repeated API calls. Submit the code from outside the container:
+
+```sh
+docker exec kei kei get-code
+docker exec -it kei kei submit-code 123456
+```
+
+kei detects the session update and automatically resumes syncing. To get alerted when this happens, set up a [notification script](#notifications).
+
+## Passwords
+
+The encrypted credential store (step 2 above) is the recommended approach. There are alternatives if you prefer not to use it:
 
 **Docker secrets:**
 
@@ -110,12 +157,16 @@ secrets:
     file: ./icloud_password.txt
 ```
 
-**Environment variable** (if you prefer simplicity over security):
+**Environment variable** (least secure — visible in `docker inspect`):
 
 ```yaml
 environment:
   - ICLOUD_PASSWORD=${ICLOUD_PASSWORD}
 ```
+
+With Docker secrets or `ICLOUD_PASSWORD`, you can skip step 2 and go straight to step 3.
+
+See [Credentials](Credentials) for the full picture, including `--password-command` for external secret managers.
 
 ## Volumes
 
@@ -130,7 +181,7 @@ The default entrypoint runs:
 kei sync --config /config/config.toml --cookie-directory /config --directory /photos
 ```
 
-So drop a `config.toml` in your `/config` volume and it gets picked up automatically. If the file doesn't exist, that's fine - the container falls back to environment variables and built-in defaults.
+So drop a `config.toml` in your `/config` volume and it gets picked up automatically. If the file doesn't exist, that's fine — the container falls back to environment variables and built-in defaults.
 
 ## Config file
 
@@ -152,7 +203,7 @@ See [Configuration](Configuration) for the full reference.
 
 To get alerted when 2FA is needed (or any other event), set up a notification script. The `./config` directory on your host is volume-mounted as `/config` inside the container, so scripts you place there are immediately available.
 
-**1. Create the script on your host** - for example, a Slack webhook notifier:
+**1. Create the script on your host** — for example, a Slack webhook notifier:
 
 ```sh
 cat > ./config/notify.sh << 'EOF'
@@ -180,47 +231,6 @@ script = "/config/notify.sh"
 
 The image includes `bash` and `curl`, so shell scripts just work. See [`--notification-script`](CLI‑notification-script) for the full list of events and environment variables.
 
-## First run
-
-Three steps. You need a terminal for the first two, then it's fully headless.
-
-**Step 1 — Store your password:**
-
-```sh
-docker compose run -it --rm kei credential set
-```
-
-Prompts for your iCloud password and encrypts it to the `/config` volume.
-
-**Step 2 — Authenticate and complete 2FA:**
-
-```sh
-docker compose run -it --rm kei
-```
-
-kei reads the stored password, authenticates with Apple, and prompts for your 2FA code. Once auth succeeds, Ctrl-C.
-
-**Step 3 — Run headless:**
-
-```sh
-docker compose up -d
-```
-
-Subsequent runs reuse the session until Apple invalidates it. The stored credential means kei can re-authenticate without prompting for the password again.
-
-See [Credentials](Credentials) for alternative password options (Docker secrets, `--password-command`, etc.).
-
-### Re-authenticating after session expiry
-
-When Apple invalidates the session, kei fires a `2fa_required` notification and waits. Submit the code from outside the container:
-
-```sh
-docker exec kei kei get-code
-docker exec -it kei kei submit-code 123456
-```
-
-kei detects the session update and automatically resumes syncing.
-
 ## Health checks
 
 The Docker image includes a built-in HEALTHCHECK. kei writes a `health.json` file to `/config` after each sync cycle with fields like `last_sync_at`, `consecutive_failures`, and `last_error`.
@@ -245,7 +255,7 @@ docker exec kei cat /config/health.json | jq .
 
 ## Related
 
-- [Credentials](Credentials) - password sources and credential store
-- [Configuration](Configuration) - TOML config reference
-- [Authentication](Authentication) - 2FA and headless MFA details
-- [`--notification-script`](CLI‑notification-script) - event notifications
+- [Credentials](Credentials) — password sources and credential store
+- [Configuration](Configuration) — TOML config reference
+- [Authentication](Authentication) — 2FA and headless MFA details
+- [`--notification-script`](CLI‑notification-script) — event notifications

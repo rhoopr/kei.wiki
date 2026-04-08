@@ -16,10 +16,7 @@ kei sync -u you@example.com -d ~/Photos --no-incremental
 
 ## TOML config
 
-```toml
-[download]
-no_incremental = true
-```
+Not available in the TOML config file. This is a one-shot flag intended for CLI use only.
 
 ## Related
 

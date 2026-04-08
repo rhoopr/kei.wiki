@@ -55,7 +55,7 @@ skip_created_after = "2025-01-01"
 
 [photos]
 size = "original"               # original, medium, thumb, adjusted, alternative
-live_photo_size = "original"    # original, medium, thumb
+live_photo_size = "original"    # original, medium, thumb, adjusted
 live_photo_mov_filename_policy = "suffix"  # suffix, original
 align_raw = "as-is"             # as-is, original, alternative
 file_match_policy = "name-size-dedup-with-suffix"

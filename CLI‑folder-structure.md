@@ -27,6 +27,9 @@ Uses the asset's creation date to determine the subdirectory. Supports standard 
 | `%Y` | `2024` | Four-digit year |
 | `%m` | `01` | Two-digit month |
 | `%d` | `15` | Two-digit day |
+| `%H` | `14` | Two-digit hour (24h) |
+| `%M` | `30` | Two-digit minute |
+| `%S` | `05` | Two-digit second |
 
 The Python `{:%Y}` syntax is also supported for compatibility.
 

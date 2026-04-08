@@ -19,7 +19,10 @@ The folder structure is a strftime format string applied to each asset's creatio
 | `%Y/%m/%d` | `2024/03/15/IMG_1234.HEIC` |
 | `%Y/%m` | `2024/03/IMG_1234.HEIC` |
 | `%Y` | `2024/IMG_1234.HEIC` |
+| `%Y/%m/%d/%H-%M-%S` | `2024/03/15/14-30-05/IMG_1234.HEIC` |
 | `none` | `IMG_1234.HEIC` |
+
+Supported specifiers: `%Y` (year), `%m` (month), `%d` (day), `%H` (hour), `%M` (minute), `%S` (second).
 
 The Python `{:%Y/%m/%d}` syntax is also accepted for compatibility with existing configurations.
 

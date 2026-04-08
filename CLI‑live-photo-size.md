@@ -12,7 +12,7 @@ kei -u my@email.address -d /photos --live-photo-size medium
 
 - **Default**: `original`
 - **Type**: Enum
-- **Values**: `original`, `medium`, `thumb`
+- **Values**: `original`, `medium`, `thumb`, `adjusted`
 
 Controls the quality of the short video clip that accompanies live photos. The still image size is controlled separately by [`--size`](CLI‑size).
 

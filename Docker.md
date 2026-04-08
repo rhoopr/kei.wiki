@@ -6,7 +6,7 @@ Multi-arch images (amd64 and arm64) are published to `ghcr.io/rhoopr/kei`. The i
 
 > **Important:** kei needs a stored password **before** it can run in the background. Without one, the container exits immediately. Follow all three steps below before running headless.
 
-### Step 1 — Create your volumes and config
+### Step 1 - Create your volumes and config
 
 Pick a directory for kei's config and one for your photos:
 
@@ -16,7 +16,7 @@ mkdir -p ./config /path/to/photos
 
 Optionally create a `./config/config.toml` (see [Config file](#config-file) below). If you skip this, kei uses environment variables and built-in defaults.
 
-### Step 2 — Store your password
+### Step 2 - Store your password
 
 <details>
 <summary><b>docker compose</b> (recommended)</summary>
@@ -68,7 +68,7 @@ docker run -it --rm \
 
 This prompts for your iCloud password and encrypts it to the `/config` volume. You only need to do this once.
 
-### Step 3 — Authenticate and complete 2FA
+### Step 3 - Authenticate and complete 2FA
 
 <details>
 <summary><b>docker compose</b></summary>
@@ -95,7 +95,7 @@ docker run -it --rm \
 
 kei reads the stored password, authenticates with Apple, and prompts for your 2FA code. Once you see auth succeed, Ctrl-C.
 
-### Step 4 — Run headless
+### Step 4 - Run headless
 
 <details>
 <summary><b>docker compose</b></summary>
@@ -127,7 +127,7 @@ kei runs in the background, syncing your photos. The session and stored credenti
 
 ## Re-authenticating after session expiry
 
-When Apple invalidates the session, kei fires a `2fa_required` notification and waits — no restart loops, no repeated API calls. Submit the code from outside the container:
+When Apple invalidates the session, kei fires a `2fa_required` notification and waits - no restart loops, no repeated API calls. Submit the code from outside the container:
 
 ```sh
 docker exec kei kei get-code
@@ -157,7 +157,7 @@ secrets:
     file: ./icloud_password.txt
 ```
 
-**Environment variable** (least secure — visible in `docker inspect`):
+**Environment variable** (least secure - visible in `docker inspect`):
 
 ```yaml
 environment:
@@ -181,7 +181,7 @@ The default entrypoint runs:
 kei sync --config /config/config.toml --cookie-directory /config --directory /photos
 ```
 
-So drop a `config.toml` in your `/config` volume and it gets picked up automatically. If the file doesn't exist, that's fine — the container falls back to environment variables and built-in defaults.
+So drop a `config.toml` in your `/config` volume and it gets picked up automatically. If the file doesn't exist, that's fine - the container falls back to environment variables and built-in defaults.
 
 ## Config file
 
@@ -203,7 +203,7 @@ See [Configuration](Configuration) for the full reference.
 
 To get alerted when 2FA is needed (or any other event), set up a notification script. The `./config` directory on your host is volume-mounted as `/config` inside the container, so scripts you place there are immediately available.
 
-**1. Create the script on your host** — for example, a Slack webhook notifier:
+**1. Create the script on your host** - for example, a Slack webhook notifier:
 
 ```sh
 cat > ./config/notify.sh << 'EOF'
@@ -255,7 +255,7 @@ docker exec kei cat /config/health.json | jq .
 
 ## Related
 
-- [Credentials](Credentials) — password sources and credential store
-- [Configuration](Configuration) — TOML config reference
-- [Authentication](Authentication) — 2FA and headless MFA details
-- [`--notification-script`](CLI‑notification-script) — event notifications
+- [Credentials](Credentials) - password sources and credential store
+- [Configuration](Configuration) - TOML config reference
+- [Authentication](Authentication) - 2FA and headless MFA details
+- [`--notification-script`](CLI‑notification-script) - event notifications

@@ -25,7 +25,7 @@ API calls (authentication, album enumeration) continue to use a 30s total timeou
 
 ## Resumable Downloads
 
-If a download is interrupted, the partially downloaded temp file is kept. On the next run, the existing bytes are verified and the download resumes from where it left off using HTTP Range requests. The final SHA256 checksum covers the entire file (existing + new bytes).
+If a download is interrupted, the partially downloaded temp file is kept. On the next run, the existing bytes are verified and the download resumes from where it left off using HTTP Range requests. The locally-stored SHA-256 checksum covers the entire file (existing + new bytes) and is used by `verify --checksums`.
 
 Resume hashing uses a 256KB buffer for fast re-verification of large partial files.
 
@@ -49,9 +49,11 @@ If Apple invalidates the session mid-sync (common on very large libraries that r
 
 Once re-authenticated, the download pass resumes. Already-downloaded files are naturally skipped, so progress isn't lost. See [Authentication](Authentication#mid-sync-session-recovery) for details.
 
-## Checksum Verification
+## Download Verification
 
-Every download is verified against the SHA256 checksum provided by iCloud. Both Apple's 32-byte raw format and 33-byte prefixed format are handled. If an unknown checksum format is encountered (neither 32 nor 33 bytes), a warning is logged and verification is skipped rather than silently passing.
+Every download is verified against the expected file size (from both the `Content-Length` header and the API's `size` field) and validated for correct content type using magic byte checks (JPEG, HEIC, PNG, MOV, etc.). HTML error pages served by Apple's CDN are detected and rejected with an automatic retry.
+
+> **Note:** Apple's `fileChecksum` field in the CloudKit API is an MMCS (MobileMe Chunked Storage) compound signature used for internal chunk routing - it is not a SHA-1 or SHA-256 content hash. It cannot be used to verify downloaded file content. File integrity after download is checked by `verify --checksums`, which compares a locally-computed SHA-256 (stored at download time) against the file on disk.
 
 ## Crash Safety
 
@@ -59,7 +61,7 @@ State is flushed to SQLite after each successful download. If the process is kil
 
 EXIF datetime tags are written to the `.kei-tmp` file before it's renamed to the final path. If the EXIF write fails, the file still lands in the download directory (with a warning), but the final path never contains a half-written EXIF block.
 
-Content is validated (SHA256 checksum and size) while the file is still `.kei-tmp`. A failed checksum doesn't leave garbage in the download directory.
+Content is validated (size and format) while the file is still `.kei-tmp`. A failed validation doesn't leave garbage in the download directory.
 
 ## Graceful Shutdown
 

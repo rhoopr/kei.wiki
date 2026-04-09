@@ -27,21 +27,21 @@ Once verified, the session can be trusted so that future runs don't require 2FA 
 
 When stdin isn't a terminal - inside a Docker container, a cron job, or a systemd service - kei can't prompt for a 2FA code interactively. Instead, it fires a `2fa_required` notification (if a `--notification-script` is configured) and waits for the session file to be updated.
 
-Use `get-code` to trigger a push notification, then `submit-code` to complete 2FA:
+Use `login get-code` to trigger a push notification, then `login submit-code` to complete 2FA:
 
 ```sh
 # Locally
-kei get-code
-kei submit-code 123456
+kei login get-code
+kei login submit-code 123456
 
 # Docker
-docker exec kei kei get-code
-docker exec -it kei kei submit-code 123456
+docker exec kei kei login get-code
+docker exec -it kei kei login submit-code 123456
 ```
 
-`get-code` performs SRP authentication (if needed) and triggers Apple to push a 2FA code to your trusted devices. `submit-code` authenticates and submits the code in one step, updating the session file. The running sync process detects the session update and resumes automatically.
+`login get-code` performs SRP authentication (if needed) and triggers Apple to push a 2FA code to your trusted devices. `login submit-code` authenticates and submits the code in one step, updating the session file. The running sync process detects the session update and resumes automatically.
 
-Both accept `--username` if you're running multiple accounts, and `--config` / `--cookie-directory` to find the right session.
+Both accept `--username` if you're running multiple accounts, and `--config` / `--data-dir` to find the right session.
 
 A typical Docker workflow:
 
@@ -50,18 +50,18 @@ A typical Docker workflow:
 3. Apple's session token expires (usually after a few weeks)
 4. The next sync cycle detects the expired session and fires `2fa_required`
 5. You get an alert from your notification script (Slack, email, push, whatever)
-6. Run `get-code` then `submit-code` from your phone or laptop
+6. Run `login get-code` then `login submit-code` from your phone or laptop
 7. Sync resumes
 
 ## Session Persistence
 
-After successful authentication, session cookies and trust tokens are saved to the [`--cookie-directory`](CLI‑cookie-directory) (default `~/.config/kei/cookies`). On subsequent runs, these are loaded to avoid re-authentication.
+After successful authentication, session cookies and trust tokens are saved to the [`--data-dir`](CLI‑data-dir) (default `~/.config/kei/cookies`). On subsequent runs, these are loaded to avoid re-authentication. The old `--cookie-directory` flag still works as an alias.
 
 Files are written with `0o600` permissions. Corrupt files are detected and recovered automatically.
 
 ### Lock Files
 
-A per-account lock file (`{cookie_dir}/{username}.lock`) prevents multiple kei instances from running against the same account simultaneously. The lock is advisory and held for the lifetime of the process. If a second instance is started for the same account, it fails immediately with an error message.
+A per-account lock file (`{data_dir}/{username}.lock`) prevents multiple kei instances from running against the same account simultaneously. The lock is advisory and held for the lifetime of the process. If a second instance is started for the same account, it fails immediately with an error message.
 
 ### Proactive Session Refresh
 
@@ -81,7 +81,7 @@ kei detects these auth errors during downloads and automatically triggers re-aut
 This ensures large syncs (which can run for hours) survive session invalidation without manual intervention.
 
 > [!NOTE]
-> In headless mode (non-interactive stdin), 2FA prompts won't work. If re-authentication requires 2FA, you'll see a message suggesting to run `kei --auth-only` interactively first, then restart the sync.
+> In headless mode (non-interactive stdin), 2FA prompts won't work. If re-authentication requires 2FA, you'll see a message suggesting to run `kei login` interactively first, then restart the sync.
 
 ### Cookie Expiry
 
@@ -119,6 +119,7 @@ Multiple password sources are supported - interactive prompt, environment variab
 - [`--password-file`](CLI‑password-file)
 - [`--password-command`](CLI‑password-command)
 - [`--save-password`](CLI‑save-password)
-- [`--auth-only`](CLI‑auth-only)
+- [`--data-dir`](CLI‑data-dir)
+- [`--auth-only`](CLI‑auth-only) (deprecated)
 - [`--domain`](CLI‑domain)
-- [`--cookie-directory`](CLI‑cookie-directory)
+- [`--cookie-directory`](CLI‑cookie-directory) (deprecated)

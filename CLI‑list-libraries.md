@@ -1,5 +1,7 @@
 # `--list-libraries`
 
+> **Deprecated:** use `kei list libraries` instead. This flag still works but prints a warning.
+
 List all available iCloud Photos libraries and exit.
 
 ## Usage

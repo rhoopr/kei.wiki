@@ -1,5 +1,7 @@
 # `--list-albums` / `-l`
 
+> **Deprecated:** use `kei list albums` instead. This flag still works but prints a warning.
+
 List all available albums and exit.
 
 ## Usage

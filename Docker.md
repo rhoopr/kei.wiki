@@ -48,7 +48,7 @@ TZ=America/New_York
 Then store your password:
 
 ```sh
-docker compose run -it --rm kei credential set --cookie-directory /config
+docker compose run -it --rm kei password set --data-dir /config
 ```
 
 </details>
@@ -61,7 +61,7 @@ docker run -it --rm \
   -e ICLOUD_USERNAME=me@example.com \
   -v ./config:/config \
   ghcr.io/rhoopr/kei:latest \
-  credential set --cookie-directory /config
+  password set --data-dir /config
 ```
 
 </details>
@@ -74,7 +74,7 @@ This prompts for your iCloud password and encrypts it to the `/config` volume. Y
 <summary><b>docker compose</b></summary>
 
 ```sh
-docker compose run -it --rm kei sync --cookie-directory /config --auth-only
+docker compose run -it --rm kei login --data-dir /config
 ```
 
 </details>
@@ -87,12 +87,12 @@ docker run -it --rm \
   -e ICLOUD_USERNAME=me@example.com \
   -v ./config:/config \
   ghcr.io/rhoopr/kei:latest \
-  sync --cookie-directory /config --auth-only
+  login --data-dir /config
 ```
 
 </details>
 
-kei reads the stored password, authenticates with Apple, and prompts for your 2FA code. Exits automatically once auth succeeds.
+kei reads the stored password, authenticates with Apple, and prompts for your 2FA code. Exits once auth succeeds.
 
 ### Step 4 - Run headless
 
@@ -129,8 +129,8 @@ kei runs in the background, syncing your photos. The session and stored credenti
 When Apple invalidates the session, kei fires a `2fa_required` notification and waits - no restart loops, no repeated API calls. Submit the code from outside the container:
 
 ```sh
-docker exec kei kei get-code
-docker exec -it kei kei submit-code 123456
+docker exec kei kei login get-code
+docker exec -it kei kei login submit-code 123456
 ```
 
 kei detects the session update and automatically resumes syncing. To get alerted when this happens, set up a [notification script](#notifications).
@@ -148,7 +148,7 @@ services:
       - icloud_password
     command: >-
       sync --config /config/config.toml
-      --cookie-directory /config --directory /photos
+      --data-dir /config --directory /photos
       --password-file /run/secrets/icloud_password
 
 secrets:
@@ -177,7 +177,7 @@ See [Credentials](Credentials) for the full picture, including `--password-comma
 The default entrypoint runs:
 
 ```
-kei sync --config /config/config.toml --cookie-directory /config --directory /photos
+kei sync --config /config/config.toml --data-dir /config --directory /photos
 ```
 
 So drop a `config.toml` in your `/config` volume and it gets picked up automatically. If the file doesn't exist, that's fine - the container falls back to environment variables and built-in defaults.

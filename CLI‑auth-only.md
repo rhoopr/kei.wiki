@@ -1,5 +1,7 @@
 # `--auth-only`
 
+> **Deprecated:** use `kei login` instead. This flag still works but prints a warning.
+
 Authenticate with iCloud and exit without downloading anything.
 
 ## Usage

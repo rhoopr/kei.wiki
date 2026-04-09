@@ -1,3 +1,13 @@
+**Commands**
+
+- `sync` - download photos (default)
+- `login` - authenticate / 2FA
+- `list albums` / `list libraries`
+- `status` / `verify`
+- `password set|clear|backend`
+- `config setup` / `config show`
+- `reset state` / `reset sync-token`
+
 **Getting Started**
 
 - [[Migration from Python|Migration-from-Python]]
@@ -24,9 +34,10 @@
 - [[--password-file|CLI‑password-file]]
 - [[--password-command|CLI‑password-command]]
 - [[--save-password|CLI‑save-password]]
-- [[--auth-only|CLI‑auth-only]]
+- [[--data-dir|CLI‑data-dir]]
+- [[--auth-only|CLI‑auth-only]] (deprecated)
 - [[--domain|CLI‑domain]]
-- [[--cookie-directory|CLI‑cookie-directory]]
+- [[--cookie-directory|CLI‑cookie-directory]] (deprecated)
 - [[--config|CLI‑config]]
 
 **CLI Reference - Content Selection**

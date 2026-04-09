@@ -5,10 +5,13 @@ kei can be configured via CLI flags, a TOML config file, or both. The config fil
 ## Resolution order
 
 1. CLI flags (highest priority)
-2. TOML config file
-3. Built-in defaults
+2. `KEI_*` environment variables
+3. TOML config file
+4. Built-in defaults
 
 If you pass `--threads-num 20` on the command line and the config file says `threads_num = 5`, you get 20.
+
+Every CLI flag has a corresponding `KEI_*` env var (e.g. `KEI_DIRECTORY`, `KEI_DATA_DIR`, `KEI_USERNAME`). This is useful in Docker and CI environments where flags are awkward to pass.
 
 ## Config file location
 
@@ -22,6 +25,7 @@ In Docker, the entrypoint defaults to `--config /config/config.toml`.
 
 ```toml
 log_level = "info"  # debug, info, warn, error
+data_dir = "~/.config/kei/cookies"  # session, state, and credential storage
 
 [auth]
 username = "me@example.com"
@@ -29,7 +33,7 @@ password = "mypassword"         # ICLOUD_PASSWORD env var also works
 password_file = "/run/secrets/icloud_password"  # or read from a file
 password_command = "op read 'op://vault/icloud/password'"  # or run a command
 domain = "com"                  # "com" or "cn"
-cookie_directory = "~/.config/kei/cookies"
+cookie_directory = "~/.config/kei/cookies"  # deprecated, use top-level data_dir
 
 [download]
 directory = "/photos"
@@ -120,8 +124,15 @@ Only one of `password`, `password_file`, and `password_command` can be set. The 
 
 Config files containing a `password` field log a warning on startup if the file is group/world-readable.
 
+## Inspecting config
+
+Use `kei config show` to dump the fully resolved configuration as TOML. This shows the merged result of CLI flags, env vars, config file, and defaults - useful for debugging.
+
+Use `kei config setup` to run the interactive configuration wizard (previously `kei setup`).
+
 ## Related
 
 - [`--config`](CLI‑config) - CLI flag reference
+- [`--data-dir`](CLI‑data-dir) - session/state/credential storage
 - [Credentials](Credentials) - password sources and credential store
 - [Docker](Docker) - container setup

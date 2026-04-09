@@ -15,7 +15,7 @@ docker pull ghcr.io/rhoopr/kei:latest
 kei --username my@email.address --directory /photos
 ```
 
-Use `--dry-run` to preview what would be downloaded. Use `--auth-only` to verify credentials without starting a download.
+Use `--dry-run` to preview what would be downloaded. Use `kei login` to verify credentials without starting a download.
 
 ## Commands
 
@@ -24,15 +24,21 @@ kei uses subcommands for different operations. Running without a subcommand defa
 | Command | Description |
 |---------|-------------|
 | `sync` | Download photos from iCloud (default) |
+| `login` | Authenticate and complete 2FA without downloading |
+| `login get-code` | Request a 2FA push notification from Apple |
+| `login submit-code` | Submit a 2FA code non-interactively (Docker / headless) |
+| `list albums` | List available albums and exit |
+| `list libraries` | List available libraries and exit |
 | `status` | Show sync status and database summary |
-| `retry-failed` | Reset failed downloads to pending and re-sync |
-| `reset-state` | Delete the state database and start fresh |
 | `import-existing` | Import existing local files into the state database |
 | `verify` | Verify downloaded files exist and optionally check checksums |
-| `submit-code` | Submit a 2FA code non-interactively (Docker / headless) |
-| `get-code` | Request a 2FA push notification from Apple |
-| `credential` | Manage stored passwords (`set`, `clear`, `backend`) |
-| `setup` | Interactive configuration wizard |
+| `password` | Manage stored passwords (`set`, `clear`, `backend`) |
+| `config setup` | Interactive configuration wizard |
+| `config show` | Dump resolved config as TOML |
+| `reset state` | Delete the state database and start fresh |
+| `reset sync-token` | Clear sync tokens before syncing |
+
+> **Backward compatibility:** The old command names (`--auth-only`, `retry-failed`, `reset-state`, `get-code`, `submit-code`, `credential`, `setup`, `--list-albums`, `--list-libraries`) still work but print a deprecation warning.
 
 ```sh
 # These are equivalent
@@ -46,7 +52,7 @@ kei status --username my@email.address
 kei status --username my@email.address --failed
 
 # Retry failed downloads
-kei retry-failed --username my@email.address --directory /photos
+kei sync --retry-failed --username my@email.address --directory /photos
 
 # Verify files exist and checksums match
 kei verify --username my@email.address --checksums
@@ -65,9 +71,10 @@ See [State Tracking](State-Tracking) for details on how the database works.
 | [`--password-file`](CLI‑password-file) | Read password from a file |
 | [`--password-command`](CLI‑password-command) | Run a command to get the password |
 | [`--save-password`](CLI‑save-password) | Persist password to credential store |
-| [`--auth-only`](CLI‑auth-only) | Authenticate without downloading |
+| [`--auth-only`](CLI‑auth-only) | Authenticate without downloading (deprecated - use `kei login`) |
 | [`--domain`](CLI‑domain) | iCloud region (com or cn) |
-| [`--cookie-directory`](CLI‑cookie-directory) | Session storage path |
+| [`--data-dir`](CLI‑data-dir) | Session, state, and credential storage path |
+| [`--cookie-directory`](CLI‑cookie-directory) | Session storage path (deprecated - use `--data-dir`) |
 | [`--config`](CLI‑config) | TOML config file path |
 
 ### Content Selection
@@ -76,8 +83,8 @@ See [State Tracking](State-Tracking) for details on how the database works.
 |------|-------------|
 | [`-a, --album`](CLI‑album) | Album(s) to download |
 | [`--library`](CLI‑library) | Library to download from (`all` for every library) |
-| [`-l, --list-albums`](CLI‑list-albums) | List available albums |
-| [`--list-libraries`](CLI‑list-libraries) | List available libraries |
+| [`-l, --list-albums`](CLI‑list-albums) | List available albums (deprecated - use `kei list albums`) |
+| [`--list-libraries`](CLI‑list-libraries) | List available libraries (deprecated - use `kei list libraries`) |
 | [`--recent`](CLI‑recent) | Download only N most recent photos |
 | [`--skip-videos`](CLI‑skip-videos) | Don't download videos |
 | [`--skip-photos`](CLI‑skip-photos) | Don't download photos |
@@ -116,7 +123,7 @@ See [State Tracking](State-Tracking) for details on how the database works.
 | [`--temp-suffix`](CLI‑temp-suffix) | Temp file suffix for partial downloads |
 | [`--notification-script`](CLI‑notification-script) | Run a script on sync events |
 | [`--no-incremental`](CLI‑no-incremental) | Force full library scan |
-| [`--reset-sync-token`](CLI‑reset-sync-token) | Clear sync tokens before syncing |
+| [`--reset-sync-token`](CLI‑reset-sync-token) | Clear sync tokens before syncing (deprecated - use `kei reset sync-token`) |
 | [`--log-level`](CLI‑log-level) | Log verbosity |
 
 ## Features

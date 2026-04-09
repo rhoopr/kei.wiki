@@ -11,7 +11,7 @@ These are checked in order. The first one that provides a value wins.
 | CLI flag | `--password` or `ICLOUD_PASSWORD` | Once at startup |
 | File | `--password-file` | Each auth attempt |
 | Command | `--password-command` | Each auth attempt |
-| Credential store | `--save-password` or `credential set` | Each auth attempt |
+| Credential store | `--save-password` or `password set` | Each auth attempt |
 | Interactive prompt | (none) | Each auth attempt |
 
 "Each auth attempt" matters in watch mode. If Apple invalidates the session mid-run, kei re-authenticates by evaluating the password source again. For `--password-file` and `--password-command`, this means you can rotate secrets without restarting.
@@ -20,18 +20,20 @@ These are checked in order. The first one that provides a value wins.
 
 ## Credential store
 
-The `credential` subcommand manages stored passwords:
+The `password` subcommand manages stored passwords:
 
 ```sh
 # Store a password (prompts interactively)
-kei credential set --username my@email.address
+kei password set --username my@email.address
 
 # Remove a stored password
-kei credential clear --username my@email.address
+kei password clear --username my@email.address
 
 # Show which backend is active
-kei credential backend
+kei password backend
 ```
+
+> The old `credential` subcommand still works as an alias.
 
 ### Backends
 
@@ -41,9 +43,9 @@ On native platforms, kei uses the OS keyring:
 - **Linux** - Secret Service D-Bus API (GNOME Keyring, KDE Wallet)
 - **Windows** - Credential Manager
 
-In environments without a keyring - Docker containers, headless servers, SSH sessions - kei falls back to an AES-256-GCM encrypted file in the cookie directory. The encryption key is stored alongside the ciphertext, so this protects against casual exposure (`grep`, `cat`, accidental backups) but not against an attacker with filesystem access. For stronger protection, use `--password-command` with an external secret manager.
+In environments without a keyring - Docker containers, headless servers, SSH sessions - kei falls back to an AES-256-GCM encrypted file in the data directory. The encryption key is stored alongside the ciphertext, so this protects against casual exposure (`grep`, `cat`, accidental backups) but not against an attacker with filesystem access. For stronger protection, use `--password-command` with an external secret manager.
 
-`credential backend` tells you which one is active.
+`password backend` tells you which one is active.
 
 ## Docker
 
@@ -53,7 +55,7 @@ The `docker-compose.yml` includes commented examples for each approach. From mos
 
 ```sh
 # Store the password interactively - run once, then kei decrypts from /config automatically
-docker compose run -it --rm kei credential set --cookie-directory /config
+docker compose run -it --rm kei password set --data-dir /config
 ```
 
 **Docker secrets**
@@ -65,7 +67,7 @@ services:
       - icloud_password
     command: >-
       sync --config /config/config.toml
-      --cookie-directory /config --directory /photos
+      --data-dir /config --directory /photos
       --password-file /run/secrets/icloud_password
 
 secrets:

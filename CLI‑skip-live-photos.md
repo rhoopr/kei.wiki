@@ -5,7 +5,7 @@ Don't download live photo MOV companion files.
 ## Usage
 
 ```sh
-kei -u my@email.address -d /photos --skip-live-photos
+kei sync -u my@email.address -d /photos --skip-live-photos
 ```
 
 ## Details

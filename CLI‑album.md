@@ -5,8 +5,8 @@ Download photos from specific album(s) instead of the entire library.
 ## Usage
 
 ```sh
-kei -u my@email.address -d /photos -a "Vacation 2024"
-kei -u my@email.address -d /photos -a "Vacation" -a "Favorites"
+kei sync -u my@email.address -d /photos -a "Vacation 2024"
+kei sync -u my@email.address -d /photos -a "Vacation" -a "Favorites"
 ```
 
 ## Details

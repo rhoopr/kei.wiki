@@ -6,10 +6,10 @@ Skip assets created after a given date or time interval.
 
 ```sh
 # Skip everything after December 31, 2023
-kei -u my@email.address -d /photos --skip-created-after 2023-12-31
+kei sync -u my@email.address -d /photos --skip-created-after 2023-12-31
 
 # Skip everything from the last 7 days
-kei -u my@email.address -d /photos --skip-created-after 7d
+kei sync -u my@email.address -d /photos --skip-created-after 7d
 ```
 
 ## Details

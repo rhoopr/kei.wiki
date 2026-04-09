@@ -6,13 +6,13 @@ Template for organizing downloaded photos into date-based subdirectories.
 
 ```sh
 # Year/month/day (default)
-kei -u my@email.address -d /photos --folder-structure "%Y/%m/%d"
+kei sync -u my@email.address -d /photos --folder-structure "%Y/%m/%d"
 
 # Year only
-kei -u my@email.address -d /photos --folder-structure "%Y"
+kei sync -u my@email.address -d /photos --folder-structure "%Y"
 
 # Flat (no subdirectories)
-kei -u my@email.address -d /photos --folder-structure "none"
+kei sync -u my@email.address -d /photos --folder-structure "none"
 ```
 
 ## Details

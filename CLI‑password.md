@@ -5,8 +5,8 @@ iCloud password for authentication.
 ## Usage
 
 ```sh
-kei -u my@email.address -p 'my-password' -d /photos
-ICLOUD_PASSWORD='my-password' kei -u my@email.address -d /photos
+kei sync -u my@email.address -p 'my-password' -d /photos
+ICLOUD_PASSWORD='my-password' kei sync -u my@email.address -d /photos
 ```
 
 ## Details

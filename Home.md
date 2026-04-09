@@ -12,7 +12,7 @@ brew install rhoopr/kei/kei
 docker pull ghcr.io/rhoopr/kei:latest
 
 # Then run
-kei --username my@email.address --directory /photos
+kei sync --username my@email.address --directory /photos
 ```
 
 Use `--dry-run` to preview what would be downloaded. Use `kei login` to verify credentials without starting a download.
@@ -41,8 +41,7 @@ kei uses subcommands for different operations. Running without a subcommand defa
 > **Backward compatibility:** The old command names (`--auth-only`, `retry-failed`, `reset-state`, `get-code`, `submit-code`, `credential`, `setup`, `--list-albums`, `--list-libraries`) still work but print a deprecation warning.
 
 ```sh
-# These are equivalent
-kei --username my@email.address --directory /photos
+# Sync photos from iCloud
 kei sync --username my@email.address --directory /photos
 
 # Check sync status

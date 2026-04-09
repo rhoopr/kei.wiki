@@ -5,7 +5,7 @@ Enable systemd service notifications via `sd_notify`.
 ## Usage
 
 ```sh
-kei -u my@email.address -d /photos --watch-with-interval 3600 --notify-systemd
+kei sync -u my@email.address -d /photos --watch-with-interval 3600 --notify-systemd
 ```
 
 ## Details
@@ -30,7 +30,7 @@ This flag is designed for use with [`--watch-with-interval`](CLI‑watch-with-in
 ```ini
 [Service]
 Type=notify
-ExecStart=/usr/local/bin/kei \
+ExecStart=/usr/local/bin/kei sync \
     --username my@email.address \
     --directory /photos \
     --watch-with-interval 3600 \

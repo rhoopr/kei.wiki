@@ -6,7 +6,7 @@ Watch mode runs kei as a long-lived process, repeating the download cycle at a f
 
 ```sh
 # Sync every hour
-kei -u my@email.address -d /photos --watch-with-interval 3600
+kei sync -u my@email.address -d /photos --watch-with-interval 3600
 ```
 
 ## How It Works
@@ -57,7 +57,7 @@ After=network-online.target
 
 [Service]
 Type=notify
-ExecStart=/usr/local/bin/kei \
+ExecStart=/usr/local/bin/kei sync \
     --username my@email.address \
     --directory /photos \
     --watch-with-interval 3600 \

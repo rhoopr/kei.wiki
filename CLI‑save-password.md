@@ -5,7 +5,7 @@ Persist the password to the credential store after successful authentication.
 ## Usage
 
 ```sh
-kei -u my@email.address --auth-only --save-password
+kei login -u my@email.address --save-password
 ```
 
 ## Details

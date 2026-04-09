@@ -5,7 +5,7 @@ Initial delay in seconds before the first retry attempt.
 ## Usage
 
 ```sh
-kei -u my@email.address -d /photos --retry-delay 10
+kei sync -u my@email.address -d /photos --retry-delay 10
 ```
 
 ## Details

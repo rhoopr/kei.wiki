@@ -6,10 +6,10 @@ Skip assets created before a given date or time interval.
 
 ```sh
 # Skip everything before January 1, 2024
-kei -u my@email.address -d /photos --skip-created-before 2024-01-01
+kei sync -u my@email.address -d /photos --skip-created-before 2024-01-01
 
 # Skip everything older than 30 days
-kei -u my@email.address -d /photos --skip-created-before 30d
+kei sync -u my@email.address -d /photos --skip-created-before 30d
 ```
 
 ## Details

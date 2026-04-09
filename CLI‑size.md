@@ -5,7 +5,7 @@ Image size variant to download.
 ## Usage
 
 ```sh
-kei -u my@email.address -d /photos --size medium
+kei sync -u my@email.address -d /photos --size medium
 ```
 
 ## Details

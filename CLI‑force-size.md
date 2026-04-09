@@ -6,7 +6,7 @@ Only download the requested size variant. Skip assets that don't have the exact 
 
 ```sh
 # Download only medium-sized versions; skip assets without a medium variant
-kei -u my@email.address -d /photos --size medium --force-size
+kei sync -u my@email.address -d /photos --size medium --force-size
 ```
 
 ## Details

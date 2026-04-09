@@ -24,7 +24,7 @@ Both accept ISO 8601 dates (`2024-01-01`) or relative intervals (`30d`).
 Combine them to download a specific window:
 
 ```sh
-kei -u me@email.com -d /photos \
+kei sync -u me@email.com -d /photos \
   --skip-created-before 2024-01-01 \
   --skip-created-after 2024-12-31
 ```

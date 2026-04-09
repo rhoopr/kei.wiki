@@ -17,10 +17,10 @@ CLI flags override TOML values, which override built-in defaults. So you can put
 kei sync -u me@example.com -d ~/Photos
 
 # Explicit config file
-kei --config /path/to/config.toml
+kei sync --config /path/to/config.toml
 
 # Config file + CLI override (CLI wins)
-kei --config /path/to/config.toml --threads-num 20
+kei sync --config /path/to/config.toml --threads-num 20
 ```
 
 See the [Configuration](Configuration) page for the full TOML format and examples.

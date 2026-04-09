@@ -5,7 +5,7 @@ Preserve Unicode characters in downloaded filenames instead of stripping them.
 ## Usage
 
 ```sh
-kei -u my@email.address -d /photos --keep-unicode-in-filenames
+kei sync -u my@email.address -d /photos --keep-unicode-in-filenames
 ```
 
 ## Details

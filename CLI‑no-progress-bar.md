@@ -5,7 +5,7 @@ Disables the download progress bar.
 ## Usage
 
 ```sh
-kei -u my@email.address -d /photos --no-progress-bar
+kei sync -u my@email.address -d /photos --no-progress-bar
 ```
 
 ## Details

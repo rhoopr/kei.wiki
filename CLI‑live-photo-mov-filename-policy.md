@@ -5,7 +5,7 @@ Controls how live photo MOV companion files are named.
 ## Usage
 
 ```sh
-kei -u my@email.address -d /photos --live-photo-mov-filename-policy original
+kei sync -u my@email.address -d /photos --live-photo-mov-filename-policy original
 ```
 
 ## Details

@@ -6,15 +6,15 @@ Execute a shell command to obtain the iCloud password.
 
 ```sh
 # 1Password
-kei -u my@email.address -d /photos \
+kei sync -u my@email.address -d /photos \
   --password-command "op read 'op://vault/icloud/password'"
 
 # HashiCorp Vault
-kei -u my@email.address -d /photos \
+kei sync -u my@email.address -d /photos \
   --password-command "vault kv get -field=password secret/icloud"
 
 # pass (Unix password manager)
-kei -u my@email.address -d /photos \
+kei sync -u my@email.address -d /photos \
   --password-command "pass icloud/password"
 ```
 

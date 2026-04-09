@@ -46,7 +46,7 @@ curl -s -X POST "$SLACK_WEBHOOK_URL" \
 
 ```sh
 chmod +x notify.sh
-kei -u me@example.com -d ~/Photos --notification-script ./notify.sh
+kei sync -u me@example.com -d ~/Photos --notification-script ./notify.sh
 ```
 
 Or in `config.toml`:

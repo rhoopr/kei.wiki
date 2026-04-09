@@ -5,7 +5,7 @@ Read the iCloud password from a file.
 ## Usage
 
 ```sh
-kei -u my@email.address -d /photos --password-file /run/secrets/icloud_password
+kei sync -u my@email.address -d /photos --password-file /run/secrets/icloud_password
 ```
 
 ## Details

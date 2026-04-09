@@ -5,8 +5,8 @@ Apple ID email address used to authenticate with iCloud.
 ## Usage
 
 ```sh
-kei -u my@email.address -d /photos
-kei --username my@email.address -d /photos
+kei sync -u my@email.address -d /photos
+kei sync --username my@email.address -d /photos
 ```
 
 ## Details

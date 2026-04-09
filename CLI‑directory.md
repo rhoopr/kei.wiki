@@ -5,8 +5,8 @@ Local directory where photos are downloaded.
 ## Usage
 
 ```sh
-kei -u my@email.address -d /photos
-kei -u my@email.address --directory /photos
+kei sync -u my@email.address -d /photos
+kei sync -u my@email.address --directory /photos
 ```
 
 ## Details

@@ -5,7 +5,7 @@ iCloud region domain.
 ## Usage
 
 ```sh
-kei -u my@email.address -d /photos --domain cn
+kei sync -u my@email.address -d /photos --domain cn
 ```
 
 ## Details

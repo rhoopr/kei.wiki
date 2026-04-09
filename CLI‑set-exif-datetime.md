@@ -5,7 +5,7 @@ Write the DateTimeOriginal EXIF tag to downloaded photos if it is missing.
 ## Usage
 
 ```sh
-kei -u my@email.address -d /photos --set-exif-datetime
+kei sync -u my@email.address -d /photos --set-exif-datetime
 ```
 
 ## Details

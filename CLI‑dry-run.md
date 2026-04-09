@@ -5,7 +5,7 @@ Preview what would be downloaded without writing any files or modifying iCloud.
 ## Usage
 
 ```sh
-kei -u my@email.address -d /photos --dry-run
+kei sync -u my@email.address -d /photos --dry-run
 ```
 
 ## Details

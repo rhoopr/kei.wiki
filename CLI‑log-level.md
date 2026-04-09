@@ -5,7 +5,7 @@ Controls log output verbosity.
 ## Usage
 
 ```sh
-kei -u my@email.address -d /photos --log-level warn
+kei sync -u my@email.address -d /photos --log-level warn
 ```
 
 ## Details

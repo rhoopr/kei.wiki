@@ -6,10 +6,10 @@ Set the file extension used for in-progress downloads.
 
 ```sh
 # Use default (.kei-tmp)
-kei -u my@email.address -d /photos
+kei sync -u my@email.address -d /photos
 
 # Use custom suffix
-kei -u my@email.address -d /photos --temp-suffix .downloading
+kei sync -u my@email.address -d /photos --temp-suffix .downloading
 ```
 
 ## Details

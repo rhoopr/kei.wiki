@@ -5,7 +5,7 @@ Download only the N most recent photos.
 ## Usage
 
 ```sh
-kei -u my@email.address -d /photos --recent 100
+kei sync -u my@email.address -d /photos --recent 100
 ```
 
 ## Details

@@ -5,7 +5,7 @@ Number of concurrent download streams.
 ## Usage
 
 ```sh
-kei -u my@email.address -d /photos --threads-num 4
+kei sync -u my@email.address -d /photos --threads-num 4
 ```
 
 ## Details

@@ -5,7 +5,7 @@ Controls how files are matched and deduplicated when multiple iCloud assets shar
 ## Usage
 
 ```sh
-kei -u my@email.address -d /photos --file-match-policy name-size-dedup-with-suffix
+kei sync -u my@email.address -d /photos --file-match-policy name-size-dedup-with-suffix
 ```
 
 ## Details

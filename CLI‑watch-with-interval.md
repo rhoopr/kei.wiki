@@ -6,7 +6,7 @@ Run continuously, repeating the download cycle every N seconds.
 
 ```sh
 # Sync every hour
-kei -u my@email.address -d /photos --watch-with-interval 3600
+kei sync -u my@email.address -d /photos --watch-with-interval 3600
 ```
 
 ## Details

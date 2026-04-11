@@ -50,7 +50,9 @@
 - [[--recent|CLI‑recent]]
 - [[--skip-videos|CLI‑skip-videos]]
 - [[--skip-photos|CLI‑skip-photos]]
-- [[--skip-live-photos|CLI‑skip-live-photos]]
+- [[--live-photo-mode|CLI‑live-photo-mode]]
+- [[--exclude-album|CLI‑exclude-album]]
+- [[--filename-exclude|CLI‑filename-exclude]]
 - [[--skip-created-before|CLI‑skip-created-before]]
 - [[--skip-created-after|CLI‑skip-created-after]]
 
@@ -71,6 +73,7 @@
 - [[--retry-delay|CLI‑retry-delay]]
 - [[--no-progress-bar|CLI‑no-progress-bar]]
 - [[--dry-run|CLI‑dry-run]]
+- [[--only-print-filenames|CLI‑only-print-filenames]]
 
 **CLI Reference - Operational**
 

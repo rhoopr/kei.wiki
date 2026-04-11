@@ -41,7 +41,7 @@ docker exec -it kei kei login submit-code 123456
 
 `login get-code` performs SRP authentication (if needed) and triggers Apple to push a 2FA code to your trusted devices. `login submit-code` authenticates and submits the code in one step, updating the session file. The running sync process detects the session update and resumes automatically.
 
-Both accept `--username` if you're running multiple accounts, and `--config` / `--data-dir` to find the right session.
+Both accept `-u` if you're running multiple accounts, and `--config` / `--data-dir` to find the right session.
 
 A typical Docker workflow:
 
@@ -55,7 +55,7 @@ A typical Docker workflow:
 
 ## Session Persistence
 
-After successful authentication, session cookies and trust tokens are saved to the [`--data-dir`](CLI‑data-dir) (default `~/.config/kei/cookies`). On subsequent runs, these are loaded to avoid re-authentication. The old `--cookie-directory` flag still works as an alias.
+After successful authentication, session cookies and trust tokens are saved to the [`--data-dir`](CLI‑data-dir) directory (default `~/.config/kei/`). On subsequent runs, these are loaded to avoid re-authentication. The old `--cookie-directory` flag still works as an alias.
 
 Files are written with `0o600` permissions. Corrupt files are detected and recovered automatically.
 

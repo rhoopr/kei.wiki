@@ -8,9 +8,9 @@ kei provides several ways to control which assets are downloaded.
 |------|--------|
 | [`--skip-videos`](CLI‑skip-videos) | Skip standalone video files |
 | [`--skip-photos`](CLI‑skip-photos) | Skip image files (download only videos) |
-| [`--skip-live-photos`](CLI‑skip-live-photos) | Skip live photo MOV companions |
+| [`--live-photo-mode`](CLI‑live-photo-mode) | Control live photo handling: `both`, `image-only`, `video-only`, `skip` |
 
-These can be combined. For example, `--skip-photos --skip-live-photos` downloads only standalone videos.
+These can be combined. For example, `--skip-photos --live-photo-mode skip` downloads only standalone videos.
 
 ## By Date Range
 
@@ -35,7 +35,17 @@ By default, downloads come from your personal library (`PrimarySync`). Use [`--l
 
 ## By Album
 
-Use [`--album`](CLI‑album) to download from specific albums instead of the entire library. Use [`--list-albums`](CLI‑list-albums) to see what's available.
+Use [`--album`](CLI‑album) to download from specific albums instead of the entire library. Use `kei list albums` to see what's available.
+
+Use [`--exclude-album`](CLI‑exclude-album) to exclude specific albums from sync. This is useful when syncing the full library but wanting to skip certain albums (e.g., `--exclude-album "Screenshots"`).
+
+## By Filename Pattern
+
+Use [`--filename-exclude`](CLI‑filename-exclude) to skip files matching glob patterns. Patterns are case-insensitive.
+
+```sh
+kei sync --filename-exclude "*.AAE" --filename-exclude "Screenshot*"
+```
 
 ## By Recency
 
@@ -57,7 +67,9 @@ The swap is applied before the size lookup, so `--size original` combined with `
 
 Filters are applied in the download pipeline after assets are enumerated from the API:
 
-1. Media type filters (`--skip-videos`, `--skip-photos`)
-2. Date range filters (`--skip-created-before/after`)
-3. Recency limit (`--recent`)
-4. Existing file check (skip already-downloaded files)
+1. Album exclusions (`--exclude-album`)
+2. Media type filters (`--skip-videos`, `--skip-photos`, `--live-photo-mode`)
+3. Date range filters (`--skip-created-before/after`)
+4. Filename patterns (`--filename-exclude`)
+5. Recency limit (`--recent`)
+6. Existing file check (skip already-downloaded files)

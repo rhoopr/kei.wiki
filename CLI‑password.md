@@ -20,7 +20,7 @@ If neither the flag nor the environment variable is set, you will be prompted to
 Passwords are automatically redacted from all log output (replaced with `********`), regardless of log level. This applies to passwords provided via `--password`, `ICLOUD_PASSWORD`, or the interactive prompt.
 
 > [!CAUTION]
-> Passing passwords via command-line arguments may expose them in shell history and process listings. Prefer the environment variable, [`--password-file`](CLI‑password-file), [`--password-command`](CLI‑password-command), or `kei credential set`.
+> Passing passwords via command-line arguments may expose them in shell history and process listings. Prefer the environment variable, [`--password-file`](CLI‑password-file), [`--password-command`](CLI‑password-command), or `kei password set`.
 
 Conflicts with `--password-file` and `--password-command`. Pick one.
 

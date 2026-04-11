@@ -32,7 +32,7 @@ services:
       - icloud_password
     command: >-
       sync --config /config/config.toml
-      --cookie-directory /config --directory /photos
+      --data-dir /config --directory /photos
       --password-file /run/secrets/icloud_password
 
 secrets:

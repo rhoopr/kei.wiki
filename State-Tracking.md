@@ -4,7 +4,7 @@ kei uses a SQLite database to track the state of every asset across sync runs.
 
 ## Database Location
 
-The state database is stored at `{cookie_directory}/{username}.db` (default: `~/.config/kei/cookies/{username}.db`).
+The state database is stored at `{data_dir}/{username}.db` (default: `~/.config/kei/{username}.db`).
 
 ## What's Tracked
 
@@ -48,7 +48,7 @@ If the database says a file is downloaded but the file is missing from disk, it'
 Assets that fail to download are marked as `failed` with their error message. You can:
 
 - View failed assets with `kei status --failed`
-- Retry them with `kei retry-failed`
+- Retry them with `kei sync --retry-failed`
 
 ### Resume After Interruption
 
@@ -78,11 +78,11 @@ Transient zone-level errors (THROTTLED, RETRY_LATER, etc.) don't trigger a full 
 # Skip incremental, do a full enumeration this run
 kei sync -u you@example.com -d ~/Photos --no-incremental
 
-# Clear all stored tokens, then sync
-kei sync -u you@example.com -d ~/Photos --reset-sync-token
+# Clear all stored tokens
+kei reset sync-token -u you@example.com
 ```
 
-Both flags are available on `sync` and `retry-failed`. See [`--no-incremental`](CLI‑no-incremental) and [`--reset-sync-token`](CLI‑reset-sync-token).
+See [`--no-incremental`](CLI‑no-incremental) and [`kei reset sync-token`](CLI‑reset-sync-token).
 
 ## Subcommands
 
@@ -92,8 +92,9 @@ The state database enables several management commands:
 |---------|-------------|
 | `status` | Show sync status and database summary |
 | `status --failed` | List failed assets with error messages |
-| `retry-failed` | Reset failed assets to pending and re-sync |
-| `reset-state` | Delete the database and start fresh |
+| `sync --retry-failed` | Reset failed assets to pending and re-sync |
+| `reset state` | Delete the database and start fresh |
+| `reset sync-token` | Clear stored sync tokens |
 | `import-existing` | Scan local files and mark matching assets as downloaded |
 | `verify` | Check that downloaded files still exist |
 | `verify --checksums` | Also verify SHA256 checksums |
@@ -113,7 +114,7 @@ This scans the download directory, matches files to iCloud assets by filename an
 To start fresh and re-download everything:
 
 ```sh
-kei reset-state -u my@email.address --yes
+kei reset state -u my@email.address --yes
 ```
 
 This deletes the database file. The next sync will treat all assets as new.

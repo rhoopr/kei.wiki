@@ -1,22 +1,23 @@
 # `--data-dir`
 
-Directory for sessions, state database, and credentials.
+Directory for session files, state database, and credential storage.
 
 ## Usage
 
 ```sh
-kei sync --data-dir /path/to/data
-kei login --data-dir /path/to/data
+kei sync -u my@email.address --data-dir ~/.config/kei
+kei login --data-dir ~/.config/kei
 ```
 
 ## Details
 
-- **Default**: `~/.config/kei/cookies` (when no explicit source is set)
-- **Type**: String (path)
-- **Env var**: `KEI_DATA_DIR`
-- **Global**: Yes (accepted on all subcommands)
+- **Default**: parent directory of the config file, or `~/.config/kei/`
+- **Type**: Path
+- **Env**: `KEI_DATA_DIR`
+- **TOML**: `data_dir` (top-level)
+- **Scope**: Global (accepted on all subcommands)
 
-Replaces `--cookie-directory`. The old flag still works as a hidden alias.
+Replaces the deprecated [`--cookie-directory`](CLI‑cookie-directory) flag. The directory is created if it doesn't exist.
 
 Resolution order:
 1. `--data-dir` CLI flag
@@ -25,12 +26,17 @@ Resolution order:
 4. TOML `[auth] cookie_directory` (deprecated)
 5. Parent directory of the config file
 
-The directory stores:
-- Session cookies and trust tokens
-- SQLite state database
-- Encrypted credential key file
+Contents stored in this directory:
+
+- Session cookies
+- Trust tokens (from 2FA)
+- State database (SQLite)
+- Encrypted credential key
+- Lock file
 
 ## See Also
 
 - [`--config`](CLI‑config)
 - [`--cookie-directory`](CLI‑cookie-directory) (deprecated)
+- [Configuration](Configuration)
+- [Credentials](Credentials)

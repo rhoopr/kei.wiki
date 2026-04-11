@@ -32,4 +32,4 @@ The default Docker entrypoint passes `--config /config/config.toml`, so drop a `
 ## Related
 
 - [Configuration](Configuration) - full TOML config reference
-- [`--cookie-directory`](CLI‑cookie-directory)
+- [`--data-dir`](CLI‑data-dir)

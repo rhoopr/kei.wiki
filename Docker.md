@@ -171,7 +171,7 @@ See [Credentials](Credentials) for the full picture, including `--password-comma
 
 | Path | Purpose |
 |------|---------|
-| `/config` | Cookies, state database, `config.toml`, and `health.json` |
+| `/config` | Session data, state database, `config.toml`, and `health.json` |
 | `/photos` | Downloaded photos and videos |
 
 The default entrypoint runs:
@@ -250,7 +250,7 @@ docker exec kei cat /config/health.json | jq .
 | Tag | Description |
 |-----|-------------|
 | `latest` | Most recent release |
-| `v0.6.2` | Specific version |
+| `v0.7.0` | Specific version |
 
 ## Related
 

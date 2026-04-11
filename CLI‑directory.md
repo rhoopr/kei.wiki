@@ -11,7 +11,7 @@ kei sync -u my@email.address --directory /photos
 
 ## Details
 
-- **Required**: Yes (unless using `--auth-only`, `--list-albums`, or `--list-libraries`)
+- **Required**: Yes (for `sync` and `import-existing`)
 - **Type**: String (path)
 - **Short**: `-d`
 

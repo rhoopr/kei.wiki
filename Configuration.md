@@ -25,7 +25,7 @@ In Docker, the entrypoint defaults to `--config /config/config.toml`.
 
 ```toml
 log_level = "info"  # debug, info, warn, error
-data_dir = "~/.config/kei/cookies"  # session, state, and credential storage
+data_dir = "~/.config/kei"     # session, state, and credential storage
 
 [auth]
 username = "me@example.com"
@@ -33,11 +33,10 @@ password = "mypassword"         # ICLOUD_PASSWORD env var also works
 password_file = "/run/secrets/icloud_password"  # or read from a file
 password_command = "op read 'op://vault/icloud/password'"  # or run a command
 domain = "com"                  # "com" or "cn"
-cookie_directory = "~/.config/kei/cookies"  # deprecated, use top-level data_dir
 
 [download]
 directory = "/photos"
-folder_structure = "%Y/%m/%d"
+folder_structure = "%Y/%m/%d"   # supports {album} token and all strftime specifiers
 threads_num = 10
 temp_suffix = ".kei-tmp"
 set_exif_datetime = true
@@ -50,9 +49,10 @@ delay = 5                       # seconds, 1-3600, base for exponential backoff
 [filters]
 library = "PrimarySync"         # or "SharedSync-...", or "all" for every library
 albums = ["Favorites", "Travel"]
+exclude_albums = ["Screenshots"]
 skip_videos = false
 skip_photos = false
-skip_live_photos = false
+filename_exclude = ["*.AAE", "Screenshot*"]
 recent = 100
 skip_created_before = "2024-01-01"  # also accepts intervals like "30d"
 skip_created_after = "2025-01-01"
@@ -60,6 +60,7 @@ skip_created_after = "2025-01-01"
 [photos]
 size = "original"               # original, medium, thumb, adjusted, alternative
 live_photo_size = "original"    # original, medium, thumb, adjusted
+live_photo_mode = "both"        # both, image-only, video-only, skip
 live_photo_mov_filename_policy = "suffix"  # suffix, original
 align_raw = "as-is"             # as-is, original, alternative
 file_match_policy = "name-size-dedup-with-suffix"

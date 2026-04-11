@@ -12,7 +12,7 @@ brew install rhoopr/kei/kei
 docker pull ghcr.io/rhoopr/kei:latest
 
 # Then run
-kei sync --username my@email.address --directory /photos
+kei sync -u my@email.address -d /photos
 ```
 
 Use `--dry-run` to preview what would be downloaded. Use `kei login` to verify credentials without starting a download.
@@ -24,37 +24,33 @@ kei uses subcommands for different operations. Running without a subcommand defa
 | Command | Description |
 |---------|-------------|
 | `sync` | Download photos from iCloud (default) |
-| `login` | Authenticate and complete 2FA without downloading |
-| `login get-code` | Request a 2FA push notification from Apple |
-| `login submit-code` | Submit a 2FA code non-interactively (Docker / headless) |
-| `list albums` | List available albums and exit |
-| `list libraries` | List available libraries and exit |
+| `login` | Authenticate and complete 2FA (`get-code`, `submit-code`) |
+| `list` | List albums (`albums`) or libraries (`libraries`) |
+| `password` | Manage stored credentials (`set`, `clear`, `backend`) |
+| `config` | Show resolved config (`show`) or run the setup wizard (`setup`) |
+| `reset` | Delete state database (`state`) or clear sync tokens (`sync-token`) |
 | `status` | Show sync status and database summary |
-| `import-existing` | Import existing local files into the state database |
 | `verify` | Verify downloaded files exist and optionally check checksums |
-| `password` | Manage stored passwords (`set`, `clear`, `backend`) |
-| `config setup` | Interactive configuration wizard |
-| `config show` | Dump resolved config as TOML |
-| `reset state` | Delete the state database and start fresh |
-| `reset sync-token` | Clear sync tokens before syncing |
+| `import-existing` | Import existing local files into the state database |
 
 > **Backward compatibility:** The old command names (`--auth-only`, `retry-failed`, `reset-state`, `get-code`, `submit-code`, `credential`, `setup`, `--list-albums`, `--list-libraries`) still work but print a deprecation warning.
 
 ```sh
-# Sync photos from iCloud
-kei sync --username my@email.address --directory /photos
+# These are equivalent
+kei -u my@email.address -d /photos
+kei sync -u my@email.address -d /photos
 
 # Check sync status
-kei status --username my@email.address
+kei status -u my@email.address
 
 # List failed downloads
-kei status --username my@email.address --failed
+kei status -u my@email.address --failed
 
 # Retry failed downloads
-kei sync --retry-failed --username my@email.address --directory /photos
+kei sync --retry-failed -u my@email.address -d /photos
 
 # Verify files exist and checksums match
-kei verify --username my@email.address --checksums
+kei verify -u my@email.address --checksums
 ```
 
 See [State Tracking](State-Tracking) for details on how the database works.
@@ -70,10 +66,10 @@ See [State Tracking](State-Tracking) for details on how the database works.
 | [`--password-file`](CLI‑password-file) | Read password from a file |
 | [`--password-command`](CLI‑password-command) | Run a command to get the password |
 | [`--save-password`](CLI‑save-password) | Persist password to credential store |
-| [`--auth-only`](CLI‑auth-only) | Authenticate without downloading (deprecated - use `kei login`) |
+| [`--auth-only`](CLI‑auth-only) | Deprecated; use `kei login` |
 | [`--domain`](CLI‑domain) | iCloud region (com or cn) |
 | [`--data-dir`](CLI‑data-dir) | Session, state, and credential storage path |
-| [`--cookie-directory`](CLI‑cookie-directory) | Session storage path (deprecated - use `--data-dir`) |
+| [`--cookie-directory`](CLI‑cookie-directory) | Deprecated; use `--data-dir` |
 | [`--config`](CLI‑config) | TOML config file path |
 
 ### Content Selection
@@ -82,12 +78,14 @@ See [State Tracking](State-Tracking) for details on how the database works.
 |------|-------------|
 | [`-a, --album`](CLI‑album) | Album(s) to download |
 | [`--library`](CLI‑library) | Library to download from (`all` for every library) |
-| [`-l, --list-albums`](CLI‑list-albums) | List available albums (deprecated - use `kei list albums`) |
-| [`--list-libraries`](CLI‑list-libraries) | List available libraries (deprecated - use `kei list libraries`) |
+| [`-l, --list-albums`](CLI‑list-albums) | Deprecated; use `kei list albums` |
+| [`--list-libraries`](CLI‑list-libraries) | Deprecated; use `kei list libraries` |
 | [`--recent`](CLI‑recent) | Download only N most recent photos |
 | [`--skip-videos`](CLI‑skip-videos) | Don't download videos |
 | [`--skip-photos`](CLI‑skip-photos) | Don't download photos |
-| [`--skip-live-photos`](CLI‑skip-live-photos) | Don't download live photos |
+| [`--live-photo-mode`](CLI‑live-photo-mode) | Live photo handling: both, image-only, video-only, skip |
+| [`--exclude-album`](CLI‑exclude-album) | Album(s) to exclude from sync |
+| [`--filename-exclude`](CLI‑filename-exclude) | Exclude files by glob pattern |
 | [`--skip-created-before`](CLI‑skip-created-before) | Skip assets before a date |
 | [`--skip-created-after`](CLI‑skip-created-after) | Skip assets after a date |
 

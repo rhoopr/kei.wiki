@@ -24,10 +24,10 @@ The `password` subcommand manages stored passwords:
 
 ```sh
 # Store a password (prompts interactively)
-kei password set --username my@email.address
+kei password set -u my@email.address
 
 # Remove a stored password
-kei password clear --username my@email.address
+kei password clear -u my@email.address
 
 # Show which backend is active
 kei password backend

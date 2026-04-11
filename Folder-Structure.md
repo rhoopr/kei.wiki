@@ -12,19 +12,35 @@ With the default `--folder-structure "%Y/%m/%d"`, a photo taken on March 15, 202
 
 ## Custom Templates
 
-The folder structure is a strftime format string applied to each asset's creation date:
+The folder structure is a strftime format string applied to each asset's creation date. All standard strftime specifiers are supported.
 
 | Template | Example path |
 |----------|-------------|
 | `%Y/%m/%d` | `2024/03/15/IMG_1234.HEIC` |
 | `%Y/%m` | `2024/03/IMG_1234.HEIC` |
+| `%Y/%B` | `2024/March/IMG_1234.HEIC` |
 | `%Y` | `2024/IMG_1234.HEIC` |
-| `%Y/%m/%d/%H-%M-%S` | `2024/03/15/14-30-05/IMG_1234.HEIC` |
+| `{album}/%Y/%m` | `Favorites/2024/03/IMG_1234.HEIC` |
 | `none` | `IMG_1234.HEIC` |
 
-Supported specifiers: `%Y` (year), `%m` (month), `%d` (day), `%H` (hour), `%M` (minute), `%S` (second).
-
 The Python `{:%Y/%m/%d}` syntax is also accepted for compatibility with existing configurations.
+
+## Album Token
+
+The `{album}` token expands to the album name for each asset. This is useful when syncing specific albums into separate directories:
+
+```sh
+kei sync --album "Favorites" --album "Travel" --folder-structure "{album}/%Y/%m"
+```
+
+Produces:
+
+```
+/photos/Favorites/2024/03/IMG_1234.HEIC
+/photos/Travel/2024/01/IMG_5678.HEIC
+```
+
+Album names are sanitized for filesystem safety (see below).
 
 ## Filename Handling
 

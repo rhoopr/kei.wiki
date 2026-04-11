@@ -1,23 +1,12 @@
 # `--skip-live-photos`
 
-Don't download live photo MOV companion files.
+> **Deprecated** - Use [`--live-photo-mode skip`](CLI‑live-photo-mode) instead.
 
-## Usage
-
-```sh
-kei sync -u my@email.address -d /photos --skip-live-photos
-```
-
-## Details
-
-- **Default**: `false`
-- **Type**: Boolean flag
+Don't download live photo MOV companion files. This flag is hidden from `--help` but still accepted. It maps to `--live-photo-mode skip`.
 
 When a photo is a live photo, iCloud stores both a still image and a short MOV video. By default, both are downloaded. This flag skips the MOV companion - the still image is still downloaded.
 
 ## See Also
 
-- [`--skip-videos`](CLI‑skip-videos)
-- [`--live-photo-size`](CLI‑live-photo-size)
-- [`--live-photo-mov-filename-policy`](CLI‑live-photo-mov-filename-policy)
+- [`--live-photo-mode`](CLI‑live-photo-mode)
 - [Live Photos](Live-Photos)

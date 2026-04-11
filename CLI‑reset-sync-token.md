@@ -1,6 +1,6 @@
-# --reset-sync-token
+# `--reset-sync-token`
 
-> **Preferred:** use `kei reset sync-token` instead. The `--reset-sync-token` flag is now hidden but still accepted.
+> **Deprecated** - Use `kei reset sync-token` instead. This flag is hidden from `--help` but still accepted.
 
 Clear all stored sync tokens before syncing.
 
@@ -17,10 +17,6 @@ kei reset sync-token -u you@example.com
 # Still works (hidden flag on sync)
 kei sync -u you@example.com -d ~/Photos --reset-sync-token
 ```
-
-## TOML config
-
-Not available in the TOML config file. This is a one-shot recovery flag intended for CLI use only.
 
 ## Related
 

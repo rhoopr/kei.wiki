@@ -42,12 +42,21 @@ The `adjusted` option downloads Apple's edited version of the live photo MOV (if
 
 When two live photos share the same base filename and size-based deduplication adds a suffix to the HEIC (e.g., `IMG_1234-12345.HEIC`), the MOV companion now derives from the deduped HEIC name (`IMG_1234-12345_HEVC.MOV`). This keeps the pair visually matched on disk.
 
-## Skipping Live Photos
+## Live Photo Mode
 
-Use [`--skip-live-photos`](CLI‑skip-live-photos) to download only the still images without the MOV companions. This does not affect standalone videos - use [`--skip-videos`](CLI‑skip-videos) for that.
+Use [`--live-photo-mode`](CLI‑live-photo-mode) to control which components are downloaded:
+
+| Mode | Still image | MOV companion |
+|------|-------------|---------------|
+| `both` (default) | Yes | Yes |
+| `image-only` | Yes | No |
+| `video-only` | No | Yes |
+| `skip` | No | No |
+
+This does not affect standalone videos - use [`--skip-videos`](CLI‑skip-videos) for that.
 
 ## Related Flags
 
 - [`--live-photo-size`](CLI‑live-photo-size)
 - [`--live-photo-mov-filename-policy`](CLI‑live-photo-mov-filename-policy)
-- [`--skip-live-photos`](CLI‑skip-live-photos)
+- [`--live-photo-mode`](CLI‑live-photo-mode)

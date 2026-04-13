@@ -138,6 +138,5 @@ Multiple password sources are supported - interactive prompt, environment variab
 - [`--password-command`](CLI‑password-command)
 - [`--save-password`](CLI‑save-password)
 - [`--data-dir`](CLI‑data-dir)
-- [`--auth-only`](CLI‑auth-only) (deprecated)
+- [`kei login`](Login)
 - [`--domain`](CLI‑domain)
-- [`--cookie-directory`](CLI‑cookie-directory) (deprecated)

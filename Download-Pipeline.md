@@ -117,5 +117,5 @@ The total is based on photo count. Each photo can produce multiple files (live p
 - [`--file-match-policy`](CLI‑file-match-policy)
 - [`--no-progress-bar`](CLI‑no-progress-bar)
 - [`--no-incremental`](CLI‑no-incremental)
-- [`--reset-sync-token`](CLI‑reset-sync-token)
+- [`kei reset sync-token`](Reset)
 - [`--dry-run`](CLI‑dry-run)

@@ -20,5 +20,5 @@ Not available in the TOML config file. This is a one-shot flag intended for CLI 
 
 ## Related
 
-- [`--reset-sync-token`](CLI‑reset-sync-token)
+- [`kei reset sync-token`](Reset)
 - [State Tracking - Incremental Sync](State-Tracking#incremental-sync)

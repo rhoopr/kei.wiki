@@ -24,5 +24,5 @@ The `suffix` policy adds `_HEVC` for HEIC sources to distinguish the MOV from a 
 ## See Also
 
 - [`--live-photo-size`](CLI‑live-photo-size)
-- [`--skip-live-photos`](CLI‑skip-live-photos)
+- [`--live-photo-mode`](CLI‑live-photo-mode)
 - [Live Photos](Live-Photos)

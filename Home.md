@@ -25,15 +25,15 @@ kei uses subcommands for different operations. Running without a subcommand defa
 
 | Command | Description |
 |---------|-------------|
-| `sync` | Download photos from iCloud (default) |
-| `login` | Authenticate and complete 2FA (`get-code`, `submit-code`) |
-| `list` | List albums (`albums`) or libraries (`libraries`) |
-| `password` | Manage stored credentials (`set`, `clear`, `backend`) |
-| `config` | Show resolved config (`show`) or run the setup wizard (`setup`) |
-| `reset` | Delete state database (`state`) or clear sync tokens (`sync-token`) |
-| `status` | Show sync status and database summary |
-| `verify` | Verify downloaded files exist and optionally check checksums |
-| `import-existing` | Import existing local files into the state database |
+| [`sync`](Sync) | Download photos from iCloud (default) |
+| [`login`](Login) | Authenticate and complete 2FA (`get-code`, `submit-code`) |
+| [`list`](List) | List albums (`albums`) or libraries (`libraries`) |
+| [`password`](Password) | Manage stored credentials (`set`, `clear`, `backend`) |
+| [`config`](Config) | Show resolved config (`show`) or run the setup wizard (`setup`) |
+| [`reset`](Reset) | Delete state database (`state`) or clear sync tokens (`sync-token`) |
+| [`status`](Status) | Show sync status and database summary |
+| [`verify`](Verify) | Verify downloaded files exist and optionally check checksums |
+| [`import-existing`](Import-Existing) | Import existing local files into the state database |
 
 > **Backward compatibility:** The old command names (`--auth-only`, `retry-failed`, `reset-state`, `get-code`, `submit-code`, `credential`, `setup`, `--list-albums`, `--list-libraries`) still work but print a deprecation warning.
 
@@ -59,71 +59,57 @@ See [State Tracking](State-Tracking) for details on how the database works.
 
 ## CLI Reference
 
-### Authentication
+### Global Flags
+
+These apply to all commands:
 
 | Flag | Description |
 |------|-------------|
 | [`-u, --username`](CLI‑username) | Apple ID email |
-| [`-p, --password`](CLI‑password) | iCloud password |
-| [`--password-file`](CLI‑password-file) | Read password from a file |
-| [`--password-command`](CLI‑password-command) | Run a command to get the password |
-| [`--save-password`](CLI‑save-password) | Persist password to credential store |
-| [`--auth-only`](CLI‑auth-only) | Deprecated; use `kei login` |
-| [`--domain`](CLI‑domain) | iCloud region (com or cn) |
+| [`--config`](CLI‑config) | TOML config file path (default: `~/.config/kei/config.toml`) |
 | [`--data-dir`](CLI‑data-dir) | Session, state, and credential storage path |
-| [`--cookie-directory`](CLI‑cookie-directory) | Deprecated; use `--data-dir` |
-| [`--config`](CLI‑config) | TOML config file path |
+| [`--domain`](CLI‑domain) | iCloud region (`com` or `cn`) |
+| [`--log-level`](CLI‑log-level) | Log verbosity (`debug`, `info`, `warn`, `error`) |
 
-### Content Selection
+### [`sync`](Sync)
 
-| Flag | Description |
-|------|-------------|
-| [`-a, --album`](CLI‑album) | Album(s) to download |
-| [`--library`](CLI‑library) | Library to download from (`all` for every library) |
-| [`-l, --list-albums`](CLI‑list-albums) | Deprecated; use `kei list albums` |
-| [`--list-libraries`](CLI‑list-libraries) | Deprecated; use `kei list libraries` |
-| [`--recent`](CLI‑recent) | Download only N most recent photos |
-| [`--skip-videos`](CLI‑skip-videos) | Don't download videos |
-| [`--skip-photos`](CLI‑skip-photos) | Don't download photos |
-| [`--live-photo-mode`](CLI‑live-photo-mode) | Live photo handling: both, image-only, video-only, skip |
-| [`--exclude-album`](CLI‑exclude-album) | Album(s) to exclude from sync |
-| [`--filename-exclude`](CLI‑filename-exclude) | Exclude files by glob pattern |
-| [`--skip-created-before`](CLI‑skip-created-before) | Skip assets before a date |
-| [`--skip-created-after`](CLI‑skip-created-after) | Skip assets after a date |
+Download photos from iCloud. The default when no subcommand is given.
 
-### Download Options
+Key flags: [`-d, --directory`](CLI‑directory), [`-a, --album`](CLI‑album), [`--size`](CLI‑size), [`--threads-num`](CLI‑threads-num), [`--watch-with-interval`](CLI‑watch-with-interval), [`--dry-run`](CLI‑dry-run), `--retry-failed`, `--max-download-attempts`
 
-| Flag | Description |
-|------|-------------|
-| [`-d, --directory`](CLI‑directory) | Local download directory |
-| [`--size`](CLI‑size) | Image size variant |
-| [`--force-size`](CLI‑force-size) | Skip assets without exact size |
-| [`--align-raw`](CLI‑align-raw) | RAW/JPEG alignment policy |
-| [`--live-photo-size`](CLI‑live-photo-size) | Live photo MOV size variant |
-| [`--live-photo-mov-filename-policy`](CLI‑live-photo-mov-filename-policy) | MOV filename style |
-| [`--folder-structure`](CLI‑folder-structure) | Date-based folder template |
-| [`--file-match-policy`](CLI‑file-match-policy) | File deduplication policy |
-| [`--keep-unicode-in-filenames`](CLI‑keep-unicode-in-filenames) | Preserve Unicode in filenames |
-| [`--set-exif-datetime`](CLI‑set-exif-datetime) | Write EXIF tags |
-| [`--threads-num`](CLI‑threads-num) | Concurrent downloads |
-| [`--max-retries`](CLI‑max-retries) | Retry limit per download |
-| [`--retry-delay`](CLI‑retry-delay) | Initial retry delay |
-| [`--no-progress-bar`](CLI‑no-progress-bar) | Disable progress bar |
-| [`--dry-run`](CLI‑dry-run) | Preview without writing files |
-| [`--only-print-filenames`](CLI‑only-print-filenames) | Print download paths for scripting |
+See the [full sync flag reference](Sync#flags).
 
-### Operational
+### [`login`](Login)
 
-| Flag | Description |
-|------|-------------|
-| [`--watch-with-interval`](CLI‑watch-with-interval) | Continuous sync mode |
-| [`--notify-systemd`](CLI‑notify-systemd) | systemd sd_notify integration |
-| [`--pid-file`](CLI‑pid-file) | Write PID file for service managers |
-| [`--temp-suffix`](CLI‑temp-suffix) | Temp file suffix for partial downloads |
-| [`--notification-script`](CLI‑notification-script) | Run a script on sync events |
-| [`--no-incremental`](CLI‑no-incremental) | Force full library scan |
-| [`--reset-sync-token`](CLI‑reset-sync-token) | Clear sync tokens before syncing (deprecated - use `kei reset sync-token`) |
-| [`--log-level`](CLI‑log-level) | Log verbosity |
+Authenticate with iCloud. Subcommands: `get-code`, `submit-code <code>`.
+
+### [`list`](List)
+
+List albums or libraries. Subcommands: `albums`, `libraries`. Accepts [`--library`](CLI‑library) to scope the listing.
+
+### [`password`](Password)
+
+Manage stored credentials. Subcommands: `set`, `clear`, `backend`.
+
+### [`reset`](Reset)
+
+Reset state data. Subcommands: `state` (delete DB), `sync-token` (clear sync tokens).
+
+### [`config`](Config)
+
+Configuration management. Subcommands: `show` (dump resolved config), `setup` (interactive wizard).
+
+### [`status`](Status)
+
+Show sync summary and database stats. Use `--failed` to list failed assets with errors.
+
+### [`verify`](Verify)
+
+Verify downloaded files exist. Use `--checksums` for SHA256 content verification.
+
+### [`import-existing`](Import-Existing)
+
+Import existing local files into the state database. Key flags: [`-d, --directory`](CLI‑directory), [`--folder-structure`](CLI‑folder-structure), [`--library`](CLI‑library).
 
 ## Features
 
@@ -133,6 +119,7 @@ See [State Tracking](State-Tracking) for details on how the database works.
 | [Authentication & 2FA](Authentication) | SRP-6a, trusted device codes, session persistence |
 | [Credentials](Credentials) | Password sources, OS keyring, encrypted file store |
 | [Download Pipeline](Download-Pipeline) | Streaming, resumable, concurrent downloads |
+| [Content Validation](Content-Validation) | Magic byte, Content-Length, and HTML rejection checks |
 | [Live Photos](Live-Photos) | MOV companion file handling |
 | [Content Filtering](Content-Filtering) | Media type, date range, album filters |
 | [Retry & Resilience](Retry) | Exponential backoff, checksum verification |

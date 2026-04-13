@@ -17,9 +17,10 @@ kei sync -u my@email.address -d /photos -a "Vacation" -a "Favorites"
 
 When specified, only photos from the named album(s) are downloaded. Use `-a` multiple times to select multiple albums. Album names are matched exactly (case-sensitive).
 
-Use [`--list-albums`](CLI‑list-albums) to see available album names.
+Use [`kei list albums`](List) to see available album names.
 
 ## See Also
 
-- [`--list-albums`](CLI‑list-albums)
+- [`kei list albums`](List)
+- [`--exclude-album`](CLI‑exclude-album)
 - [`--recent`](CLI‑recent)

@@ -18,4 +18,4 @@ Filters out all image assets (JPEG, HEIC, PNG, etc.) from the download. Only sta
 ## See Also
 
 - [`--skip-videos`](CLI‑skip-videos)
-- [`--skip-live-photos`](CLI‑skip-live-photos)
+- [`--live-photo-mode`](CLI‑live-photo-mode)

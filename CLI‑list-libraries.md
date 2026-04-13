@@ -1,6 +1,6 @@
 # `--list-libraries`
 
-> **Deprecated** - Use `kei list libraries` instead. This flag is hidden from `--help` but still accepted.
+> **Deprecated** - Use [`kei list libraries`](List) instead. This flag is hidden from `--help` but still accepted.
 
 List all available iCloud Photos libraries and exit.
 
@@ -12,5 +12,5 @@ kei list libraries -u my@email.address
 
 ## See Also
 
+- [`kei list`](List)
 - [`--library`](CLI‑library)
-- [`--list-albums`](CLI‑list-albums)

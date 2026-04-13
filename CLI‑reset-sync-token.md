@@ -1,6 +1,6 @@
 # `--reset-sync-token`
 
-> **Deprecated** - Use `kei reset sync-token` instead. This flag is hidden from `--help` but still accepted.
+> **Deprecated** - Use [`kei reset sync-token`](Reset) instead. This flag is hidden from `--help` but still accepted.
 
 Clear all stored sync tokens before syncing.
 

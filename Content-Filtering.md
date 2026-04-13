@@ -31,7 +31,7 @@ kei sync -u me@email.com -d /photos \
 
 ## By Library
 
-By default, downloads come from your personal library (`PrimarySync`). Use [`--library`](CLI‑library) to pick a specific shared library, or `--library all` to sync every library in one run. Use [`--list-libraries`](CLI‑list-libraries) to see what's available.
+By default, downloads come from your personal library (`PrimarySync`). Use [`--library`](CLI‑library) to pick a specific shared library, or `--library all` to sync every library in one run. Use [`kei list libraries`](List) to see what's available.
 
 ## By Album
 

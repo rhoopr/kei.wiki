@@ -20,9 +20,9 @@ kei sync -u my@email.address -d /photos --library all
 - **Default**: `PrimarySync`
 - **Type**: String (`all` is a special value)
 
-When omitted, downloads come from your personal photo library (`PrimarySync`). To download from a shared or other private library zone, pass the zone name shown by [`--list-libraries`](CLI‑list-libraries).
+When omitted, downloads come from your personal photo library (`PrimarySync`). To download from a shared or other private library zone, pass the zone name shown by [`kei list libraries`](List).
 
-The lookup checks private libraries first, then shared libraries. If the name isn't found in either, the command exits with an error suggesting `--list-libraries`.
+The lookup checks private libraries first, then shared libraries. If the name isn't found in either, the command exits with an error suggesting `kei list libraries`.
 
 ### `--library all`
 
@@ -30,7 +30,7 @@ Pass `all` (case-insensitive) to sync every available library in a single run. T
 
 Each library gets its own sync token (stored as `sync_token:{zone_name}` in the state DB), so incremental sync works independently per library. If a session expires mid-run, re-auth happens and the cycle restarts from the library that failed.
 
-`--list-albums --library all` shows albums grouped by library name:
+`kei list albums --library all` shows albums grouped by library name:
 
 ```
 Library: PrimarySync
@@ -40,7 +40,7 @@ Library: SharedSync-ABCD1234
   All Photos
 ```
 
-`--reset-sync-token --library all` clears tokens for all resolved libraries.
+`kei reset sync-token` clears tokens for all resolved libraries.
 
 ## Workflow
 
@@ -64,5 +64,5 @@ library = "all"          # or "PrimarySync", "SharedSync-ABCD1234", etc.
 
 ## See Also
 
-- [`--list-libraries`](CLI‑list-libraries)
+- [`kei list libraries`](List)
 - [`--album`](CLI‑album)

@@ -19,6 +19,6 @@ Controls the quality of the short video clip that accompanies live photos. The s
 ## See Also
 
 - [`--size`](CLI‑size)
-- [`--skip-live-photos`](CLI‑skip-live-photos)
+- [`--live-photo-mode`](CLI‑live-photo-mode)
 - [`--live-photo-mov-filename-policy`](CLI‑live-photo-mov-filename-policy)
 - [Live Photos](Live-Photos)

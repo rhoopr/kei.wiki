@@ -93,17 +93,26 @@ Apple's [Advanced Data Protection](https://support.apple.com/en-us/108756) encry
 
 ### How to fix it
 
-Either option works:
+kei needs iCloud web access to be enabled. Apple has two independent settings that control this, and either one can block kei. The toggle name and location vary by OS version.
 
-**Option A: Turn ADP off entirely**
+**Check 1: Make sure web access is on**
 
-Settings > Apple ID > iCloud > Advanced Data Protection > **Turn Off**
+This is the most common fix. Even with ADP off, web access can be disabled separately.
 
-**Option B: Keep ADP on, allow web access**
+| Platform | Path |
+|---|---|
+| iPhone/iPad (26.4+) | Settings > [your name] > iCloud > iCloud.com > **Allow Data Access** |
+| iPhone/iPad (older) | Settings > [your name] > iCloud > **Access iCloud Data on the Web** |
+| Mac (26.4+) | System Settings > [your name] > iCloud > Data Access on iCloud.com > **Allow Data Access** |
+| Mac (older) | System Settings > [your name] > iCloud > **Access iCloud Data on the Web** |
 
-Settings > Apple ID > iCloud > Advanced Data Protection > Access iCloud Data on the Web > **Turn On**
+See [Apple's support page](https://support.apple.com/en-us/102630) for details.
 
-Option B is better if you want to keep end-to-end encryption - it re-enables the web API that kei needs while leaving ADP active.
+**Check 2: If ADP is on, either allow web access or turn ADP off**
+
+When ADP is enabled, web access is off by default. You can re-enable it without turning ADP off - the toggle is just below the ADP setting on your device. This is the best option if you want to keep E2E encryption.
+
+If you'd rather turn ADP off entirely: Settings > [your name] > iCloud > Advanced Data Protection > **Turn Off**.
 
 ### How it looks when ADP blocks kei
 

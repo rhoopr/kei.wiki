@@ -91,25 +91,28 @@ Cookies with past expiry dates are pruned on load and skipped when persisting ne
 
 Apple's [Advanced Data Protection](https://support.apple.com/en-us/108756) encrypts iCloud data end-to-end, which blocks the web API that kei and other tools (like icloudpd) use. This affects any tool that talks to iCloud through the CloudKit web service.
 
-If ADP is enabled, kei may fail in different ways depending on how far the request gets:
+### How to fix it
 
-- **421 Misdirected Request** or **403 Forbidden** at the HTTP level, before zone discovery even runs ([#199](https://github.com/rhoopr/kei/issues/199))
-- **`ZONE_NOT_FOUND`**, **`AUTHENTICATION_FAILED`**, **`ACCESS_DENIED`**, or **`private db access disabled`** from CloudKit, caught during zone discovery with a clear error message
+Either option works:
 
-When kei catches the CloudKit-level errors, it shows:
+**Option A: Turn ADP off entirely**
 
-```
-iCloud Photos service is not activated for this account.
+Settings > Apple ID > iCloud > Advanced Data Protection > **Turn Off**
 
-This usually means Advanced Data Protection (ADP) is enabled.
-kei cannot access photos when ADP is active because
-the data is end-to-end encrypted.
+**Option B: Keep ADP on, allow web access**
 
-To use kei, disable ADP in:
-  Settings → Apple ID → iCloud → Advanced Data Protection
-```
+Settings > Apple ID > iCloud > Advanced Data Protection > Access iCloud Data on the Web > **Turn On**
 
-The 421/403 case doesn't produce this message yet (see [#203](https://github.com/rhoopr/kei/issues/203)). If you're seeing persistent 421 errors after authentication succeeds, check whether ADP is on.
+Option B is better if you want to keep end-to-end encryption - it re-enables the web API that kei needs while leaving ADP active.
+
+### How it looks when ADP blocks kei
+
+kei may fail in different ways depending on how far the request gets:
+
+- **421 Misdirected Request** or **403 Forbidden** at the HTTP level, before zone discovery runs ([#199](https://github.com/rhoopr/kei/issues/199))
+- **`ZONE_NOT_FOUND`**, **`AUTHENTICATION_FAILED`**, **`ACCESS_DENIED`**, or **`private db access disabled`** from CloudKit, caught during zone discovery
+
+As of v0.7.5, kei checks the `iCDPEnabled` field from Apple's auth response and bails early with a clear message when ADP is detected. If the field isn't present (older sessions or edge cases), the error message after failed recovery attempts also mentions ADP as a likely cause.
 
 ## Password Handling
 

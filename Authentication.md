@@ -89,9 +89,14 @@ Cookies with past expiry dates are pruned on load and skipped when persisting ne
 
 ## Advanced Data Protection (ADP)
 
-Apple's [Advanced Data Protection](https://support.apple.com/en-us/108756) encrypts iCloud data end-to-end, which prevents third-party tools (including kei) from accessing iCloud Photos via the CloudKit API.
+Apple's [Advanced Data Protection](https://support.apple.com/en-us/108756) encrypts iCloud data end-to-end, which blocks the web API that kei and other tools (like icloudpd) use. This affects any tool that talks to iCloud through the CloudKit web service.
 
-When ADP is enabled, kei detects the incompatibility during zone discovery and displays a clear error message:
+If ADP is enabled, kei may fail in different ways depending on how far the request gets:
+
+- **421 Misdirected Request** or **403 Forbidden** at the HTTP level, before zone discovery even runs ([#199](https://github.com/rhoopr/kei/issues/199))
+- **`ZONE_NOT_FOUND`**, **`AUTHENTICATION_FAILED`**, **`ACCESS_DENIED`**, or **`private db access disabled`** from CloudKit, caught during zone discovery with a clear error message
+
+When kei catches the CloudKit-level errors, it shows:
 
 ```
 iCloud Photos service is not activated for this account.
@@ -104,7 +109,7 @@ To use kei, disable ADP in:
   Settings → Apple ID → iCloud → Advanced Data Protection
 ```
 
-The detection covers multiple CloudKit error responses: `ZONE_NOT_FOUND`, `AUTHENTICATION_FAILED`, `ACCESS_DENIED`, and `private db access disabled`.
+The 421/403 case doesn't produce this message yet (see [#203](https://github.com/rhoopr/kei/issues/203)). If you're seeing persistent 421 errors after authentication succeeds, check whether ADP is on.
 
 ## Password Handling
 

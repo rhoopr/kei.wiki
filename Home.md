@@ -17,7 +17,7 @@ kei sync -u my@email.address -d /photos
 
 Use `--dry-run` to preview what would be downloaded. Use `kei login` to verify credentials without starting a download.
 
-> **Note:** kei can't access iCloud Photos if [Advanced Data Protection](Authentication#advanced-data-protection-adp) is enabled. You'll need to disable ADP or allow web access for iCloud data.
+> **Note:** kei requires ADP to be off and "Access iCloud Data on the Web" to be on. See [Authentication](Authentication#advanced-data-protection-adp) for details.
 
 ## Commands
 

@@ -93,11 +93,16 @@ Apple's [Advanced Data Protection](https://support.apple.com/en-us/108756) encry
 
 ### How to fix it
 
-kei needs iCloud web access to be enabled. Apple has two independent settings that control this, and either one can block kei. The toggle name and location vary by OS version.
+kei needs both of these settings configured on your iPhone/iPad. The toggle names vary by OS version.
 
-**Check 1: Make sure web access is on**
+**1. Disable ADP**
 
-This is the most common fix. Even with ADP off, web access can be disabled separately.
+| Platform | Path |
+|---|---|
+| iPhone/iPad | Settings > [your name] > iCloud > Advanced Data Protection > **Turn Off** |
+| Mac | System Settings > [your name] > iCloud > Advanced Data Protection > **Turn Off** |
+
+**2. Enable web access**
 
 | Platform | Path |
 |---|---|
@@ -108,11 +113,7 @@ This is the most common fix. Even with ADP off, web access can be disabled separ
 
 See [Apple's support page](https://support.apple.com/en-us/102630) for details.
 
-**Check 2: If ADP is on, either allow web access or turn ADP off**
-
-When ADP is enabled, web access is off by default. You can re-enable it without turning ADP off - the toggle is just below the ADP setting on your device. This is the best option if you want to keep E2E encryption.
-
-If you'd rather turn ADP off entirely: Settings > [your name] > iCloud > Advanced Data Protection > **Turn Off**.
+Web access alone isn't enough if ADP is on. icloudpd has the same requirement - both settings are needed for any tool that uses the iCloud web API.
 
 ### How it looks when ADP blocks kei
 
@@ -121,7 +122,7 @@ kei may fail in different ways depending on how far the request gets:
 - **421 Misdirected Request** or **403 Forbidden** at the HTTP level, before zone discovery runs ([#199](https://github.com/rhoopr/kei/issues/199))
 - **`ZONE_NOT_FOUND`**, **`AUTHENTICATION_FAILED`**, **`ACCESS_DENIED`**, or **`private db access disabled`** from CloudKit, caught during zone discovery
 
-As of v0.7.5, kei checks the `iCDPEnabled` field from Apple's auth response and bails early with a clear message when ADP is detected. If the field isn't present (older sessions or edge cases), the error message after failed recovery attempts also mentions ADP as a likely cause.
+kei checks the `iCDPEnabled` field from Apple's auth response and bails early with a clear message when ADP is detected. If the field isn't present (older sessions or edge cases), kei catches the resulting HTTP 403 or CloudKit error and shows the same ADP guidance.
 
 ## Password Handling
 

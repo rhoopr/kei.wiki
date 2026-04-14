@@ -45,10 +45,9 @@ If the database says a file is downloaded but the file is missing from disk, it'
 
 ### Failed Asset Tracking
 
-Assets that fail to download are marked as `failed` with their error message. You can:
+Assets that fail to download are marked as `failed` with their error message. This includes assets that exhaust all retry attempts (`--max-retries`) - they're moved from `pending` to `failed` with a descriptive error rather than being silently skipped.
 
-- View failed assets with `kei status --failed`
-- Retry them with `kei sync --retry-failed`
+You can view failed assets with `kei status --failed`. On the next sync, all failed assets are automatically reset to pending and retried with fresh attempt counts - no manual intervention needed.
 
 ### Resume After Interruption
 
@@ -69,6 +68,8 @@ The sync token is only advanced when all downloads succeed. If downloads partial
 ### Fallback behavior
 
 If Apple rejects a stored token (expired or invalid), kei logs a warning and automatically falls back to a full enumeration. The new token from the full sync is stored for next time. No manual intervention needed.
+
+kei also falls back to full enumeration when pending assets exist from a previous sync. The `changes/zone` API only returns new modifications - it can't re-enumerate assets that were already seen but not yet downloaded. Once all pending assets are resolved, incremental sync resumes.
 
 Transient zone-level errors (THROTTLED, RETRY_LATER, etc.) don't trigger a full re-enumeration. Only `InvalidToken` and `ZoneNotFound` cause a fallback. Other errors propagate and the sync retries with the existing token on the next cycle.
 

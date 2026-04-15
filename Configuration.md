@@ -41,6 +41,7 @@ threads_num = 10
 temp_suffix = ".kei-tmp"
 set_exif_datetime = true
 no_progress_bar = false
+max_download_attempts = 10  # sync runs per asset before giving up (0 = unlimited)
 
 [download.retry]
 max_retries = 3                 # 0-100

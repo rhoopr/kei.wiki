@@ -16,6 +16,8 @@ kei sync -u my@email.address -d /photos --live-photo-size medium
 
 Controls the quality of the short video clip that accompanies live photos. The still image size is controlled separately by [`--size`](CLI‑size).
 
+When `--size adjusted` is used, this defaults to `adjusted` too, so both the still image and MOV companion get the edited version. Pass `--live-photo-size original` explicitly to override.
+
 ## See Also
 
 - [`--size`](CLI‑size)

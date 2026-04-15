@@ -59,6 +59,25 @@ After successful authentication, session cookies and trust tokens are saved to t
 
 Files are written with `0o600` permissions. Corrupt files are detected and recovered automatically.
 
+### Validation Cache
+
+After a successful `/validate` or `/accountLogin` call, the response is cached to a file alongside the session data. If kei runs again within 10 minutes, it loads the cache and skips the `/validate` call entirely. If the session has actually gone stale, the first CloudKit call will 421 and trigger re-auth, so this is safe.
+
+Useful in practice for test suites, watch mode with short intervals, and Docker containers that restart frequently.
+
+### Auth Flow Order
+
+When a session token exists on disk, kei tries to reuse it before falling back to a full SRP handshake. The order:
+
+1. **Validation cache** - if the session was validated in the last 10 minutes, skip straight to CloudKit
+2. `/validate` - Apple's session validation endpoint
+3. `/accountLogin` - sends `dsWebAuthToken` + `trustToken`, more lenient than `/validate` and succeeds for most persisted sessions
+4. **SRP** - full password-based authentication (last resort)
+
+`/accountLogin` is the key optimization here. `/validate` is strict and often rejects sessions that `/accountLogin` accepts (e.g. post-2FA trusted sessions loaded from disk). Since Apple rate-limits SRP to roughly 10 handshakes per rolling window, avoiding unnecessary SRP calls matters.
+
+At each step, a 503 (rate limited) bails immediately instead of cascading to the next strategy. A 421 (misdirected request) triggers a connection pool reset before escalating.
+
 ### Lock Files
 
 A per-account lock file (`{data_dir}/{username}.lock`) prevents multiple kei instances from running against the same account simultaneously. The lock is advisory and held for the lifetime of the process. If a second instance is started for the same account, it fails immediately with an error message.

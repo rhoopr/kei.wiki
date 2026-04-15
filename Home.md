@@ -75,7 +75,7 @@ These apply to all commands:
 
 Download photos from iCloud. The default when no subcommand is given.
 
-Key flags: [`-d, --directory`](CLI‑directory), [`-a, --album`](CLI‑album), [`--size`](CLI‑size), [`--threads-num`](CLI‑threads-num), [`--watch-with-interval`](CLI‑watch-with-interval), [`--dry-run`](CLI‑dry-run), `--retry-failed`, `--max-download-attempts`
+Key flags: [`-d, --directory`](CLI‑directory), [`-a, --album`](CLI‑album), [`--size`](CLI‑size), [`--threads-num`](CLI‑threads-num), [`--watch-with-interval`](CLI‑watch-with-interval), [`--dry-run`](CLI‑dry-run), `--retry-failed`, [`--max-download-attempts`](CLI‑max-download-attempts)
 
 See the [full sync flag reference](Sync#flags).
 

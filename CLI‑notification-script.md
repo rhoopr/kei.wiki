@@ -17,13 +17,57 @@ Path to a script that runs when sync events occur. Also configurable via `[notif
 
 ## Environment variables
 
-The script receives three environment variables:
+Every invocation receives these three variables:
 
 | Variable | Example |
 |----------|---------|
 | `KEI_EVENT` | `2fa_required` |
 | `KEI_MESSAGE` | `Two-factor authentication code required` |
 | `KEI_ICLOUD_USERNAME` | `me@example.com` |
+
+For `sync_complete` and `sync_failed` events, additional variables are set with sync statistics. They're absent for `2fa_required` and `session_expired` events, so existing scripts aren't affected.
+
+**Core counts:**
+
+| Variable | Description |
+|----------|-------------|
+| `KEI_ASSETS_SEEN` | Total assets reported by the API |
+| `KEI_DOWNLOADED` | Assets downloaded this cycle |
+| `KEI_FAILED` | Assets that failed to download |
+| `KEI_SKIPPED` | Assets skipped (all reasons combined) |
+| `KEI_INTERRUPTED` | `true` if sync was interrupted |
+
+**Transfer stats:**
+
+| Variable | Description |
+|----------|-------------|
+| `KEI_BYTES_DOWNLOADED` | Total bytes transferred from CDN |
+| `KEI_DISK_BYTES` | Total bytes written to disk (post-EXIF) |
+| `KEI_ELAPSED_SECS` | Sync duration in seconds |
+
+**Errors:**
+
+| Variable | Description |
+|----------|-------------|
+| `KEI_EXIF_FAILURES` | EXIF date-stamp write failures |
+| `KEI_STATE_WRITE_FAILURES` | State DB write failures |
+| `KEI_ENUMERATION_ERRORS` | API enumeration errors |
+
+**Skip breakdown:**
+
+| Variable | Description |
+|----------|-------------|
+| `KEI_SKIPPED_BY_STATE` | Already downloaded (in state DB) |
+| `KEI_SKIPPED_ON_DISK` | File already exists on disk |
+| `KEI_SKIPPED_BY_MEDIA_TYPE` | Filtered by `--skip-videos` / `--skip-photos` |
+| `KEI_SKIPPED_BY_DATE_RANGE` | Filtered by `--skip-created-before` / `--skip-created-after` |
+| `KEI_SKIPPED_BY_LIVE_PHOTO` | Filtered by `--live-photo-mode skip` |
+| `KEI_SKIPPED_BY_FILENAME` | Filtered by `--filename-exclude` |
+| `KEI_SKIPPED_BY_EXCLUDED_ALBUM` | Filtered by `--exclude-album` |
+| `KEI_SKIPPED_LIVE_PHOTO_VARIANT` | Live photo companion file (AM/PM variant) |
+| `KEI_SKIPPED_DUPLICATES` | Collision/dedup skips |
+| `KEI_SKIPPED_RETRY_EXHAUSTED` | Exceeded `--max-download-attempts` |
+| `KEI_SKIPPED_RETRY_ONLY` | Not failed (skipped in `--retry-failed` mode) |
 
 ## Behavior
 

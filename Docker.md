@@ -245,6 +245,17 @@ You can read the file directly for custom monitoring:
 docker exec kei cat /config/health.json | jq .
 ```
 
+## JSON sync reports
+
+For richer monitoring, use `--report-json` (or the `KEI_REPORT_JSON` env var) to write a structured JSON summary after each cycle. This includes download counts, byte totals, per-reason skip breakdowns, and the resolved config options.
+
+```yaml
+    environment:
+      - KEI_REPORT_JSON=/config/report.json
+```
+
+The file is overwritten each cycle in watch mode, so it always reflects the latest sync. Written atomically (temp file + rename), so readers never see a partial write. See [`--report-json`](CLI‑report-json) for the full schema.
+
 ## Tags
 
 | Tag | Description |

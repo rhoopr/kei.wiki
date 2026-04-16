@@ -95,6 +95,7 @@ See [Retry & Resilience](Retry) for backoff behavior and error classification.
 | [`--only-print-filenames`](CLI‑only-print-filenames) | Print download paths for scripting |
 | [`--no-incremental`](CLI‑no-incremental) | Force full library enumeration |
 | [`--notification-script`](CLI‑notification-script) | Run a script on sync events |
+| [`--report-json`](CLI‑report-json) | Write a JSON summary after each sync cycle |
 | [`--notify-systemd`](CLI‑notify-systemd) | systemd sd_notify integration |
 | [`--pid-file`](CLI‑pid-file) | Write PID file for service managers |
 

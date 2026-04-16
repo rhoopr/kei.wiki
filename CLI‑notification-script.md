@@ -25,32 +25,34 @@ Every invocation receives these three variables:
 | `KEI_MESSAGE` | `Two-factor authentication code required` |
 | `KEI_ICLOUD_USERNAME` | `me@example.com` |
 
-For `sync_complete` and `sync_failed` events, additional variables are set with sync statistics. They're absent for `2fa_required` and `session_expired` events, so existing scripts aren't affected.
+### Extended variables (sync events only)
 
-**Core counts:**
+For `sync_complete` and `sync_failed` events, 21 additional variables are set. They're absent for `2fa_required` and `session_expired`, so existing scripts that don't reference them keep working.
 
-| Variable | Description |
-|----------|-------------|
-| `KEI_ASSETS_SEEN` | Total assets reported by the API |
-| `KEI_DOWNLOADED` | Assets downloaded this cycle |
-| `KEI_FAILED` | Assets that failed to download |
-| `KEI_SKIPPED` | Assets skipped (all reasons combined) |
-| `KEI_INTERRUPTED` | `true` if sync was interrupted |
-
-**Transfer stats:**
+**Counts:**
 
 | Variable | Description |
 |----------|-------------|
-| `KEI_BYTES_DOWNLOADED` | Total bytes transferred from CDN |
-| `KEI_DISK_BYTES` | Total bytes written to disk (post-EXIF) |
-| `KEI_ELAPSED_SECS` | Sync duration in seconds |
+| `KEI_ASSETS_SEEN` | Total assets enumerated from the API |
+| `KEI_DOWNLOADED` | Successfully downloaded |
+| `KEI_FAILED` | Failed downloads |
+| `KEI_SKIPPED` | Total skipped (sum of all skip reasons) |
+| `KEI_INTERRUPTED` | `true` if the cycle was interrupted by a signal |
+
+**Transfer:**
+
+| Variable | Description |
+|----------|-------------|
+| `KEI_BYTES_DOWNLOADED` | Bytes received from Apple's CDN |
+| `KEI_DISK_BYTES` | Bytes written to disk (includes EXIF) |
+| `KEI_ELAPSED_SECS` | Wall-clock seconds for the sync cycle |
 
 **Errors:**
 
 | Variable | Description |
 |----------|-------------|
-| `KEI_EXIF_FAILURES` | EXIF date-stamp write failures |
-| `KEI_STATE_WRITE_FAILURES` | State DB write failures |
+| `KEI_EXIF_FAILURES` | EXIF datetime writes that failed |
+| `KEI_STATE_WRITE_FAILURES` | State DB writes that failed |
 | `KEI_ENUMERATION_ERRORS` | API enumeration errors |
 
 **Skip breakdown:**
@@ -58,16 +60,16 @@ For `sync_complete` and `sync_failed` events, additional variables are set with 
 | Variable | Description |
 |----------|-------------|
 | `KEI_SKIPPED_BY_STATE` | Already downloaded (in state DB) |
-| `KEI_SKIPPED_ON_DISK` | File already exists on disk |
-| `KEI_SKIPPED_BY_MEDIA_TYPE` | Filtered by `--skip-videos` / `--skip-photos` |
-| `KEI_SKIPPED_BY_DATE_RANGE` | Filtered by `--skip-created-before` / `--skip-created-after` |
-| `KEI_SKIPPED_BY_LIVE_PHOTO` | Filtered by `--live-photo-mode skip` |
-| `KEI_SKIPPED_BY_FILENAME` | Filtered by `--filename-exclude` |
-| `KEI_SKIPPED_BY_EXCLUDED_ALBUM` | Filtered by `--exclude-album` |
-| `KEI_SKIPPED_LIVE_PHOTO_VARIANT` | Live photo companion file (AM/PM variant) |
-| `KEI_SKIPPED_DUPLICATES` | Collision/dedup skips |
-| `KEI_SKIPPED_RETRY_EXHAUSTED` | Exceeded `--max-download-attempts` |
-| `KEI_SKIPPED_RETRY_ONLY` | Not failed (skipped in `--retry-failed` mode) |
+| `KEI_SKIPPED_ON_DISK` | File exists on disk |
+| `KEI_SKIPPED_BY_MEDIA_TYPE` | Filtered by `--skip-videos` / `--skip-photos` / `--live-photo-mode` |
+| `KEI_SKIPPED_BY_DATE_RANGE` | Filtered by `--skip-created-before/after` |
+| `KEI_SKIPPED_BY_LIVE_PHOTO` | Live photo skipped by `--live-photo-mode skip` |
+| `KEI_SKIPPED_BY_FILENAME` | Matched `--filename-exclude` pattern |
+| `KEI_SKIPPED_BY_EXCLUDED_ALBUM` | In an `--exclude-album` |
+| `KEI_SKIPPED_LIVE_PHOTO_VARIANT` | AM/PM filename variant of an existing file |
+| `KEI_SKIPPED_DUPLICATES` | Duplicate filename with same size |
+| `KEI_SKIPPED_RETRY_EXHAUSTED` | Hit `--max-download-attempts` limit |
+| `KEI_SKIPPED_RETRY_ONLY` | Skipped because `--retry-failed` is active |
 
 ## Behavior
 
@@ -77,7 +79,7 @@ For `sync_complete` and `sync_failed` events, additional variables are set with 
 - **Missing script** - logged as a warning, no error.
 - **stderr** - inherited from the parent process, so script errors show up in the kei logs.
 
-## Example
+## Examples
 
 A simple Slack webhook notification:
 
@@ -86,6 +88,19 @@ A simple Slack webhook notification:
 curl -s -X POST "$SLACK_WEBHOOK_URL" \
   -H 'Content-Type: application/json' \
   -d "{\"text\": \"kei [$KEI_EVENT]: $KEI_MESSAGE ($KEI_ICLOUD_USERNAME)\"}"
+```
+
+A script that includes download stats when available:
+
+```bash
+#!/bin/bash
+msg="kei [$KEI_EVENT]: $KEI_MESSAGE"
+if [ -n "$KEI_DOWNLOADED" ]; then
+  msg="$msg - ${KEI_DOWNLOADED} downloaded, ${KEI_SKIPPED} skipped, ${KEI_FAILED} failed"
+fi
+curl -s -X POST "$SLACK_WEBHOOK_URL" \
+  -H 'Content-Type: application/json' \
+  -d "{\"text\": \"$msg\"}"
 ```
 
 ```sh
@@ -102,6 +117,7 @@ script = "/config/notify.sh"
 
 ## Related
 
+- [`--report-json`](CLI‑report-json) - structured JSON report with the same stats
 - [Configuration](Configuration) - TOML config reference
 - [Docker](Docker) - headless setup where notifications matter most
 - [Authentication](Authentication) - headless MFA flow

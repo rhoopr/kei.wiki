@@ -100,6 +100,18 @@ WEBP images (`org.webmproject.webp`) are correctly classified as images. Previou
 
 Downloads write to a temporary file (`.kei-tmp` by default), then atomically rename to the final path. This prevents partial files from appearing in the download directory.
 
+## Sync Summary
+
+After each cycle, kei logs a human-readable summary:
+
+```
+50 downloaded, 350 skipped, 0 failed (400 total)
+```
+
+Bytes downloaded and bytes written to disk are tracked through the pipeline. The disk number can be higher than the download number when EXIF datetime tags are written to files.
+
+For machine-readable output with per-reason skip breakdowns and byte totals, use [`--report-json`](CLI‑report-json). The same stats are available as environment variables in [`--notification-script`](CLI‑notification-script).
+
 ## Progress Bar
 
 A progress bar tracks downloads in real time, showing the number of assets processed out of the total. It auto-hides when stdout is not a TTY (e.g., cron jobs or piped output) or when [`--no-progress-bar`](CLI‑no-progress-bar) is set.
@@ -117,5 +129,6 @@ The total is based on photo count. Each photo can produce multiple files (live p
 - [`--file-match-policy`](CLI‑file-match-policy)
 - [`--no-progress-bar`](CLI‑no-progress-bar)
 - [`--no-incremental`](CLI‑no-incremental)
+- [`--report-json`](CLI‑report-json)
 - [`kei reset sync-token`](Reset)
 - [`--dry-run`](CLI‑dry-run)

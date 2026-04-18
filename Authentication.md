@@ -143,6 +143,25 @@ kei may fail in different ways depending on how far the request gets:
 
 kei checks the `iCDPEnabled` field from Apple's auth response and bails early with a clear message when ADP is detected. If the field isn't present (older sessions or edge cases), kei catches the resulting HTTP 403 or CloudKit error and shows the same ADP guidance.
 
+## Hardware Security Keys (FIDO / WebAuthn)
+
+kei does not yet support Apple IDs with hardware security keys (YubiKey, passkey, Titan, etc.) registered. Apple's auth flow on these accounts requires a WebAuthn assertion that kei can't perform headless, and sessions minted through any other path get rejected by CloudKit with `HTTP 401 AUTHENTICATION_FAILED "no auth method found"`.
+
+### How it looks
+
+Starting in v0.9.1, kei detects this case at sign-in and bails with a clear error naming the registered keys. Prior versions would succeed at the 2FA prompt and then loop through CloudKit 401s until the re-auth threshold stopped the sync.
+
+### How to fix it
+
+To use kei with a FIDO-enabled account, remove the security keys:
+
+| Platform | Path |
+|---|---|
+| iPhone/iPad | Settings > [your name] > Sign-In & Security > Security Keys > **Remove All Security Keys** |
+| Mac | System Settings > [your name] > Sign-In & Security > Security Keys > **Remove All Security Keys** |
+
+Tracking issue: [#221](https://github.com/rhoopr/kei/issues/221).
+
 ## Password Handling
 
 Passwords are never stored as plain strings in memory. kei uses `SecretString` values that are auto-zeroized when dropped and redacted from debug/log output.

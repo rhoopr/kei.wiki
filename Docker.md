@@ -245,6 +245,26 @@ You can read the file directly for custom monitoring:
 docker exec kei cat /config/health.json | jq .
 ```
 
+## Prometheus metrics
+
+For scrape-based monitoring, set [`--metrics-port`](CLI‑metrics-port) (or `KEI_METRICS_PORT`) to expose a Prometheus `/metrics` endpoint and a `/healthz` JSON endpoint on the same port. The image already sets `EXPOSE 9090` as a documentation hint; publish the port to use it:
+
+```yaml
+services:
+  kei:
+    ports:
+      - "9090:9090"
+    environment:
+      - KEI_METRICS_PORT=9090
+```
+
+```sh
+curl -s localhost:9090/metrics
+curl -s localhost:9090/healthz
+```
+
+`/healthz` returns `200` when healthy and `503` when degraded, so it can double as a Kubernetes liveness probe. See [`--metrics-port`](CLI‑metrics-port) for the full metric list.
+
 ## JSON sync reports
 
 For richer monitoring, use `--report-json` (or the `KEI_REPORT_JSON` env var) to write a structured JSON summary after each cycle. This includes download counts, byte totals, per-reason skip breakdowns, and the resolved config options.

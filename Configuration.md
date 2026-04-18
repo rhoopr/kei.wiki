@@ -75,6 +75,9 @@ pid_file = "/var/run/kei.pid"
 
 [notifications]
 script = "/path/to/notify.sh"
+
+[metrics]
+port = 9090                     # Prometheus /metrics + /healthz HTTP server (opt-in)
 ```
 
 Every field is optional. Only set what you need.

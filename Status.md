@@ -10,6 +10,12 @@ kei status -u my@email.address
 
 # List failed assets with their error messages
 kei status -u my@email.address --failed
+
+# List pending assets (known to the DB, not yet finalized this sync)
+kei status -u my@email.address --pending
+
+# List downloaded assets with their local paths
+kei status -u my@email.address --downloaded
 ```
 
 ## Flags
@@ -19,6 +25,8 @@ kei status -u my@email.address --failed
 | Flag | Description |
 |------|-------------|
 | `--failed` | Show individual failed assets with error messages |
+| `--pending` | Show pending assets with filename, ID, and last-seen time. Includes assets the current sync scope excludes via filters or album selection. |
+| `--downloaded` | Show downloaded assets with filename, ID, and local path |
 
 ## Working with Failures
 

@@ -4,33 +4,52 @@ Every downloaded file is validated before being renamed from its temp suffix to 
 
 ## Magic Byte Signatures
 
-Known media types are validated by checking the first bytes of the file against expected signatures. A mismatch produces a **warning** (not an error) because format variants exist -- for example, classic QuickTime MOV files start with `wide` or `mdat` instead of `ftyp`.
+Known media types are validated by checking the first bytes of the file against expected signatures. A mismatch produces a **warning** (not an error) -- the file is still saved to disk. Hard rejection only happens for HTML / JSON error pages from Apple's CDN (see [HTML Rejection](#html-rejection) below).
 
-| Extension(s)               | Offset | Expected Bytes                      | Notes                          |
-|----------------------------|--------|--------------------------------------|--------------------------------|
-| `.jpg`, `.jpeg`            | 0      | `FF D8`                              | JPEG SOI marker                |
-| `.png`                     | 0      | `89 50 4E 47`                        | `\x89PNG`                      |
-| `.heic`, `.heif`, `.mov`, `.mp4`, `.m4v` | 4 | `66 74 79 70`              | ISO BMFF `ftyp` atom           |
-| `.gif`                     | 0      | `47 49 46 38`                        | `GIF8` (covers GIF87a/GIF89a) |
-| `.tiff`, `.tif`            | 0      | `49 49 2A 00` or `4D 4D 00 2A`      | Little-endian (`II`) or big-endian (`MM`) TIFF |
-| `.webp`                    | 0 + 8  | `52 49 46 46` at 0, `57 45 42 50` at 8 | RIFF container with WEBP chunk |
+| Extension(s)            | Offset  | Accepted bytes                            | ASCII / notes                                                   |
+|-------------------------|---------|-------------------------------------------|-----------------------------------------------------------------|
+| `.jpg`, `.jpeg`         | 0       | `FF D8`                                   | JPEG SOI marker                                                 |
+| `.png`                  | 0       | `89 50 4E 47`                             | `\x89PNG`                                                       |
+| `.gif`                  | 0       | `47 49 46 38`                             | `GIF8` (covers both `GIF87a` and `GIF89a`)                      |
+| `.tiff`, `.tif`, `.dng` | 0       | `49 49 2A 00` or `4D 4D 00 2A`            | Little-endian (`II*\0`) or big-endian (`MM\0*`) TIFF            |
+| `.webp`                 | 0 and 8 | `52 49 46 46` at 0, `57 45 42 50` at 8    | `RIFF` container with `WEBP` chunk; bytes 4-7 are the file size |
+| `.heic`, `.heif`        | 4       | `66 74 79 70`                             | ISO-BMFF `ftyp` box (strict)                                    |
+| `.mp4`, `.m4v`          | 4       | `66 74 79 70`                             | ISO-BMFF `ftyp` box (strict)                                    |
+| `.mov`                  | 4       | `ftyp`, `wide`, `mdat`, `moov`, `free`, `skip`, `pnot` | Any QuickTime top-level atom (see below)                        |
 
-Files with unknown extensions skip magic byte checks entirely.
+Files with unknown extensions skip the magic-byte check entirely and are written as-is.
 
-### ISO BMFF Containers (HEIC, MOV, MP4)
+### ISO-BMFF versus classic QuickTime
 
-The ISO Base Media File Format family (HEIC, HEIF, MOV, MP4, M4V) is identified by the `ftyp` atom at offset 4. The first 4 bytes are the atom size (big-endian uint32), followed by the four-byte atom type. Common brand codes at offset 8:
+Modern Apple formats (HEIC, HEIF, MP4, M4V) are defined by the ISO Base Media File Format spec and **must** start with an `ftyp` box at offset 4. A non-`ftyp` first box on those extensions is genuinely anomalous and emits a warning.
 
-| Brand    | Format                   |
-|----------|--------------------------|
-| `heic`   | HEIC (HEIF with HEVC)    |
-| `mif1`   | HEIF                     |
-| `qt  `   | QuickTime MOV            |
-| `isom`   | ISO MP4                  |
-| `mp42`   | MP4 v2                   |
-| `M4V `   | Apple M4V                |
+`.mov` is looser. The QuickTime file format predates ISO-BMFF and allows any top-level atom first. Apple's Photos pipeline routinely serves live-photo companion videos and HEVC captures in classic QuickTime form, where the first atom is padding (`wide`) rather than `ftyp`. kei accepts the full set of documented top-level atoms without warning:
 
-Classic QuickTime files may start with other atoms (`wide`, `mdat`, `moov`, `free`) instead of `ftyp`. These produce a magic byte mismatch warning but are accepted. This is expected for live photo companion MOV files from older iPhones.
+| Atom   | Purpose                                                                 |
+|--------|-------------------------------------------------------------------------|
+| `ftyp` | Modern ISO-BMFF file-type box                                           |
+| `wide` | 8-byte padding atom, typically placed before `mdat` for 64-bit offsets  |
+| `mdat` | Media data (sample bytes)                                               |
+| `moov` | Movie header / metadata                                                 |
+| `free` | Unused space                                                            |
+| `skip` | Alias for `free`                                                        |
+| `pnot` | Preview resource (rare, older QuickTime)                                |
+
+For files that do start with `ftyp`, the four-byte compatible brand at offset 8 identifies the variant:
+
+| Brand  | Format                |
+|--------|-----------------------|
+| `heic` | HEIC (HEIF with HEVC) |
+| `heix` | HEIC variant          |
+| `mif1` | HEIF still image      |
+| `msf1` | HEIF image sequence   |
+| `hevc` | HEVC video            |
+| `qt  ` | QuickTime MOV         |
+| `isom` | ISO MP4 base          |
+| `mp42` | MP4 v2                |
+| `M4V ` | Apple M4V             |
+
+kei does not check the brand; the `ftyp` box name alone is sufficient to pass validation.
 
 ## HTML Rejection
 

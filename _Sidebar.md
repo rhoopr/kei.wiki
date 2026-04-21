@@ -7,6 +7,7 @@
 - [[password|Password]] - credentials
 - [[config|Config]] - show / setup
 - [[reset|Reset]] - state / sync-token
+- [[reconcile|Reconcile]] - mark missing files as failed
 - [[import-existing|Import-Existing]]
 
 **Getting Started**

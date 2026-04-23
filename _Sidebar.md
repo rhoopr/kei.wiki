@@ -12,6 +12,7 @@
 
 **Getting Started**
 
+- [[Install]]
 - [[Migration from Python|Migration-from-Python]]
 
 **Features**

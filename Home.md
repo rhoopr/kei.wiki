@@ -15,6 +15,8 @@ docker pull ghcr.io/rhoopr/kei:latest
 kei sync -u my@email.address -d /photos
 ```
 
+See [Install](Install) for pre-built binaries, building from source, and the FreeBSD `--no-default-features` build.
+
 Use `--dry-run` to preview what would be downloaded. Use `kei login` to verify credentials without starting a download.
 
 > **Note:** kei requires ADP to be off and "Access iCloud Data on the Web" to be on. See [Authentication](Authentication#advanced-data-protection-adp) for details.

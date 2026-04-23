@@ -232,14 +232,17 @@ The image includes `bash` and `curl`, so shell scripts just work. See [`--notifi
 
 ## Health checks
 
-The Docker image includes a built-in HEALTHCHECK. kei writes a `health.json` file to `/config` after each sync cycle with fields like `last_sync_at`, `consecutive_failures`, and `last_error`.
+The Docker image includes a built-in `HEALTHCHECK` that curls the container's own `/healthz` endpoint:
 
-The HEALTHCHECK marks the container unhealthy when:
+```
+HEALTHCHECK CMD curl -f http://localhost:9090/healthz || exit 1
+```
 
-- 5 or more consecutive sync failures, or
-- No sync has completed in the last 2 hours
+kei's HTTP server starts automatically in watch mode (the default image entrypoint) and binds `0.0.0.0:9090` inside the container. The check flips the container to `unhealthy` when `/healthz` returns 503 - either from several consecutive failed sync cycles or because the last success is older than roughly two watch intervals.
 
-You can read the file directly for custom monitoring:
+To move the server to another port, pass `--http-port` or set `KEI_HTTP_PORT`. The `HEALTHCHECK` curls `localhost:9090` literally, so if you change the port you also need to override the healthcheck (either in compose with `healthcheck:` or by rebuilding the image).
+
+A parallel `health.json` file is written to `/config` after each sync cycle with the same fields served at `/healthz` (`last_sync_at`, `consecutive_failures`, `last_error`, ...), useful for tools that prefer a file over HTTP:
 
 ```sh
 docker exec kei cat /config/health.json | jq .
@@ -247,15 +250,13 @@ docker exec kei cat /config/health.json | jq .
 
 ## Prometheus metrics
 
-For scrape-based monitoring, set [`--metrics-port`](CLI‑metrics-port) (or `KEI_METRICS_PORT`) to expose a Prometheus `/metrics` endpoint and a `/healthz` JSON endpoint on the same port. The image already sets `EXPOSE 9090` as a documentation hint; publish the port to use it:
+The same HTTP server also exposes Prometheus metrics at `/metrics`. Nothing needs to be enabled - in watch mode (the default image entrypoint) the listener is already up on port 9090. Just publish the port:
 
 ```yaml
 services:
   kei:
     ports:
       - "9090:9090"
-    environment:
-      - KEI_METRICS_PORT=9090
 ```
 
 ```sh
@@ -263,7 +264,7 @@ curl -s localhost:9090/metrics
 curl -s localhost:9090/healthz
 ```
 
-`/healthz` returns `200` when healthy and `503` when degraded, so it can double as a Kubernetes liveness probe. See [`--metrics-port`](CLI‑metrics-port) for the full metric list.
+`/healthz` returns `200` when healthy and `503` when degraded, so it can double as a Kubernetes liveness probe. Use `KEI_HTTP_PORT` to change the port; see [`--http-port`](CLI‑http-port) for the full metric list and deprecation notes on the old `--metrics-port` / `KEI_METRICS_PORT` names.
 
 ## JSON sync reports
 
@@ -278,10 +279,16 @@ The file is overwritten each cycle in watch mode, so it always reflects the late
 
 ## Tags
 
-| Tag | Description |
-|-----|-------------|
-| `latest` | Most recent release |
-| `v0.7.0` | Specific version |
+Published on release and on every push to `main`:
+
+| Tag pattern | Example | Description |
+|-------------|---------|-------------|
+| `latest` | `latest` | Most recent release (only built from the default branch) |
+| `X.Y.Z` | `0.11.0` | Specific release (semver, no `v` prefix) |
+| `X.Y` | `0.11` | Latest patch of a given minor release |
+| `<short-sha>` | `79ce1de` | Exact commit from `main` |
+
+Pin to `X.Y.Z` in production so upgrades are intentional.
 
 ## Related
 

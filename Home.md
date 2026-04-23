@@ -33,6 +33,7 @@ kei uses subcommands for different operations. Running without a subcommand defa
 | [`reset`](Reset) | Delete state database (`state`) or clear sync tokens (`sync-token`) |
 | [`status`](Status) | Show sync status and database summary |
 | [`verify`](Verify) | Verify downloaded files exist and optionally check checksums |
+| [`reconcile`](Reconcile) | Mark assets as failed when their local file is missing, so the next sync re-downloads them |
 | [`import-existing`](Import-Existing) | Import existing local files into the state database |
 
 > **Backward compatibility:** The old command names (`--auth-only`, `retry-failed`, `reset-state`, `get-code`, `submit-code`, `credential`, `setup`, `--list-albums`, `--list-libraries`) still work but print a deprecation warning.
@@ -75,7 +76,7 @@ These apply to all commands:
 
 Download photos from iCloud. The default when no subcommand is given.
 
-Key flags: [`-d, --directory`](CLI‑directory), [`-a, --album`](CLI‑album), [`--size`](CLI‑size), [`--threads-num`](CLI‑threads-num), [`--watch-with-interval`](CLI‑watch-with-interval), [`--dry-run`](CLI‑dry-run), [`--report-json`](CLI‑report-json), [`--metrics-port`](CLI‑metrics-port), `--retry-failed`, [`--max-download-attempts`](CLI‑max-download-attempts)
+Key flags: [`-d, --directory`](CLI‑directory), [`-a, --album`](CLI‑album), [`--size`](CLI‑size), [`--threads-num`](CLI‑threads-num), [`--bandwidth-limit`](CLI‑bandwidth-limit), [`--watch-with-interval`](CLI‑watch-with-interval), [`--dry-run`](CLI‑dry-run), [`--report-json`](CLI‑report-json), [`--http-port`](CLI‑http-port), `--retry-failed`, [`--max-download-attempts`](CLI‑max-download-attempts)
 
 See the [full sync flag reference](Sync#flags).
 
@@ -106,6 +107,10 @@ Show sync summary and database stats. Use `--failed` to list failed assets with 
 ### [`verify`](Verify)
 
 Verify downloaded files exist. Use `--checksums` for SHA256 content verification.
+
+### [`reconcile`](Reconcile)
+
+Flip `downloaded` rows in the state DB to `failed` when their local file is missing, so the next sync re-downloads them. Use `--dry-run` to preview without writing.
 
 ### [`import-existing`](Import-Existing)
 

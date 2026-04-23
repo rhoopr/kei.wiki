@@ -24,31 +24,36 @@ In Docker, the entrypoint defaults to `--config /config/config.toml`.
 ## Full reference
 
 ```toml
-log_level = "info"  # debug, info, warn, error
-data_dir = "~/.config/kei"     # session, state, and credential storage
+log_level = "info"                  # debug, info, warn, error
+data_dir = "~/.config/kei"          # session, state, and credential storage
 
 [auth]
 username = "me@example.com"
-password = "mypassword"         # ICLOUD_PASSWORD env var also works
-password_file = "/run/secrets/icloud_password"  # or read from a file
-password_command = "op read 'op://vault/icloud/password'"  # or run a command
-domain = "com"                  # "com" or "cn"
+password = "mypassword"             # ICLOUD_PASSWORD env var also works
+password_file = "/run/secrets/icloud_password"   # or read from a file
+password_command = "op read 'op://vault/icloud/password'"   # or run a command
+domain = "com"                      # "com" or "cn"
 
 [download]
 directory = "/photos"
-folder_structure = "%Y/%m/%d"   # supports {album} token and all strftime specifiers
+folder_structure = "%Y/%m/%d"       # supports {album} token and all strftime specifiers
 threads_num = 10
+bandwidth_limit = "10M"             # cap total throughput; accepts 10M, 500K, 1Mi, or bare bytes/sec
 temp_suffix = ".kei-tmp"
 set_exif_datetime = true
+set_exif_rating = false             # EXIF Rating tag (0x4746) from iCloud favorite / rating
+set_exif_gps = false                # GPS tags from iCloud location (only if missing)
+set_exif_description = false        # ImageDescription from iCloud description / title
+embed_xmp = false                   # embed full XMP packet in media bytes
+xmp_sidecar = false                 # write .xmp sidecar next to each file
 no_progress_bar = false
-max_download_attempts = 10  # sync runs per asset before giving up (0 = unlimited)
 
 [download.retry]
-max_retries = 3                 # 0-100
-delay = 5                       # seconds, 1-3600, base for exponential backoff
+max_retries = 3                     # 0-100
+delay = 5                           # seconds, 1-3600, base for exponential backoff
 
 [filters]
-library = "PrimarySync"         # or "SharedSync-...", or "all" for every library
+library = "PrimarySync"             # or "SharedSync-...", or "all" for every library
 albums = ["Favorites", "Travel"]
 exclude_albums = ["Screenshots"]
 skip_videos = false
@@ -59,28 +64,39 @@ skip_created_before = "2024-01-01"  # also accepts intervals like "30d"
 skip_created_after = "2025-01-01"
 
 [photos]
-size = "original"               # original, medium, thumb, adjusted, alternative
-live_photo_size = "original"    # original, medium, thumb, adjusted
-live_photo_mode = "both"        # both, image-only, video-only, skip
-live_photo_mov_filename_policy = "suffix"  # suffix, original
-align_raw = "as-is"             # as-is, original, alternative
+size = "original"                   # original, medium, thumb, adjusted, alternative
+live_photo_size = "original"        # original, medium, thumb, adjusted
+live_photo_mode = "both"            # both, image-only, video-only, skip
+live_photo_mov_filename_policy = "suffix"   # suffix, original
+align_raw = "as-is"                 # as-is, original, alternative
 file_match_policy = "name-size-dedup-with-suffix"
 force_size = false
 keep_unicode_in_filenames = false
 
 [watch]
-interval = 3600                 # seconds (minimum 60)
+interval = 3600                     # seconds (60..=86400)
 notify_systemd = false
 pid_file = "/var/run/kei.pid"
 
 [notifications]
 script = "/path/to/notify.sh"
 
-[metrics]
-port = 9090                     # Prometheus /metrics + /healthz HTTP server (opt-in)
+[server]
+port = 9090                         # /healthz + /metrics HTTP server (always on in watch mode)
 ```
 
 Every field is optional. Only set what you need.
+
+## CLI-only flags
+
+A few sync flags do not have a TOML equivalent and must be passed on the command line or via their `KEI_*` env var:
+
+- `--max-download-attempts` / `KEI_MAX_DOWNLOAD_ATTEMPTS`
+- `--report-json` / `KEI_REPORT_JSON`
+- `--http-port` / `KEI_HTTP_PORT` (use `[server] port` in TOML)
+- `--retry-failed`, `--dry-run`, `--only-print-filenames`, `--save-password`, `--no-incremental`
+
+Everything else in `kei sync --help` maps to a TOML key in one of the sections above.
 
 ## Minimal examples
 
@@ -128,6 +144,14 @@ The config parser rejects unknown fields. If you typo a key name, you'll get a c
 Only one of `password`, `password_file`, and `password_command` can be set. The parser rejects combinations.
 
 Config files containing a `password` field log a warning on startup if the file is group/world-readable.
+
+## Deprecated keys
+
+Older configs that still parse (with a runtime warning):
+
+- `[metrics] port` - use `[server] port`. Introduced alongside the `--metrics-port` → `--http-port` rename.
+- `[filters] skip_live_photos` - use `[photos] live_photo_mode = "skip"`.
+- `[auth] cookie_directory` - use top-level `data_dir`.
 
 ## Inspecting config
 

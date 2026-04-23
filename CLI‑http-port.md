@@ -1,19 +1,35 @@
-# --metrics-port
+# `--http-port`
 
+Port for the built-in HTTP server that serves `/healthz` (health check) and `/metrics` (Prometheus).
+
+## Usage
+
+```sh
+# Run watch-mode sync on a custom port
+kei sync -u me@example.com -d /photos --watch-with-interval 3600 --http-port 8080
 ```
---metrics-port <PORT>
-```
 
-Expose a Prometheus `/metrics` endpoint on `<PORT>`. The same port also serves `/healthz` as a JSON snapshot of `health.json`. When the flag is unset, no HTTP server is started and kei behaves exactly as before.
+## Details
 
-Also available as the `KEI_METRICS_PORT` environment variable and the TOML key `port` under `[metrics]`.
+- **Default**: `9090`
+- **Type**: Integer (port number)
+- **Env**: `KEI_HTTP_PORT`
+- **TOML**: `[server] port`
+
+## When the server runs
+
+The HTTP server is started automatically whenever kei is in watch mode (`--watch-with-interval`). One-shot `kei sync` runs finish before anything could scrape the port, so no listener is bound in that case.
+
+In Docker, the default image entrypoint runs watch mode, so the server is always on in normal container use. The Dockerfile sets `EXPOSE 9090` as a hint - publish it with `-p 9090:9090` or `ports:` in compose to reach it from outside the container.
 
 ## Endpoints
 
 | Path | Format | Response |
 |------|--------|----------|
+| `/healthz` | JSON | `200 OK` when healthy (no recent consecutive failures, last success within the staleness window), `503 Service Unavailable` when degraded or before the first sync cycle completes |
 | `/metrics` | Prometheus text exposition | `200 OK` with the current metric values |
-| `/healthz` | JSON | `200 OK` when healthy (`consecutive_failures < 5`), `503 Service Unavailable` when degraded or before the first sync cycle completes |
+
+`/healthz` goes stale after roughly two watch intervals with no successful cycle, so a stuck main loop flips to 503 while a single slow cycle does not.
 
 ## Metrics
 
@@ -46,10 +62,6 @@ All counters are cumulative across cycles and never reset while the process is r
 ## Example
 
 ```sh
-kei sync -u me@example.com -d /photos --metrics-port 9090
-```
-
-```sh
 curl -s localhost:9090/metrics
 # kei_sync_downloaded_total 1234
 # kei_sync_skipped_total{reason="by_state"} 50000
@@ -67,32 +79,39 @@ curl -s localhost:9090/healthz | jq .
 ## TOML config
 
 ```toml
-[metrics]
+[server]
 port = 9090
 ```
 
 ## Docker
 
-The image exposes port `9090` as a documentation hint. Map the port and set `KEI_METRICS_PORT`:
+The Dockerfile's `HEALTHCHECK` already runs `curl -f http://localhost:9090/healthz` inside the container, so a working healthcheck needs no extra configuration. Publish the port to scrape metrics or hit `/healthz` from outside:
 
 ```yaml
 services:
   kei:
     ports:
       - "9090:9090"
-    environment:
-      - KEI_METRICS_PORT=9090
 ```
 
 ## Behavior
 
-- **Opt-in.** No server starts unless the flag/env/TOML value is set.
+- **Watch mode only.** One-shot `kei sync` runs do not bind the port.
 - **Single port.** `/metrics` and `/healthz` share the same listener.
 - **Bound to `0.0.0.0`.** Firewall at the network layer if exposing externally.
-- **Never blocks sync.** The HTTP server runs on its own task; scrape latency does not interact with the download pipeline.
+- **Never blocks sync.** The HTTP server runs on its own task; scrape latency never interacts with the download pipeline.
+- **Synchronous bind.** A port collision fails at startup, not silently later.
+
+## Deprecated names
+
+The flag used to be called `--metrics-port`. The old names still parse, with a deprecation warning:
+
+- `--metrics-port` (no longer accepted as a CLI flag - the clap definition was renamed; use `--http-port`)
+- `KEI_METRICS_PORT` environment variable (accepted, warns)
+- `[metrics] port` TOML key (accepted, warns; rename the section to `[server]`)
 
 ## Related
 
-- [Docker](Docker#health-checks) - built-in HEALTHCHECK and `health.json`
+- [Docker](Docker#health-checks) - HEALTHCHECK and health monitoring
 - [`--report-json`](CLI‑report-json) - file-based structured sync report
 - [`--notification-script`](CLI‑notification-script) - event-driven hooks with the same stats as env vars

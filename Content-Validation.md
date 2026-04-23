@@ -97,4 +97,4 @@ Before checksum comparison, the pipeline verifies that the number of bytes recei
 
 ## Checksum Note
 
-Apple's `fileChecksum` field in the CloudKit API is an MMCS (MobileMe Chunked Storage) compound signature used for internal chunk routing -- it is not a SHA-1 or SHA-256 content hash. File integrity after download is verified by [`kei verify --checksums`](CLI‑set-exif-datetime), which compares a locally-computed SHA-256 (stored at download time) against the file on disk.
+Apple's `fileChecksum` field in the CloudKit API is an MMCS (MobileMe Chunked Storage) compound signature used for internal chunk routing -- it is not a SHA-1 or SHA-256 content hash. File integrity after download is verified by [`kei verify --checksums`](Verify), which compares a locally-computed SHA-256 (stored at download time) against the file on disk.

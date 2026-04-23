@@ -38,7 +38,7 @@ See [Download Pipeline](Download-Pipeline), [Retry & Resilience](Retry), and [St
 | [`-p, --password`](CLI‑password) | iCloud password |
 | [`--password-file`](CLI‑password-file) | Read password from a file |
 | [`--password-command`](CLI‑password-command) | Run a command to get the password |
-| `--save-password` | Persist password to credential store after auth |
+| [`--save-password`](CLI‑save-password) | Persist password to credential store after auth |
 
 ### Content Selection
 
@@ -71,7 +71,13 @@ See [Content Filtering](Content-Filtering) for how these interact.
 | [`--live-photo-mov-filename-policy`](CLI‑live-photo-mov-filename-policy) | MOV filename style: `suffix` or `original` |
 | [`--keep-unicode-in-filenames`](CLI‑keep-unicode-in-filenames) | Preserve Unicode characters in filenames |
 | [`--set-exif-datetime`](CLI‑set-exif-datetime) | Write EXIF date tags if missing |
+| [`--set-exif-rating`](CLI‑set-exif-rating) | Write EXIF Rating tag (0x4746) from iCloud favorite / rating |
+| [`--set-exif-gps`](CLI‑set-exif-gps) | Write EXIF GPS tags from iCloud location (only if missing) |
+| [`--set-exif-description`](CLI‑set-exif-description) | Write EXIF ImageDescription from iCloud title / caption |
+| [`--embed-xmp`](CLI‑embed-xmp) | Embed a full XMP packet into the downloaded media bytes |
+| [`--xmp-sidecar`](CLI‑xmp-sidecar) | Write a `.xmp` sidecar next to each media file |
 | [`--threads-num`](CLI‑threads-num) | Concurrent downloads (default: 10) |
+| [`--bandwidth-limit`](CLI‑bandwidth-limit) | Cap total throughput (e.g. `10M`, `500K`, `2Mi`) |
 | [`--no-progress-bar`](CLI‑no-progress-bar) | Disable progress bar |
 | [`--temp-suffix`](CLI‑temp-suffix) | Temp file suffix (default: `.kei-tmp`) |
 
@@ -96,6 +102,7 @@ See [Retry & Resilience](Retry) for backoff behavior and error classification.
 | [`--no-incremental`](CLI‑no-incremental) | Force full library enumeration |
 | [`--notification-script`](CLI‑notification-script) | Run a script on sync events |
 | [`--report-json`](CLI‑report-json) | Write a JSON summary after each sync cycle |
+| [`--http-port`](CLI‑http-port) | Port for the built-in `/healthz` + `/metrics` HTTP server (default 9090, watch mode only) |
 | [`--notify-systemd`](CLI‑notify-systemd) | systemd sd_notify integration |
 | [`--pid-file`](CLI‑pid-file) | Write PID file for service managers |
 

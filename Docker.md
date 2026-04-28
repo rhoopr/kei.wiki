@@ -32,6 +32,7 @@ services:
     stop_grace_period: 30s
     environment:
       - ICLOUD_USERNAME=${ICLOUD_USERNAME}
+      - KEI_CONFIG=/config/config.toml
       - TZ=${TZ:-UTC}
     volumes:
       - ./config:/config
@@ -135,6 +136,32 @@ docker exec -it kei kei login submit-code 123456
 
 kei detects the session update and automatically resumes syncing. To get alerted when this happens, set up a [notification script](#notifications).
 
+## Running one-off commands
+
+Use `docker exec` to run any kei subcommand against the live container:
+
+```sh
+docker exec kei kei status
+docker exec kei kei list albums
+docker exec kei kei verify --checksums
+```
+
+These work because the compose environment sets `KEI_CONFIG=/config/config.toml`, which threads the stored credential and data dir through to whichever subcommand you run. If `KEI_CONFIG` isn't set in your compose file, add it (see step 2) or pass `--config /config/config.toml` on every call.
+
+### Commands that need an exclusive session
+
+`import-existing` authenticates against iCloud and takes the session lock for the duration of the run. Running it via `docker exec` while the main container is mid-sync will fail with a lock contention error.
+
+The cleanest pattern is stop, one-shot, start:
+
+```sh
+docker compose stop
+docker compose run --rm kei import-existing --download-dir /photos
+docker compose start
+```
+
+`login get-code` and `login submit-code` are the exceptions - the watch loop releases the lock during its idle sleep, and those commands retry briefly on contention, so the `docker exec` recipes in the previous section work as written.
+
 ## Passwords
 
 The encrypted credential store (step 2 above) is the recommended approach. There are alternatives if you prefer not to use it:
@@ -177,7 +204,7 @@ See [Credentials](Credentials) for the full picture, including `--password-comma
 The default entrypoint runs:
 
 ```
-kei sync --config /config/config.toml --data-dir /config --directory /photos
+kei sync --config /config/config.toml --data-dir /config --download-dir /photos
 ```
 
 So drop a `config.toml` in your `/config` volume and it gets picked up automatically. If the file doesn't exist, that's fine - the container falls back to environment variables and built-in defaults.

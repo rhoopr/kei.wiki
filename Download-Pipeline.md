@@ -12,7 +12,7 @@ On subsequent runs, the pipeline checks for changes using a CloudKit syncToken b
 
 ## Concurrent Downloads
 
-Multiple files can be downloaded simultaneously using [`--threads-num`](CLI‑threads-num) (default: 10). Downloads use `buffer_unordered` - files complete in whatever order they finish, not the order they were started.
+Multiple files can be downloaded simultaneously using [`--threads`](CLI‑threads) (default: 10). Downloads use `buffer_unordered` - files complete in whatever order they finish, not the order they were started. The legacy `--threads-num` spelling still parses with a deprecation warning.
 
 ## Separate Download Client
 
@@ -122,9 +122,9 @@ The total is based on photo count. Each photo can produce multiple files (live p
 
 ## Related Flags
 
-- [`--threads-num`](CLI‑threads-num)
+- [`--threads`](CLI‑threads)
+- [`--bandwidth-limit`](CLI‑bandwidth-limit)
 - [`--max-retries`](CLI‑max-retries)
-- [`--retry-delay`](CLI‑retry-delay)
 - [`--temp-suffix`](CLI‑temp-suffix)
 - [`--file-match-policy`](CLI‑file-match-policy)
 - [`--no-progress-bar`](CLI‑no-progress-bar)

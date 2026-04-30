@@ -1,23 +1,20 @@
-# `--directory` / `-d`
+# `--directory` (deprecated)
 
-Local directory where photos are downloaded.
+> **Deprecated in v0.12.0; removal target v0.20.0.** Renamed to [`--download-dir`](CLI‑download-dir). The flag (and its `KEI_DIRECTORY` env var) still parse with a deprecation warning.
 
-## Usage
+## Migration
 
-```sh
-kei sync -u my@email.address -d /photos
-kei sync -u my@email.address --directory /photos
-```
+| Old | New |
+|-----|-----|
+| `--directory /photos` | `--download-dir /photos` |
+| `KEI_DIRECTORY=/photos` | `KEI_DOWNLOAD_DIR=/photos` |
+| `-d /photos` | `-d /photos` (short form unchanged) |
 
-## Details
+The TOML key `[download] directory` is unchanged; `download_dir` works as an alias inside the same section.
 
-- **Required**: Yes (for `sync` and `import-existing`)
-- **Type**: String (path)
-- **Short**: `-d`
-
-Photos are organized within this directory according to the [`--folder-structure`](CLI‑folder-structure) template. The directory is created if it does not exist.
+Passing both old and new spellings together (CLI or env) is rejected with a "pick one" error rather than silently picking a winner — docker-compose users upgrading from a pre-0.12 file should drop `KEI_DIRECTORY` before rolling out.
 
 ## See Also
 
+- [`--download-dir`](CLI‑download-dir) — current canonical flag
 - [`--folder-structure`](CLI‑folder-structure)
-- [`--dry-run`](CLI‑dry-run)

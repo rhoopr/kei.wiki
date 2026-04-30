@@ -24,7 +24,7 @@ See [Migration from Python](Migration-from-Python) for the full migration workfl
 
 | Flag | Description |
 |------|-------------|
-| [`-d, --directory`](CLI‑directory) | Local directory containing existing files (required) |
+| [`-d, --download-dir`](CLI‑download-dir) | Local directory containing existing files (required) |
 | [`--library`](CLI‑library) | Library to match against (default: `PrimarySync`, use `all` for all) |
 | [`--folder-structure`](CLI‑folder-structure) | Folder template used when the files were downloaded |
 | [`--keep-unicode-in-filenames`](CLI‑keep-unicode-in-filenames) | Must match the setting used during the original download |

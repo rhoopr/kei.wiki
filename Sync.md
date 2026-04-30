@@ -61,7 +61,7 @@ See [Content Filtering](Content-Filtering) for how these interact.
 
 | Flag | Description |
 |------|-------------|
-| [`-d, --directory`](CLI‑directory) | Local download directory (required) |
+| [`-d, --download-dir`](CLI‑download-dir) | Local download directory (required). Renamed from `--directory` in v0.12.0; old name still parses with a deprecation warning. |
 | [`--size`](CLI‑size) | Image size: `original`, `medium`, `thumb`, `adjusted`, `alternative` |
 | [`--live-photo-size`](CLI‑live-photo-size) | Live photo MOV size variant |
 | [`--force-size`](CLI‑force-size) | Skip assets that don't have the exact requested size |
@@ -76,7 +76,7 @@ See [Content Filtering](Content-Filtering) for how these interact.
 | [`--set-exif-description`](CLI‑set-exif-description) | Write EXIF ImageDescription from iCloud title / caption |
 | [`--embed-xmp`](CLI‑embed-xmp) | Embed a full XMP packet into the downloaded media bytes |
 | [`--xmp-sidecar`](CLI‑xmp-sidecar) | Write a `.xmp` sidecar next to each media file |
-| [`--threads-num`](CLI‑threads-num) | Concurrent downloads (default: 10) |
+| [`--threads`](CLI‑threads) | Concurrent downloads (default: 10). Renamed from `--threads-num` in v0.12.0; old name still parses with a deprecation warning. |
 | [`--bandwidth-limit`](CLI‑bandwidth-limit) | Cap total throughput (e.g. `10M`, `500K`, `2Mi`) |
 | [`--no-progress-bar`](CLI‑no-progress-bar) | Disable progress bar |
 | [`--temp-suffix`](CLI‑temp-suffix) | Temp file suffix (default: `.kei-tmp`) |
@@ -85,10 +85,9 @@ See [Content Filtering](Content-Filtering) for how these interact.
 
 | Flag | Description |
 |------|-------------|
-| [`--max-retries`](CLI‑max-retries) | Retry attempts per download (default: 3, max: 100) |
-| [`--retry-delay`](CLI‑retry-delay) | Initial retry delay in seconds (default: 5) |
-| `--max-download-attempts` | Max total attempts per asset before skipping (default: 10) |
-| `--retry-failed` | Re-sync only previously failed assets |
+| [`--max-retries`](CLI‑max-retries) | Retry attempts per download (default: 3, max: 100). The initial backoff delay is now derived from this value; the explicit `--retry-delay` flag is deprecated and removed in v0.20.0. |
+| [`--max-download-attempts`](CLI‑max-download-attempts) | Max total attempts per asset before skipping (default: 10) |
+| [`--retry-failed`](CLI‑retry-failed) | Re-sync only previously failed assets |
 
 See [Retry & Resilience](Retry) for backoff behavior and error classification.
 

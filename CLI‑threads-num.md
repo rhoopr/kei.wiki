@@ -1,24 +1,19 @@
-# `--threads-num`
+# `--threads-num` (deprecated)
 
-Number of concurrent download streams.
+> **Deprecated in v0.12.0; removal target v0.20.0.** Renamed to [`--threads`](CLI‑threads). The flag still parses with a deprecation warning.
 
-## Usage
+## Migration
 
-```sh
-kei sync -u my@email.address -d /photos --threads-num 4
-```
+| Old | New |
+|-----|-----|
+| `--threads-num 10` | `--threads 10` |
+| `KEI_THREADS_NUM=10` | `KEI_THREADS=10` |
+| `[download] threads_num = 10` | `[download] threads = 10` |
 
-## Details
-
-- **Default**: `10`
-- **Type**: Integer (minimum: 1)
-
-Controls how many files are downloaded simultaneously using async concurrency. Higher values speed up downloads but increase bandwidth and memory usage.
-
-The download pipeline streams assets from the API directly into concurrent download tasks using `buffer_unordered`, so increasing this value has immediate effect without additional memory overhead from buffering.
-
-Testing shows 10 concurrent downloads saturates most connections. Values above 20 typically show diminishing returns as bandwidth becomes the bottleneck rather than concurrency. Very high values (50+) risk triggering Apple's CDN rate limiting (HTTP 429).
+Passing both old and new spellings together (CLI or TOML) is rejected with a "pick one" error rather than silently picking a winner.
 
 ## See Also
 
+- [`--threads`](CLI‑threads) — current canonical flag
+- [`--bandwidth-limit`](CLI‑bandwidth-limit)
 - [Download Pipeline](Download-Pipeline)

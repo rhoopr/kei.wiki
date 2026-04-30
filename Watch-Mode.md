@@ -59,7 +59,7 @@ After=network-online.target
 Type=notify
 ExecStart=/usr/local/bin/kei sync \
     --username my@email.address \
-    --directory /photos \
+    --download-dir /photos \
     --watch-with-interval 3600 \
     --notify-systemd \
     --pid-file /run/kei.pid

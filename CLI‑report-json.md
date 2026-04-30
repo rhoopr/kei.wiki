@@ -76,7 +76,7 @@ The `skipped` object breaks down why assets were skipped:
     "skip_videos": false,
     "skip_photos": false,
     "set_exif_datetime": true,
-    "threads_num": 10,
+    "threads": 10,
     "no_incremental": false,
     "dry_run": false
   },

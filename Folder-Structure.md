@@ -84,4 +84,4 @@ The Rust version produces identical folder paths when using the same template st
 ## Related Flags
 
 - [`--folder-structure`](CLI‑folder-structure)
-- [`--directory`](CLI‑directory)
+- [`--download-dir`](CLI‑download-dir)

@@ -78,7 +78,7 @@ These apply to all commands:
 
 Download photos from iCloud. The default when no subcommand is given.
 
-Key flags: [`-d, --directory`](CLI‑directory), [`-a, --album`](CLI‑album), [`--size`](CLI‑size), [`--threads-num`](CLI‑threads-num), [`--bandwidth-limit`](CLI‑bandwidth-limit), [`--watch-with-interval`](CLI‑watch-with-interval), [`--dry-run`](CLI‑dry-run), [`--report-json`](CLI‑report-json), [`--http-port`](CLI‑http-port), `--retry-failed`, [`--max-download-attempts`](CLI‑max-download-attempts)
+Key flags: [`-d, --download-dir`](CLI‑download-dir), [`-a, --album`](CLI‑album), [`--size`](CLI‑size), [`--threads`](CLI‑threads), [`--bandwidth-limit`](CLI‑bandwidth-limit), [`--watch-with-interval`](CLI‑watch-with-interval), [`--dry-run`](CLI‑dry-run), [`--report-json`](CLI‑report-json), [`--http-port`](CLI‑http-port), [`--retry-failed`](CLI‑retry-failed), [`--max-download-attempts`](CLI‑max-download-attempts)
 
 See the [full sync flag reference](Sync#flags).
 
@@ -116,7 +116,7 @@ Flip `downloaded` rows in the state DB to `failed` when their local file is miss
 
 ### [`import-existing`](Import-Existing)
 
-Import existing local files into the state database. Key flags: [`-d, --directory`](CLI‑directory), [`--folder-structure`](CLI‑folder-structure), [`--library`](CLI‑library).
+Import existing local files into the state database. Key flags: [`-d, --download-dir`](CLI‑download-dir), [`--folder-structure`](CLI‑folder-structure), [`--library`](CLI‑library).
 
 ## Features
 

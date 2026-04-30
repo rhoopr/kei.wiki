@@ -175,7 +175,7 @@ services:
       - icloud_password
     command: >-
       sync --config /config/config.toml
-      --data-dir /config --directory /photos
+      --data-dir /config --download-dir /photos
       --password-file /run/secrets/icloud_password
 
 secrets:

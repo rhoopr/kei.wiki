@@ -31,7 +31,8 @@ For each sync run:
 | `assets_seen` | Total assets enumerated from API |
 | `assets_downloaded` | Successfully downloaded count |
 | `assets_failed` | Failed download count |
-| `interrupted` | Whether the run was interrupted |
+| `interrupted` | Whether the run was interrupted (legacy boolean; kept alongside `status` for back-compat) |
+| `status` | Lifecycle: `running`, `complete`, or `interrupted`. A SIGKILL'd process leaves the row at `running`, which the next startup promotes to `interrupted`. |
 
 ## Benefits
 
@@ -122,13 +123,27 @@ This deletes the database file. The next sync will treat all assets as new.
 
 ## Database Schema
 
-The database uses SQLite with three tables:
+The database uses SQLite. Current schema version is **v7**. Migrations apply automatically when upgrading kei versions; each step runs inside a `SAVEPOINT` so a failure rolls back only that step.
 
-- `assets` - One row per iCloud asset
-- `sync_runs` - One row per sync execution
-- `metadata` - Key-value store for sync tokens and config hashes
+Tables:
 
-Schema migrations are handled automatically when upgrading kei versions.
+- `assets` — one row per iCloud asset, keyed by `(id, version_size)`
+- `sync_runs` — one row per sync execution, including the `status` lifecycle column added in v7
+- `metadata` — key-value store for sync tokens, schema markers, and the shared-library notice latch
+- `asset_albums` — many-to-many between assets and album names (added v5)
+- `asset_people` — face-recognition labels per asset (added v5)
+
+Schema-version highlights:
+
+| Version | Change |
+|---------|--------|
+| v1 | `assets` (with `(id, version_size)` PK) and `sync_runs` |
+| v2 | `metadata` key-value table |
+| v3 | `assets.local_checksum` column (locally-computed SHA-256) |
+| v4 | `assets.download_checksum` column (pre-EXIF download hash) |
+| v5 | Provider-agnostic metadata columns (`source`, `is_favorite`, `rating`, GPS, `media_subtype`, `keywords`, `description`, `provider_data`, `metadata_hash`, etc.) plus the `asset_albums` and `asset_people` tables. Sync tokens are invalidated on the first crossing so the metadata backfill repopulates without re-downloading files. |
+| v6 | `assets.metadata_write_failed_at` so the metadata-only rewrite path can re-drive failed EXIF/XMP embeds on subsequent syncs. |
+| v7 | `sync_runs.status` lifecycle column (`running` / `complete` / `interrupted`); existing rows are backfilled from the `(completed_at, interrupted)` pair. |
 
 ## Related
 

@@ -20,7 +20,7 @@ kei sync -u me@example.com -d ~/Photos
 kei sync --config /path/to/config.toml
 
 # Config file + CLI override (CLI wins)
-kei sync --config /path/to/config.toml --threads-num 20
+kei sync --config /path/to/config.toml --threads 20
 ```
 
 See the [Configuration](Configuration) page for the full TOML format and examples.

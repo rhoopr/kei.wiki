@@ -32,7 +32,7 @@ This flag is designed for use with [`--watch-with-interval`](CLI‑watch-with-in
 Type=notify
 ExecStart=/usr/local/bin/kei sync \
     --username my@email.address \
-    --directory /photos \
+    --download-dir /photos \
     --watch-with-interval 3600 \
     --notify-systemd
 WatchdogSec=7200

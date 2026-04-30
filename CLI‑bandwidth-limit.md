@@ -30,9 +30,9 @@ Zero is rejected at startup.
 
 ## Global cap
 
-The limit is shared across all download workers. `--threads-num=8 --bandwidth-limit=10M` still caps total throughput at 10 MB/s; each worker gets a share of the budget.
+The limit is shared across all download workers. `--threads=8 --bandwidth-limit=10M` still caps total throughput at 10 MB/s; each worker gets a share of the budget.
 
-When `--bandwidth-limit` is set without an explicit `--threads-num`, concurrency defaults to 1. Splitting a small budget across many starved connections wastes setup cost without improving overall throughput. Override by passing `--threads-num` explicitly.
+When `--bandwidth-limit` is set without an explicit `--threads`, concurrency defaults to 1. Splitting a small budget across many starved connections wastes setup cost without improving overall throughput. Override by passing `--threads` explicitly.
 
 ## TOML config
 
@@ -43,4 +43,4 @@ bandwidth_limit = "10M"
 
 ## See Also
 
-- [`--threads-num`](CLI‑threads-num)
+- [`--threads`](CLI‑threads)

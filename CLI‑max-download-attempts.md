@@ -26,6 +26,6 @@ This is different from `--max-retries`, which controls HTTP-level retries within
 ## See Also
 
 - [`--max-retries`](CLI‑max-retries)
-- [`--retry-delay`](CLI‑retry-delay)
+- [`--retry-failed`](CLI‑retry-failed)
 - [Retry & Resilience](Retry)
 - [State Tracking](State-Tracking)

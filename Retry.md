@@ -15,15 +15,18 @@ Checksum mismatches are treated as transient because they typically indicate a t
 
 ## Exponential Backoff
 
-Retries use exponential backoff with jitter. The initial delay is configured by [`--retry-delay`](CLI‑retry-delay) (default: 5 seconds), and doubles with each attempt:
+Retries use exponential backoff with jitter. The initial delay is derived from [`--max-retries`](CLI‑max-retries) (more retries → longer initial wait, since "more patient" usually means "let the failing service recover" rather than "hammer faster"):
 
-| Attempt | Approximate delay |
-|---------|-------------------|
-| 1st retry | ~5s |
-| 2nd retry | ~10s |
-| 3rd retry | ~20s |
+| `--max-retries` | Initial delay | Pattern |
+|-----------------|---------------|---------|
+| 1 – 2 | 2s | ~2s, ~4s |
+| 3 (default) | 5s | ~5s, ~10s, ~20s |
+| 4 – 6 | 10s | ~10s, ~20s, ~40s, ~60s, ~60s, ~60s |
+| 7 + | 30s | starts at 30s and caps at 60s |
 
 Random jitter is added to prevent multiple concurrent downloads from retrying at the same time. The maximum delay is capped at 60 seconds.
+
+The legacy [`--retry-delay`](CLI‑retry-delay) flag still parses (deprecated, removal in v0.20.0) and overrides the derived initial delay during the deprecation window.
 
 ## Two-Phase Recovery
 
@@ -73,4 +76,5 @@ After all downloads complete, a summary is printed with:
 ## Related Flags
 
 - [`--max-retries`](CLI‑max-retries)
-- [`--retry-delay`](CLI‑retry-delay)
+- [`--max-download-attempts`](CLI‑max-download-attempts)
+- [`--retry-failed`](CLI‑retry-failed)

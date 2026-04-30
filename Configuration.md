@@ -9,9 +9,9 @@ kei can be configured via CLI flags, a TOML config file, or both. The config fil
 3. TOML config file
 4. Built-in defaults
 
-If you pass `--threads-num 20` on the command line and the config file says `threads_num = 5`, you get 20.
+If you pass `--threads 20` on the command line and the config file says `threads = 5`, you get 20.
 
-Every CLI flag has a corresponding `KEI_*` env var (e.g. `KEI_DIRECTORY`, `KEI_DATA_DIR`, `KEI_USERNAME`). This is useful in Docker and CI environments where flags are awkward to pass.
+Every CLI flag has a corresponding `KEI_*` env var (e.g. `KEI_DOWNLOAD_DIR`, `KEI_DATA_DIR`, `KEI_USERNAME`). This is useful in Docker and CI environments where flags are awkward to pass.
 
 ## Config file location
 
@@ -35,9 +35,9 @@ password_command = "op read 'op://vault/icloud/password'"   # or run a command
 domain = "com"                      # "com" or "cn"
 
 [download]
-directory = "/photos"
+directory = "/photos"               # alias `download_dir` also accepted
 folder_structure = "%Y/%m/%d"       # supports {album} token and all strftime specifiers
-threads_num = 10
+threads = 10                        # legacy `threads_num` still parses (deprecated, removal v0.20.0)
 bandwidth_limit = "10M"             # cap total throughput; accepts 10M, 500K, 1Mi, or bare bytes/sec
 temp_suffix = ".kei-tmp"
 set_exif_datetime = true
@@ -49,8 +49,8 @@ xmp_sidecar = false                 # write .xmp sidecar next to each file
 no_progress_bar = false
 
 [download.retry]
-max_retries = 3                     # 0-100
-delay = 5                           # seconds, 1-3600, base for exponential backoff
+max_retries = 3                     # 0-100; initial backoff delay is now derived from this
+                                    # (legacy `delay` still parses, deprecated, removal v0.20.0)
 
 [filters]
 library = "PrimarySync"             # or "SharedSync-...", or "all" for every library
@@ -83,6 +83,7 @@ script = "/path/to/notify.sh"
 
 [server]
 port = 9090                         # /healthz + /metrics HTTP server (always on in watch mode)
+bind = "0.0.0.0"                    # set to "127.0.0.1" to restrict to loopback
 ```
 
 Every field is optional. Only set what you need.
@@ -150,6 +151,9 @@ Config files containing a `password` field log a warning on startup if the file 
 Older configs that still parse (with a runtime warning):
 
 - `[metrics] port` - use `[server] port`. Introduced alongside the `--metrics-port` → `--http-port` rename.
+- `[download] threads_num` - use `[download] threads`. Renamed in v0.12.0.
+- `[download] directory` is unchanged; `download_dir` is accepted as an alias inside the same section.
+- `[download.retry] delay` - removed; the initial delay is now derived from `max_retries`.
 - `[filters] skip_live_photos` - use `[photos] live_photo_mode = "skip"`.
 - `[auth] cookie_directory` - use top-level `data_dir`.
 

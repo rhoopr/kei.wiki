@@ -54,5 +54,5 @@ The restriction keeps unfiled-photo paths stable. Without it, collapsing `{album
 
 ## See Also
 
-- [`--directory`](CLI‑directory)
+- [`--download-dir`](CLI‑download-dir)
 - [Folder Structure](Folder-Structure)

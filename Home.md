@@ -78,7 +78,7 @@ These apply to all commands:
 
 Download photos from iCloud. The default when no subcommand is given.
 
-Key flags: [`-d, --download-dir`](CLI‑download-dir), [`-a, --album`](CLI‑album), [`--size`](CLI‑size), [`--threads`](CLI‑threads), [`--bandwidth-limit`](CLI‑bandwidth-limit), [`--watch-with-interval`](CLI‑watch-with-interval), [`--dry-run`](CLI‑dry-run), [`--report-json`](CLI‑report-json), [`--http-port`](CLI‑http-port), [`--retry-failed`](CLI‑retry-failed), [`--max-download-attempts`](CLI‑max-download-attempts)
+Key flags: [`-d, --download-dir`](CLI‑download-dir), [`-a, --album`](CLI‑album), [`--smart-folder`](CLI‑smart-folder), [`--unfiled`](CLI‑unfiled), [`--library`](CLI‑library), [`--folder-structure-albums`](CLI‑folder-structure-albums), [`--size`](CLI‑size), [`--threads`](CLI‑threads), [`--bandwidth-limit`](CLI‑bandwidth-limit), [`--watch-with-interval`](CLI‑watch-with-interval), [`--dry-run`](CLI‑dry-run), [`--report-json`](CLI‑report-json), [`--http-port`](CLI‑http-port), [`--retry-failed`](CLI‑retry-failed), [`--max-download-attempts`](CLI‑max-download-attempts)
 
 See the [full sync flag reference](Sync#flags).
 

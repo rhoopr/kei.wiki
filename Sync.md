@@ -44,9 +44,11 @@ See [Download Pipeline](Download-Pipeline), [Retry & Resilience](Retry), and [St
 
 | Flag | Description |
 |------|-------------|
-| [`-a, --album`](CLI‑album) | Album(s) to download (repeatable) |
-| [`--exclude-album`](CLI‑exclude-album) | Album(s) to exclude (repeatable) |
-| [`--library`](CLI‑library) | Library to sync (`PrimarySync`, `all`, or a specific name) |
+| [`-a, --album`](CLI‑album) | User album(s) to sync. Repeatable. Sentinels `all` (default) / `none`. Inline `!name` exclusions. |
+| [`--smart-folder`](CLI‑smart-folder) | Apple smart folder(s) to sync. Repeatable. Sentinels `all` / `all-with-sensitive` / `none` (default). New in v0.13. |
+| [`--unfiled`](CLI‑unfiled) | Toggle the library-wide unfiled pass (default: `true`). New in v0.13. |
+| [`--library`](CLI‑library) | Library zone(s) to sync. Repeatable. Sentinels `primary` (default) / `shared` / `all` / `none`. Inline `!name` exclusions. |
+| [`--exclude-album`](CLI‑exclude-album) | Deprecated. Use `--album '!NAME'`. |
 | [`--recent`](CLI‑recent) | Download only N most recent photos |
 | [`--skip-videos`](CLI‑skip-videos) | Don't download videos |
 | [`--skip-photos`](CLI‑skip-photos) | Don't download photos |
@@ -66,7 +68,9 @@ See [Content Filtering](Content-Filtering) for how these interact.
 | [`--live-photo-size`](CLI‑live-photo-size) | Live photo MOV size variant |
 | [`--force-size`](CLI‑force-size) | Skip assets that don't have the exact requested size |
 | [`--align-raw`](CLI‑align-raw) | RAW/JPEG alignment: `as-is`, `original`, `alternative` |
-| [`--folder-structure`](CLI‑folder-structure) | Date-based folder template (default: `%Y/%m/%d`) |
+| [`--folder-structure`](CLI‑folder-structure) | Unfiled-pass template (default: `%Y/%m/%d`) |
+| [`--folder-structure-albums`](CLI‑folder-structure-albums) | Album-pass template (default: `{album}`). New in v0.13. |
+| [`--folder-structure-smart-folders`](CLI‑folder-structure-smart-folders) | Smart-folder-pass template (default: `{smart-folder}`). New in v0.13. |
 | [`--file-match-policy`](CLI‑file-match-policy) | File deduplication policy |
 | [`--live-photo-mov-filename-policy`](CLI‑live-photo-mov-filename-policy) | MOV filename style: `suffix` or `original` |
 | [`--keep-unicode-in-filenames`](CLI‑keep-unicode-in-filenames) | Preserve Unicode characters in filenames |

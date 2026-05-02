@@ -1,39 +1,68 @@
 # `--album` / `-a`
 
-Download photos from specific album(s) instead of the entire library.
+Select user albums to sync. v0.13 makes `--album` repeatable, adds the `all` / `none` sentinels, and accepts inline `!name` exclusions.
 
 ## Usage
 
 ```sh
-kei sync -u my@email.address -d /photos -a "Vacation 2024"
-kei sync -u my@email.address -d /photos -a "Vacation" -a "Favorites"
-kei sync -u my@email.address -d /photos -a all
+# default: every user album
+kei sync -u my@email.address -d /photos
+
+# specific albums (repeatable)
+kei sync -u my@email.address -d /photos -a "Vacation 2024" -a "Favorites"
+
+# every album except one
+kei sync -u my@email.address -d /photos -a "!Drafts"
+
+# explicit "all", with one exclusion
+kei sync -u my@email.address -d /photos -a all -a "!Drafts"
+
+# turn off album passes entirely
+kei sync -u my@email.address -d /photos -a none
 ```
 
 ## Details
 
-- **Default**: All photos (no album filter)
+- **Default**: `all` (every user-created album in scope)
 - **Type**: String (repeatable)
 - **Short**: `-a`
 - **Env**: `KEI_ALBUM`
-- **TOML**: `filters.albums`
+- **TOML**: `[filters].albums` (array)
 
-When specified, only photos from the named album(s) are downloaded. Use `-a` multiple times to select multiple albums. Album names are matched exactly (case-sensitive).
+### Sentinels
+
+- `all` — every user-created album. Apple smart folders (Favorites, Screenshots, Videos, Hidden, Recently Deleted, etc.) are not albums and are not included; use [`--smart-folder`](CLI‑smart-folder) for those.
+- `none` — disable album passes entirely. Useful when you only want `--smart-folder` and/or `--unfiled` passes.
+
+### Inline exclusions
+
+Prefix any name with `!` to exclude it from the active set. `--album '!Family'` means "every album except Family" (operates against the default `all`). `--album all '!Drafts'` is the explicit form. Quote the value so the shell doesn't interpret `!`.
+
+### Validation
+
+- Duplicate values bail at parse time (`--album Foo --album Foo`).
+- A name that doesn't match any user album bails at startup with the available album list, including `!`-prefixed names.
+- A name that is actually a smart folder (e.g. `Favorites`) bails with a hint pointing at [`--smart-folder`](CLI‑smart-folder).
+- Combining `all` with bare specific names is allowed in v0.13 (with explicit `all`); combining bare names without `all` selects only those names.
 
 Use [`kei list albums`](List) to see available album names.
 
-### `-a all`
+## Multi-library
 
-`-a all` syncs every user-created album in one run. Case-insensitive. Works as a CLI flag, `KEI_ALBUM=all`, or `filters.albums = ["all"]` in TOML.
+When more than one library is in scope (see [`--library`](CLI‑library)), `--album Family` resolves to an album named "Family" in *every* selected library. To get distinct paths per library, add `{library}` to your folder-structure template; otherwise album paths commingle and the state DB dedups by asset ID. kei warns at startup when this happens.
 
-Apple's smart folders (Favorites, Screenshots, Videos, Hidden, Recently Deleted, Time-lapse, Slo-mo, Bursts, Panoramas, Portrait, Live Photos, Animated, Selfies) are skipped. To include one, name it explicitly: `-a Favorites`.
+## Migrating from v0.12
 
-Combining `-a all` with specific album names is rejected at startup.
+- `--exclude-album NAME` → `--album '!NAME'`. The comma-separated form (`--exclude-album A,B`) expands to one flag per name (`--album '!A' --album '!B'`); v0.13 `--album` does not split on commas.
+- TOML `[filters].album` (singular string) → `[filters].albums` (array).
+- TOML `[filters].exclude_albums` → merge into `[filters].albums` as `"!name"` entries.
 
-If `--folder-structure` contains `{album}` and you don't pass `-a`, kei implicitly runs `-a all`. See [`--folder-structure`](CLI‑folder-structure) for the interaction with the `{album}` token.
+Old shapes still work and log a deprecation warning. Removed in v0.20.
 
 ## See Also
 
+- [`--smart-folder`](CLI‑smart-folder)
+- [`--library`](CLI‑library)
+- [`--unfiled`](CLI‑unfiled)
+- [`--folder-structure-albums`](CLI‑folder-structure-albums)
 - [`kei list albums`](List)
-- [`--exclude-album`](CLI‑exclude-album)
-- [`--recent`](CLI‑recent)

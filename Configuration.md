@@ -36,7 +36,9 @@ domain = "com"                      # "com" or "cn"
 
 [download]
 directory = "/photos"               # alias `download_dir` also accepted
-folder_structure = "%Y/%m/%d"       # supports {album} token and all strftime specifiers
+folder_structure = "%Y/%m/%d"       # unfiled-pass template (v0.13). Strftime + optional {library}.
+folder_structure_albums = "{album}" # album-pass template (v0.13). {album} required if you want per-album folders.
+folder_structure_smart_folders = "{smart-folder}"   # smart-folder-pass template (v0.13)
 threads = 10                        # legacy `threads_num` still parses (deprecated, removal v0.20.0)
 bandwidth_limit = "10M"             # cap total throughput; accepts 10M, 500K, 1Mi, or bare bytes/sec
 temp_suffix = ".kei-tmp"
@@ -53,9 +55,10 @@ max_retries = 3                     # 0-100; initial backoff delay is now derive
                                     # (legacy `delay` still parses, deprecated, removal v0.20.0)
 
 [filters]
-library = "PrimarySync"             # or "SharedSync-...", or "all" for every library
-albums = ["Favorites", "Travel"]
-exclude_albums = ["Screenshots"]
+libraries = ["primary"]             # v0.13: array. Sentinels primary / shared / all / none, or named zones, or "!name". Legacy `library` (string) still parses, deprecated.
+albums = ["all", "!Drafts"]         # v0.13: array. Sentinels all / none, or names, or "!name". Legacy `album` (string) and `exclude_albums` still parse, deprecated.
+smart_folders = ["none"]            # v0.13: array. Sentinels all / all-with-sensitive / none, or Apple smart-folder names.
+unfiled = true                      # v0.13: toggle the library-wide unfiled pass.
 skip_videos = false
 skip_photos = false
 filename_exclude = ["*.AAE", "Screenshot*"]

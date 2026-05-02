@@ -31,13 +31,38 @@ kei sync -u me@email.com -d /photos \
 
 ## By Library
 
-By default, downloads come from your personal library (`PrimarySync`). Use [`--library`](CLI‑library) to pick a specific shared library, or `--library all` to sync every library in one run. Use [`kei list libraries`](List) to see what's available.
+By default, syncs run against your personal library (`PrimarySync`). [`--library`](CLI‑library) is repeatable in v0.13 and accepts sentinels (`primary`, `shared`, `all`, `none`), named zones, and `!name` exclusions in one grammar:
 
-## By Album
+```sh
+kei sync --library primary --library SharedSync-AB12CD34   # primary plus one named zone
+kei sync --library shared                                  # every shared zone, primary excluded
+kei sync --library all '!SharedSync-Photos'                # all but one
+```
 
-Use [`--album`](CLI‑album) to download from specific albums instead of the entire library. Use `kei list albums` to see what's available.
+Use [`kei list libraries`](List) to see what's available.
 
-Use [`--exclude-album`](CLI‑exclude-album) to exclude specific albums from sync. This is useful when syncing the full library but wanting to skip certain albums (e.g., `--exclude-album "Screenshots"`).
+## By Album / Smart Folder / Unfiled
+
+v0.13 splits selection into three orthogonal axes; each is repeatable, accepts sentinels, and accepts inline `!name` exclusions:
+
+| Flag | Default | Sentinels | Picks |
+|------|---------|-----------|-------|
+| [`--album`](CLI‑album) | `all` | `all` / `none` | User-created albums |
+| [`--smart-folder`](CLI‑smart-folder) | `none` | `all` / `all-with-sensitive` / `none` | Apple smart folders (Favorites, Hidden, Screenshots, etc.) |
+| [`--unfiled`](CLI‑unfiled) | `true` | `true` / `false` | Library-wide pass for photos not in any album |
+
+```sh
+# every album except Drafts
+kei sync --album '!Drafts'
+
+# only smart-folder Favorites, no album passes, no unfiled
+kei sync --album none --smart-folder Favorites --unfiled false
+
+# everything: every album, every smart folder (incl. Hidden / Recently Deleted), unfiled
+kei sync --smart-folder all-with-sensitive
+```
+
+`--exclude-album` is deprecated in v0.13 — use `--album '!NAME'` instead. The old form still works through v0.20 with a warning.
 
 ## By Filename Pattern
 
@@ -65,9 +90,9 @@ The swap is applied before the size lookup, so `--size original` combined with `
 
 ## Filter Ordering
 
-Filters are applied in the download pipeline after assets are enumerated from the API:
+Selectors and filters are applied in this order:
 
-1. Album exclusions (`--exclude-album`)
+1. Selectors (`--library`, `--album`, `--smart-folder`, `--unfiled`) decide which passes run and which assets each pass enumerates.
 2. Media type filters (`--skip-videos`, `--skip-photos`, `--live-photo-mode`)
 3. Date range filters (`--skip-created-before/after`)
 4. Filename patterns (`--filename-exclude`)

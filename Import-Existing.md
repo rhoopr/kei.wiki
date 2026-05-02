@@ -25,16 +25,31 @@ See [Migration from Python](Migration-from-Python) for the full migration workfl
 | Flag | Description |
 |------|-------------|
 | [`-d, --download-dir`](CLI‑download-dir) | Local directory containing existing files (required) |
-| [`--library`](CLI‑library) | Library to match against (default: `PrimarySync`, use `all` for all) |
-| [`--folder-structure`](CLI‑folder-structure) | Folder template used when the files were downloaded |
+| [`--library`](CLI‑library) | Library zone(s) to match against. Repeatable in v0.13; same grammar as `kei sync --library`. |
+| [`--album`](CLI‑album) | Album selector. Repeatable in v0.13; same grammar as `kei sync --album`. |
+| [`--smart-folder`](CLI‑smart-folder) | Smart-folder selector. Repeatable; same grammar as `kei sync --smart-folder`. |
+| [`--unfiled`](CLI‑unfiled) | Toggle the unfiled pass (default: `true`). |
+| [`--folder-structure`](CLI‑folder-structure) | Unfiled-pass template (default: `%Y/%m/%d`) |
+| [`--folder-structure-albums`](CLI‑folder-structure-albums) | Album-pass template (default: `{album}`). New in v0.13. |
+| [`--folder-structure-smart-folders`](CLI‑folder-structure-smart-folders) | Smart-folder-pass template (default: `{smart-folder}`). New in v0.13. |
+| [`--file-match-policy`](CLI‑file-match-policy) | Filename deduplication policy. Must match the original download. |
+| [`--size`](CLI‑size) | Size variant the original tree was downloaded with |
+| [`--live-photo-mode`](CLI‑live-photo-mode) | Live-photo handling used at original download |
+| [`--live-photo-size`](CLI‑live-photo-size) | Live-photo size used at original download |
+| [`--live-photo-mov-filename-policy`](CLI‑live-photo-mov-filename-policy) | MOV filename style used at original download |
+| [`--align-raw`](CLI‑align-raw) | RAW alignment policy used at original download |
+| [`--force-size`](CLI‑force-size) | Force-size used at original download |
 | [`--keep-unicode-in-filenames`](CLI‑keep-unicode-in-filenames) | Must match the setting used during the original download |
+| `--force-empty` | Override the empty-library guard (rare; only when you genuinely emptied a library) |
 | [`--recent`](CLI‑recent) | Only check the N most recent assets |
 | `--no-progress-bar` | Disable the progress bar |
 | [`-p, --password`](CLI‑password) | iCloud password |
 | [`--password-file`](CLI‑password-file) | Read password from a file |
 | [`--password-command`](CLI‑password-command) | Run a command to get the password |
 
-The `--folder-structure` and `--keep-unicode-in-filenames` values need to match what was used to create the files on disk. If the folder layout doesn't match, files won't be found.
+`import-existing` derives expected paths via the same chain `kei sync` uses (CLI > env > TOML > default), so `--folder-structure*`, `--file-match-policy`, `--keep-unicode-in-filenames`, and the size/live-photo flags must match what produced the files on disk. If the folder layout doesn't match, files end up in the unmatched bucket and re-download on the next sync.
+
+If you're adopting a tree previously synced under v0.12 defaults, point `--folder-structure-albums` at the v0.12 layout (`{album}/%Y/%m/%d`) or move the files into the v0.13 default shape (`{album}/...` flat) before running import.
 
 ## Related
 

@@ -27,6 +27,12 @@ Sending Ctrl+C, SIGTERM, or SIGHUP during a watch mode cycle will:
 
 If in-flight downloads don't finish within 30 seconds, they're cancelled and the process exits. If the signal arrives during the sleep interval between cycles, the sleep is interrupted and the process exits immediately. A second signal at any point force-exits the process.
 
+## Periodic Reconcile
+
+`--reconcile-every-n-cycles N` (or `[watch] reconcile_every_n_cycles = N`) runs a reconcile pass every N watch cycles, catching files that were deleted from the download directory between syncs. The check is the same one [`kei reconcile`](Reconcile) runs by hand: any `status = 'downloaded'` row whose `local_path` no longer exists on disk is flipped to `failed` and re-downloaded on the next cycle.
+
+Off by default. A common pairing is `--watch-with-interval 3600 --reconcile-every-n-cycles 24` (hourly sync, daily reconcile).
+
 ## Album Refresh
 
 Albums are re-resolved at the start of each watch cycle. If you create a new album in iCloud, it will be discovered on the next cycle without restarting the daemon.

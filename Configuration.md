@@ -78,6 +78,7 @@ keep_unicode_in_filenames = false
 
 [watch]
 interval = 3600                     # seconds (60..=86400)
+reconcile_every_n_cycles = 24       # run a reconcile pass every N cycles (omit to disable)
 notify_systemd = false
 pid_file = "/var/run/kei.pid"
 

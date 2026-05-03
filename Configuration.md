@@ -53,6 +53,7 @@ no_progress_bar = false
 [download.retry]
 max_retries = 3                     # 0-100; initial backoff delay is now derived from this
                                     # (legacy `delay` still parses, deprecated, removal v0.20.0)
+max_download_attempts = 10          # lifetime cap across syncs; 0 disables. v0.13.2 added.
 
 [filters]
 libraries = ["primary"]             # v0.13: array. Sentinels primary / shared / all / none, or named zones, or "!name". Legacy `library` (string) still parses, deprecated.
@@ -96,7 +97,6 @@ Every field is optional. Only set what you need.
 
 A few sync flags do not have a TOML equivalent and must be passed on the command line or via their `KEI_*` env var:
 
-- `--max-download-attempts` / `KEI_MAX_DOWNLOAD_ATTEMPTS`
 - `--report-json` / `KEI_REPORT_JSON`
 - `--http-port` / `KEI_HTTP_PORT` (use `[server] port` in TOML)
 - `--retry-failed`, `--dry-run`, `--only-print-filenames`, `--save-password`, `--no-incremental`

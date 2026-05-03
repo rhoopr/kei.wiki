@@ -13,6 +13,9 @@ kei list albums -u my@email.address
 # List albums across all libraries (including shared)
 kei list albums -u my@email.address --library all
 
+# List albums across primary plus one named shared zone
+kei list albums -u my@email.address --library primary --library SharedSync-AB12CD34
+
 # List available libraries
 kei list libraries -u my@email.address
 ```
@@ -30,7 +33,7 @@ kei list libraries -u my@email.address
 
 | Flag | Description |
 |------|-------------|
-| [`--library`](CLI‑library) | Scope album listing to a specific library (default: `PrimarySync`, use `all` for all) |
+| [`--library`](CLI‑library) | Scope listing to specific libraries. Repeatable; accepts the v0.13 selector grammar (`primary` / `shared` / `all` / raw zone names / `!name` exclusions). Default: `primary`. |
 | [`-p, --password`](CLI‑password) | iCloud password |
 | [`--password-file`](CLI‑password-file) | Read password from a file |
 | [`--password-command`](CLI‑password-command) | Run a command to get the password |

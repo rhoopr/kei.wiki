@@ -30,3 +30,4 @@
 - [[Folder Structure|Folder-Structure]]
 - [[Configuration]]
 - [[Docker]]
+- [[Synology]]

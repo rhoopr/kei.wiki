@@ -194,6 +194,22 @@ With Docker secrets or `ICLOUD_PASSWORD`, you can skip step 2 and go straight to
 
 See [Credentials](Credentials) for the full picture, including `--password-command` for external secret managers.
 
+## Run as a non-root user (PUID/PGID)
+
+By default the container runs as root and writes root-owned files to your `/photos` mount. That's fine for most desktop setups but causes problems on NAS boxes (Synology, Unraid, TrueNAS Scale) where downstream indexers expect host-user-owned files.
+
+Set `PUID` and `PGID` in your environment and the entrypoint will fix ownership on `/config` and `/photos`, then drop privileges via `gosu` before running kei:
+
+```yaml
+environment:
+  - PUID=1000
+  - PGID=1000
+```
+
+The chown step uses `find -not -uid` so it only touches files whose owner doesn't already match `PUID`. On steady-state restarts that's nothing, so a multi-TB photo volume isn't paying a recursive-chown cost on every container start. No user is created inside the container - `gosu` accepts the numeric `uid:gid` directly.
+
+`PUID` and `PGID` must both be set and numeric. Setting only one, or passing a non-numeric value, exits with a clear error. Find your host user's IDs with `id <user>`. Synology Container Manager users: see the [Synology page](Synology) for the full setup, including the typical `PUID=1026 PGID=100`.
+
 ## Volumes
 
 | Path | Purpose |
@@ -322,4 +338,5 @@ Pin to `X.Y.Z` in production so upgrades are intentional.
 - [Credentials](Credentials) - password sources and credential store
 - [Configuration](Configuration) - TOML config reference
 - [Authentication](Authentication) - 2FA and headless MFA details
+- [Synology](Synology) - Container Manager setup and Synology Photos integration
 - [`--notification-script`](CLI‑notification-script) - event notifications

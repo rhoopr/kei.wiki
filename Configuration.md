@@ -89,6 +89,9 @@ script = "/path/to/notify.sh"
 [server]
 port = 9090                         # /healthz + /metrics HTTP server (always on in watch mode)
 bind = "0.0.0.0"                    # set to "127.0.0.1" to restrict to loopback
+
+[ui]
+friendly = true                     # progress UX: spinners, summary card, narration. Default on TTY; off in non-TTY, journal, container, systemd, --report-json, --log-level, RUST_LOG.
 ```
 
 Every field is optional. Only set what you need.

@@ -48,7 +48,7 @@ v0.13 splits selection into three orthogonal axes; each is repeatable, accepts s
 | Flag | Default | Sentinels | Picks |
 |------|---------|-----------|-------|
 | [`--album`](CLI‑album) | `all` | `all` / `none` | User-created albums |
-| [`--smart-folder`](CLI‑smart-folder) | `none` | `all` / `all-with-sensitive` / `none` | Apple smart folders (Favorites, Hidden, Screenshots, etc.) |
+| [`--smart-folder`](CLI‑smart-folder) | `none` | `all` / `all-with-sensitive` / `none` | Apple smart folders (Favorites, Hidden, Screenshots, Live, etc.) |
 | [`--unfiled`](CLI‑unfiled) | `true` | `true` / `false` | Library-wide pass for photos not in any album |
 
 ```sh
@@ -74,7 +74,7 @@ kei sync --filename-exclude "*.AAE" --filename-exclude "Screenshot*"
 
 ## By Recency
 
-Use [`--recent N`](CLI‑recent) to download only the N most recently added photos. This limits API pagination - enumeration stops after N assets are found.
+Use [`--recent N`](CLI‑recent) to download only the N most recently added photos. Numeric limits cap API pagination per pass. `sync` also accepts a days window like `--recent 30d`, which maps to `--skip-created-before`.
 
 ## RAW Alignment
 

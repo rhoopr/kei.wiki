@@ -217,13 +217,13 @@ The chown step uses `find -not -uid` so it only touches files whose owner doesn'
 | `/config` | Session data, state database, `config.toml`, and `health.json` |
 | `/photos` | Downloaded photos and videos |
 
-The default entrypoint runs:
+The image sets `KEI_WATCH_WITH_INTERVAL=86400` and the default command runs:
 
 ```
 kei sync --config /config/config.toml --data-dir /config --download-dir /photos
 ```
 
-So drop a `config.toml` in your `/config` volume and it gets picked up automatically. If the file doesn't exist, that's fine - the container falls back to environment variables and built-in defaults.
+So drop a `config.toml` in your `/config` volume and it gets picked up automatically. If the file does not exist, that is fine - the container falls back to environment variables and built-in defaults. A `[watch] interval` value in the file overrides the image's 24-hour `KEI_WATCH_WITH_INTERVAL` default.
 
 ## Config file
 
@@ -311,7 +311,7 @@ curl -s localhost:9090/healthz
 
 ## JSON sync reports
 
-For richer monitoring, use `--report-json` (or the `KEI_REPORT_JSON` env var) to write a structured JSON summary after each cycle. This includes download counts, byte totals, per-reason skip breakdowns, and the resolved config options.
+For richer monitoring, use `--report-json`, `KEI_REPORT_JSON`, or `[report] json` to write a structured JSON summary after each cycle. This includes download counts, byte totals, per-reason skip breakdowns, and the resolved config options.
 
 ```yaml
     environment:

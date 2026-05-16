@@ -35,7 +35,7 @@ For each asset with `status = 'downloaded'` in the state DB, check whether the r
 |------|-------------|
 | `--dry-run` | Preview the count without updating the state DB |
 
-[Global flags](#global-flags) (`--username`, `--config`, `--data-dir`, `--domain`, `--log-level`) apply to this command.
+[Global flags](Home#global-flags) (`--username`, `--config`, `--data-dir`, `--domain`, `--log-level`) apply to this command.
 
 ## Periodic reconcile in watch mode
 

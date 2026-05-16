@@ -104,9 +104,9 @@ services:
 
 ## Deprecated names
 
-The flag used to be called `--metrics-port`. The old names still parse, with a deprecation warning:
+The flag used to be called `--metrics-port`. The CLI alias is gone in v0.14.2, but the old env var and TOML section still parse with a deprecation warning:
 
-- `--metrics-port` (no longer accepted as a CLI flag - the clap definition was renamed; use `--http-port`)
+- `--metrics-port` (no longer accepted as a CLI flag; use `--http-port`)
 - `KEI_METRICS_PORT` environment variable (accepted, warns)
 - `[metrics] port` TOML key (accepted, warns; rename the section to `[server]`)
 

@@ -20,15 +20,12 @@ See [Migration from Python](Migration-from-Python) for the full migration workfl
 
 ## Flags
 
-[Global flags](#global-flags) (`--username`, `--config`, `--data-dir`, `--domain`, `--log-level`) apply to this command.
+[Global flags](Home#global-flags) (`--username`, `--config`, `--data-dir`, `--domain`, `--log-level`) apply to this command.
 
 | Flag | Description |
 |------|-------------|
 | [`-d, --download-dir`](CLI‑download-dir) | Local directory containing existing files (required) |
-| [`--library`](CLI‑library) | Library zone(s) to match against. Repeatable in v0.13; same grammar as `kei sync --library`. |
-| [`--album`](CLI‑album) | Album selector. Repeatable in v0.13; same grammar as `kei sync --album`. |
-| [`--smart-folder`](CLI‑smart-folder) | Smart-folder selector. Repeatable; same grammar as `kei sync --smart-folder`. |
-| [`--unfiled`](CLI‑unfiled) | Toggle the unfiled pass (default: `true`). |
+| [`--library`](CLI‑library) | Library zone(s) to match against. Repeatable; same grammar as `kei sync --library`. |
 | [`--folder-structure`](CLI‑folder-structure) | Unfiled-pass template (default: `%Y/%m/%d`) |
 | [`--folder-structure-albums`](CLI‑folder-structure-albums) | Album-pass template (default: `{album}`). New in v0.13. |
 | [`--folder-structure-smart-folders`](CLI‑folder-structure-smart-folders) | Smart-folder-pass template (default: `{smart-folder}`). New in v0.13. |
@@ -47,7 +44,9 @@ See [Migration from Python](Migration-from-Python) for the full migration workfl
 | [`--password-file`](CLI‑password-file) | Read password from a file |
 | [`--password-command`](CLI‑password-command) | Run a command to get the password |
 
-`import-existing` derives expected paths via the same chain `kei sync` uses (CLI > env > TOML > default), so `--folder-structure*`, `--file-match-policy`, `--keep-unicode-in-filenames`, and the size/live-photo flags must match what produced the files on disk. If the folder layout doesn't match, files end up in the unmatched bucket and re-download on the next sync.
+`import-existing` derives expected paths via the same chain `kei sync` uses, so `--folder-structure*`, `--file-match-policy`, `--keep-unicode-in-filenames`, and the size/live-photo flags must match what produced the files on disk. If the folder layout doesn't match, files end up in the unmatched bucket and re-download on the next sync.
+
+Album, smart-folder, and unfiled selection come from the TOML `[filters]` section, not from import-specific CLI flags. If your sync used `[filters].albums`, `[filters].smart_folders`, or `[filters].unfiled`, run import with the same `--config` file. With no TOML selection, import uses the sync defaults: all user albums, no smart folders, and the unfiled pass enabled.
 
 If you're adopting a tree previously synced under v0.12 defaults, point `--folder-structure-albums` at the v0.12 layout (`{album}/%Y/%m/%d`) or move the files into the v0.13 default shape (`{album}/...` flat) before running import.
 

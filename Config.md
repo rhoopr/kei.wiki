@@ -29,7 +29,7 @@ Replaces the deprecated `setup` top-level command.
 
 ## Flags
 
-[Global flags](#global-flags) (`--username`, `--config`, `--data-dir`, `--domain`, `--log-level`) apply to this command.
+[Global flags](Home#global-flags) (`--username`, `--config`, `--data-dir`, `--domain`, `--log-level`) apply to this command.
 
 ## Related
 

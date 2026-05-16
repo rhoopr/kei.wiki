@@ -43,7 +43,7 @@ Prefix any name with `!` to exclude it from the active set. `--album '!Family'` 
 - Duplicate values bail at parse time (`--album Foo --album Foo`).
 - A name that doesn't match any user album bails at startup with the available album list, including `!`-prefixed names.
 - A name that is actually a smart folder (e.g. `Favorites`) bails with a hint pointing at [`--smart-folder`](CLI‑smart-folder).
-- Combining `all` with bare specific names is allowed in v0.13 (with explicit `all`); combining bare names without `all` selects only those names.
+- `all` cannot be combined with bare album names. Use `--album all --album '!Drafts'` for all-with-exclusions, or pass only the album names you want.
 
 Use [`kei list albums`](List) to see available album names.
 

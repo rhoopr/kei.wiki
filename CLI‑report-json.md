@@ -1,58 +1,63 @@
-# --report-json
+# `--report-json`
 
 ```
 --report-json <path>
 ```
 
-Write a JSON summary to `<path>` after each sync cycle. Designed for machine consumption - monitoring dashboards, Home Assistant, webhooks, or custom scripts that want structured data instead of parsing log output.
+Write a JSON summary to `<path>` after each sync cycle. Use it for monitoring dashboards, Home Assistant, webhooks, or scripts that need structured data instead of log parsing.
 
-Also available as the `KEI_REPORT_JSON` environment variable.
+Also available as `KEI_REPORT_JSON` and TOML `[report] json`.
 
 ## Output
 
-The file contains a single JSON object with:
+The file contains one JSON object:
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `version` | string | Schema version (currently `"1"`) |
+| `version` | string | Schema version, currently `"1"` |
 | `kei_version` | string | kei binary version |
 | `timestamp` | string | ISO 8601 time the report was written |
-| `status` | string | `"success"`, `"partial_failure"`, or `"session_expired"` |
-| `options` | object | Resolved CLI/config options (no secrets) |
-| `stats` | object | Download counts, byte totals, skip breakdown, timing |
+| `status` | string | `"success"`, `"interrupted"`, `"partial_failure"`, or `"session_expired"` |
+| `options` | object | Resolved sync options, with no secrets |
+| `stats` | object | Download counts, byte totals, skip breakdown, timing, and rate-limit counters |
+| `failed_assets` | array | Up to 200 failed asset entries, omitted when empty |
+| `failed_assets_truncated` | number | Count of omitted failed assets beyond the 200-entry cap |
 
 ### Stats fields
 
 | Field | Type | Description |
 |-------|------|-------------|
 | `assets_seen` | number | Total assets enumerated from the API |
-| `downloaded` | number | Successfully downloaded |
+| `downloaded` | number | Successfully downloaded files |
 | `failed` | number | Failed downloads |
-| `skipped` | object | Per-reason skip breakdown (see below) |
+| `skipped` | object | Per-reason skip breakdown |
 | `bytes_downloaded` | number | Bytes received from Apple's CDN |
-| `disk_bytes_written` | number | Bytes written to disk (includes EXIF) |
-| `exif_failures` | number | EXIF writes that failed |
+| `disk_bytes_written` | number | Bytes written to disk, including metadata rewrites |
+| `exif_failures` | number | Metadata writes that failed |
 | `state_write_failures` | number | State DB writes that failed |
 | `enumeration_errors` | number | API enumeration errors |
 | `elapsed_secs` | number | Wall-clock time for the sync cycle |
 | `interrupted` | boolean | Whether the cycle was interrupted by a signal |
+| `rate_limited` | number | Download tasks that saw HTTP 429 or 503 during retry |
+| `photos_downloaded` | number | Photo files downloaded this cycle |
+| `videos_downloaded` | number | Video files downloaded this cycle |
 
 ### Skip breakdown
 
-The `skipped` object breaks down why assets were skipped:
+The `skipped` object uses these keys:
 
 | Field | Meaning |
 |-------|---------|
-| `by_state` | Already downloaded (in state DB) |
-| `on_disk` | File exists on disk |
+| `by_state` | Already downloaded in the state DB |
+| `on_disk` | File already exists on disk |
 | `by_media_type` | Filtered by `--skip-videos`, `--skip-photos`, or `--live-photo-mode` |
-| `by_date_range` | Filtered by `--skip-created-before/after` |
+| `by_date_range` | Filtered by `--skip-created-before` / `--skip-created-after` |
 | `by_live_photo` | Live photo skipped by `--live-photo-mode skip` |
-| `by_filename` | Matched `--filename-exclude` pattern |
-| `by_excluded_album` | In an `--exclude-album` |
+| `by_filename` | Matched `--filename-exclude` |
+| `by_excluded_album` | In an excluded album |
 | `ampm_variant` | AM/PM filename variant of an existing file |
-| `duplicates` | Duplicate filename with same size |
-| `retry_exhausted` | Hit `--max-download-attempts` limit |
+| `duplicates` | Duplicate asset ID from the API |
+| `retry_exhausted` | Hit `--max-download-attempts` |
 | `retry_only` | Skipped because `--retry-failed` is active |
 
 ## Example
@@ -60,8 +65,8 @@ The `skipped` object breaks down why assets were skipped:
 ```json
 {
   "version": "1",
-  "kei_version": "0.8.0",
-  "timestamp": "2026-04-16T08:30:00Z",
+  "kei_version": "0.14.2",
+  "timestamp": "2026-05-16T08:30:00Z",
   "status": "success",
   "options": {
     "username": "me@example.com",
@@ -71,12 +76,17 @@ The `skipped` object breaks down why assets were skipped:
     "live_photo_mode": "both",
     "live_photo_size": "original",
     "file_match_policy": "namesizededupwithsuffix",
-    "albums": [],
-    "library": "primarysync",
+    "albums": ["all"],
+    "library": "primary",
     "skip_videos": false,
     "skip_photos": false,
     "set_exif_datetime": true,
-    "threads": 10,
+    "set_exif_rating": false,
+    "set_exif_gps": false,
+    "set_exif_description": false,
+    "embed_xmp": false,
+    "xmp_sidecar": false,
+    "threads_num": 10,
     "no_incremental": false,
     "dry_run": false
   },
@@ -103,20 +113,32 @@ The `skipped` object breaks down why assets were skipped:
     "state_write_failures": 0,
     "enumeration_errors": 0,
     "elapsed_secs": 263.5,
-    "interrupted": false
+    "interrupted": false,
+    "rate_limited": 0,
+    "photos_downloaded": 45,
+    "videos_downloaded": 5
   }
 }
 ```
 
+`options.directory`, `options.threads_num`, and `options.no_incremental` keep their v0.13-era names until the planned schema v2 break in v0.20.0.
+
 ## Behavior
 
-- **Atomic writes** - written to a temp file first, then renamed. No partial or corrupt reports on crash.
-- **Watch mode** - the file is overwritten after each cycle, so it always reflects the most recent sync.
-- **CLI-only** - this flag isn't available in the TOML config. Use the `KEI_REPORT_JSON` env var in Docker.
+- Atomic writes: written to a temp file first, then renamed.
+- Watch mode: overwritten after each cycle, so it reflects the latest cycle.
+- One-shot sync: written once before the process exits.
+
+## TOML config
+
+```toml
+[report]
+json = "/config/sync_report.json"
+```
 
 ## Related
 
-- [Download Pipeline](Download-Pipeline) - what the stats track
-- [Watch Mode](Watch-Mode) - continuous sync with per-cycle reports
-- [`--notification-script`](CLI‑notification-script) - script-based notifications with the same stats as env vars
-- [Docker](Docker) - headless monitoring setup
+- [Download Pipeline](Download-Pipeline)
+- [Watch Mode](Watch-Mode)
+- [`--notification-script`](CLI‑notification-script)
+- [Docker](Docker)

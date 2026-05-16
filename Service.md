@@ -11,7 +11,7 @@ The command launched by every platform's service manager is `kei service run`. T
 Override the interval the same way you would for any sync:
 
 - CLI flag in the config: `--watch-with-interval 3600` (every hour)
-- Config file: `[watch] interval_seconds = 3600`
+- Config file: `[watch] interval = 3600`
 - Env var (Docker): `KEI_WATCH_WITH_INTERVAL=3600`
 
 Resolution order is the standard CLI > env > TOML > default chain.

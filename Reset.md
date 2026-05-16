@@ -46,7 +46,7 @@ For a one-time full scan without clearing stored tokens, use [`--no-incremental`
 
 ## Flags
 
-[Global flags](#global-flags) (`--username`, `--config`, `--data-dir`, `--domain`, `--log-level`) apply to this command.
+[Global flags](Home#global-flags) (`--username`, `--config`, `--data-dir`, `--domain`, `--log-level`) apply to this command.
 
 ## Related
 

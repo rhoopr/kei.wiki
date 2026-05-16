@@ -33,7 +33,7 @@ See [Credentials](Credentials) for details on each backend and alternative passw
 
 ## Flags
 
-[Global flags](#global-flags) (`--username`, `--config`, `--data-dir`, `--domain`, `--log-level`) apply to this command.
+[Global flags](Home#global-flags) (`--username`, `--config`, `--data-dir`, `--domain`, `--log-level`) apply to this command.
 
 | Flag | Description |
 |------|-------------|

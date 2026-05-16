@@ -32,6 +32,9 @@ kei uses subcommands for different operations. Running without a subcommand defa
 | [`list`](List) | List albums (`albums`) or libraries (`libraries`) |
 | [`password`](Password) | Manage stored credentials (`set`, `clear`, `backend`) |
 | [`config`](Config) | Show resolved config (`show`) or run the setup wizard (`setup`) |
+| [`install`](Install#registering-kei-as-a-service) | Register a background service |
+| [`uninstall`](Service#removing-the-service) | Remove the registered background service; `--purge` also removes state and credentials |
+| [`service`](Service) | Run the service worker or inspect service registration |
 | [`reset`](Reset) | Delete state database (`state`) or clear sync tokens (`sync-token`) |
 | [`status`](Status) | Show sync status and database summary |
 | [`verify`](Verify) | Verify downloaded files exist and optionally check checksums |
@@ -73,6 +76,8 @@ These apply to all commands:
 | [`--data-dir`](CLI‑data-dir) | Session, state, and credential storage path |
 | [`--domain`](CLI‑domain) | iCloud region (`com` or `cn`) |
 | [`--log-level`](CLI‑log-level) | Log verbosity (`debug`, `info`, `warn`, `error`) |
+| `-v, --verbose` | Alias for `--log-level info` with the full log format |
+| [`--friendly`](CLI‑friendly) / [`--no-friendly`](CLI‑no-friendly) | Force the friendly terminal UI on or off |
 
 ### [`sync`](Sync)
 

@@ -4,6 +4,8 @@ kei can be configured via CLI flags, a TOML config file, or both. The config fil
 
 ## Resolution order
 
+Most settings resolve in this order:
+
 1. CLI flags (highest priority)
 2. `KEI_*` environment variables
 3. TOML config file
@@ -11,7 +13,9 @@ kei can be configured via CLI flags, a TOML config file, or both. The config fil
 
 If you pass `--threads 20` on the command line and the config file says `threads = 5`, you get 20.
 
-Every CLI flag has a corresponding `KEI_*` env var (e.g. `KEI_DOWNLOAD_DIR`, `KEI_DATA_DIR`, `KEI_USERNAME`). This is useful in Docker and CI environments where flags are awkward to pass.
+Watch interval is the exception: `--watch-with-interval` > `[watch] interval` > `KEI_WATCH_WITH_INTERVAL` > unset. This lets the Docker image set a 24-hour default while still letting `/config/config.toml` shorten the interval.
+
+Most long-lived settings have a `KEI_*` env var (for example `KEI_DOWNLOAD_DIR`, `KEI_DATA_DIR`, `ICLOUD_USERNAME`). Short-lived action flags such as `--dry-run`, `--retry-failed`, `--only-print-filenames`, and `--save-password` are CLI-only.
 
 ## Config file location
 
@@ -87,8 +91,11 @@ pid_file = "/var/run/kei.pid"
 script = "/path/to/notify.sh"
 
 [server]
-port = 9090                         # /healthz + /metrics HTTP server (always on in watch mode)
+port = 9090                         # /healthz + /metrics HTTP server (watch mode only)
 bind = "0.0.0.0"                    # set to "127.0.0.1" to restrict to loopback
+
+[report]
+json = "/config/sync_report.json"    # write latest cycle report atomically after each sync
 
 [ui]
 friendly = true                     # progress UX: spinners, summary card, narration. Default on TTY; off in non-TTY, journal, container, systemd, --report-json, --log-level, RUST_LOG.
@@ -98,13 +105,19 @@ Every field is optional. Only set what you need.
 
 ## CLI-only flags
 
-A few sync flags do not have a TOML equivalent and must be passed on the command line or via their `KEI_*` env var:
+These sync actions are intentionally per-invocation and do not have TOML keys or env vars:
 
-- `--report-json` / `KEI_REPORT_JSON`
-- `--http-port` / `KEI_HTTP_PORT` (use `[server] port` in TOML)
-- `--retry-failed`, `--dry-run`, `--only-print-filenames`, `--save-password`, `--no-incremental`
+- `--dry-run`
+- `--retry-failed`
+- `--only-print-filenames`
+- `--save-password`
+- `--no-incremental` (deprecated compatibility flag)
 
-Everything else in `kei sync --help` maps to a TOML key in one of the sections above.
+These flags have env vars and TOML keys:
+
+- `--report-json` / `KEI_REPORT_JSON` / `[report] json`
+- `--http-port` / `KEI_HTTP_PORT` / `[server] port`
+- `--http-bind` / `KEI_HTTP_BIND` / `[server] bind`
 
 ## Minimal examples
 
@@ -160,7 +173,7 @@ Older configs that still parse (with a runtime warning):
 - `[metrics] port` - use `[server] port`. Introduced alongside the `--metrics-port` → `--http-port` rename.
 - `[download] threads_num` - use `[download] threads`. Renamed in v0.12.0.
 - `[download] directory` is unchanged; `download_dir` is accepted as an alias inside the same section.
-- `[download.retry] delay` - removed; the initial delay is now derived from `max_retries`.
+- `[download.retry] delay` - deprecated; the initial delay is now derived from `max_retries` and the key is removed in v0.20.0.
 - `[filters] skip_live_photos` - use `[photos] live_photo_mode = "skip"`.
 - `[auth] cookie_directory` - use top-level `data_dir`.
 

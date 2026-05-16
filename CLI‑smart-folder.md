@@ -37,7 +37,7 @@ kei sync -u my@email.address -d /photos --smart-folder all --smart-folder '!Scre
 
 ### Named smart folders
 
-Pass the literal Apple name. Common values: `Favorites`, `Hidden`, `Recently Deleted`, `Screenshots`, `Videos`, `Bursts`, `Live Photos`, `Animated`, `Selfies`, `Panoramas`, `Portrait`, `Time-lapse`, `Slo-mo`. Names match exactly (case-sensitive).
+Pass the literal name kei recognizes. Values in v0.14.2 are `Time-lapse`, `Videos`, `Slo-mo`, `Bursts`, `Favorites`, `Panoramas`, `Screenshots`, `Live`, `Recently Deleted`, and `Hidden`. Names match exactly.
 
 A `--smart-folder NAME` value that doesn't match any Apple smart folder bails at startup with the available list.
 

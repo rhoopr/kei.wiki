@@ -38,7 +38,7 @@ See [Docker](Docker) for the full headless setup workflow.
 
 ## Flags
 
-[Global flags](#global-flags) (`--username`, `--config`, `--data-dir`, `--domain`, `--log-level`) apply to this command.
+[Global flags](Home#global-flags) (`--username`, `--config`, `--data-dir`, `--domain`, `--log-level`) apply to this command.
 
 | Flag | Description |
 |------|-------------|

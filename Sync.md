@@ -29,7 +29,7 @@ See [Download Pipeline](Download-Pipeline), [Retry & Resilience](Retry), and [St
 
 ## Flags
 
-[Global flags](#global-flags) (`--username`, `--config`, `--data-dir`, `--domain`, `--log-level`) apply to this command.
+[Global flags](Home#global-flags) (`--username`, `--config`, `--data-dir`, `--domain`, `--log-level`) apply to this command.
 
 ### Password
 

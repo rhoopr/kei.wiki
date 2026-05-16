@@ -156,7 +156,7 @@ Run this from an **elevated** PowerShell prompt (right-click PowerShell -> Run a
 
 `kei install` registers `com.rhoopr.kei` with SCM, set to run as your Windows user account. You'll be prompted for your account password during install: SCM stores it in the Local Security Authority (LSA) so the service can start under your identity at boot, and so it can read your iCloud password from Credential Manager. See [Credentials](Credentials#credential-store) for how kei stores the iCloud password itself.
 
-Per-user services aren't a Windows concept; `--user` and `--system` are both ignored. There is one install per machine.
+Per-user services are not a Windows concept. `--user` is ignored, and `--system` is rejected because kei does not install as `LocalSystem`. There is one install per machine.
 
 Verify with:
 
@@ -175,7 +175,7 @@ kei uninstall --purge    # also wipes %USERPROFILE%\.config\kei
 
 `kei install` is a no-op inside containers. Docker, Kubernetes, Podman, and similar runtimes already supervise the process; writing a launchd plist or systemd unit on the container's rootfs would never be invoked.
 
-Existing `docker compose up -d` workflows are unchanged. The container's default `CMD` runs `kei sync --watch-with-interval 86400`, which gives the same once-a-day poll behavior `kei install` produces on a bare host. See [Docker](Docker) for Compose examples and [Synology](Synology) for NAS setups.
+Existing `docker compose up -d` workflows are unchanged. The image sets `KEI_WATCH_WITH_INTERVAL=86400` and its `CMD` runs `kei sync --config /config/config.toml --data-dir /config --download-dir /photos`, which gives the same once-a-day poll behavior `kei install` produces on a bare host. A `[watch] interval` value in `/config/config.toml` overrides the image default. See [Docker](Docker) for Compose examples and [Synology](Synology) for NAS setups.
 
 ### What `kei install` writes
 

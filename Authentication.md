@@ -35,11 +35,13 @@ kei login get-code
 kei login submit-code 123456
 
 # Docker
-docker exec kei kei login get-code
-docker exec -it kei kei login submit-code 123456
+docker exec --user $(id -u):$(id -g) kei kei login get-code
+docker exec -it --user $(id -u):$(id -g) kei kei login submit-code 123456
 ```
 
 `login get-code` performs SRP authentication (if needed) and triggers Apple to push a 2FA code to your trusted devices. `login submit-code` authenticates and submits the code in one step, updating the session file. The running sync process detects the session update and resumes automatically.
+
+For Docker, use the same UID/GID that owns the mounted config directory. This avoids root-owned session files when the container uses `PUID` / `PGID`.
 
 Both accept `-u` if you're running multiple accounts, and `--config` / `--data-dir` to find the right session.
 

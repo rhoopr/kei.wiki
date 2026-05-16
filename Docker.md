@@ -130,11 +130,13 @@ kei runs in the background, syncing your photos. The session and stored credenti
 When Apple invalidates the session, kei fires a `2fa_required` notification and waits - no restart loops, no repeated API calls. Submit the code from outside the container:
 
 ```sh
-docker exec kei kei login get-code
-docker exec -it kei kei login submit-code 123456
+docker exec --user $(id -u):$(id -g) kei kei login get-code
+docker exec -it --user $(id -u):$(id -g) kei kei login submit-code 123456
 ```
 
 kei detects the session update and automatically resumes syncing. To get alerted when this happens, set up a [notification script](#notifications).
+
+Use the same UID/GID that owns your mounted `/config` directory. This matters when the container uses `PUID` / `PGID`: `docker exec` bypasses the entrypoint, so without `--user` these commands can write root-owned session files that the running daemon can't read.
 
 ## Running one-off commands
 
@@ -160,7 +162,7 @@ docker compose run --rm kei import-existing --download-dir /photos
 docker compose start
 ```
 
-`login get-code` and `login submit-code` are the exceptions - the watch loop releases the lock during its idle sleep, and those commands retry briefly on contention, so the `docker exec` recipes in the previous section work as written.
+`login get-code` and `login submit-code` are the exceptions - the watch loop releases the lock during its idle sleep, and those commands retry briefly on contention, so the `docker exec --user` recipes in the previous section work as written.
 
 ## Passwords
 

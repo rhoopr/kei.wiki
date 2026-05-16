@@ -131,6 +131,7 @@ Import existing local files into the state database. Key flags: [`-d, --download
 | [Content Filtering](Content-Filtering) | Media type, date range, album filters |
 | [Retry & Resilience](Retry) | Exponential backoff, checksum verification |
 | [Watch Mode](Watch-Mode) | Continuous sync with interval |
+| [Service](Service) | Background service behavior, logs, status, and restarts |
 | [EXIF Handling](Exif) | Date tag reading and writing |
 | [Folder Structure](Folder-Structure) | Date-based directory organization |
 | [Configuration](Configuration) | TOML config file guide |

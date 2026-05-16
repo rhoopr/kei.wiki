@@ -26,6 +26,7 @@
 - [[Content Filtering|Content-Filtering]]
 - [[Retry & Resilience|Retry]]
 - [[Watch Mode|Watch-Mode]]
+- [[Service]]
 - [[EXIF Handling|Exif]]
 - [[Folder Structure|Folder-Structure]]
 - [[Configuration]]

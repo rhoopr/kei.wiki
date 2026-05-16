@@ -75,7 +75,7 @@ Then head to [Home](Home) or the [README quick start](https://github.com/rhoopr/
 
 ## Registering kei as a service
 
-After the binary is installed, run `kei install` to register a long-running sync service. The service runs `kei service run`, which is `kei sync` with a watch interval default of once per day (86400 seconds). Override it with `--watch-with-interval` in your config.
+After the binary is installed, run `kei install` to register a long-running sync service. The service runs `kei service run`, which is `kei sync` with a watch interval default of once per day (86400 seconds). Override it with `--watch-with-interval` in your config. See [Service](Service) for runtime behavior, logs, status, and restart commands.
 
 ### macOS
 

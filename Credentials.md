@@ -43,20 +43,24 @@ On native platforms, kei uses the OS keyring:
 - **Linux** - Secret Service D-Bus API (GNOME Keyring, KDE Wallet)
 - **Windows** - Credential Manager
 
-In environments without a keyring - Docker containers, headless servers, SSH sessions - kei falls back to an AES-256-GCM encrypted file in the data directory. The encryption key is stored alongside the ciphertext, so this protects against casual exposure (`grep`, `cat`, accidental backups) but not against an attacker with filesystem access. For stronger protection, use `--password-command` with an external secret manager.
+Native installs should use the OS keyring. Passwords are protected by your OS login credentials and hardware-backed storage where the platform supports it.
+
+In environments without a keyring - Docker containers, headless servers, WSL without D-Bus, SSH sessions without a secret service - kei falls back to an AES-256-GCM encrypted file in the data directory. The encryption key is stored alongside the ciphertext, so this protects against casual exposure (`grep`, `cat`, `docker inspect`, accidental backups) but not against an attacker with filesystem access to the config volume. For stronger protection, use `--password-command` with an external secret manager.
 
 `password backend` tells you which one is active.
 
 ## Docker
 
-The `docker-compose.yml` includes commented examples for each approach. From most to least secure:
+The `docker-compose.yml` includes commented examples for each approach.
 
-**Encrypted credential store** (recommended for Docker)
+**Encrypted credential store** (easy Docker setup)
 
 ```sh
 # Store the password interactively - run once, then kei decrypts from /config automatically
 docker compose run -it --rm kei password set --data-dir /config
 ```
+
+This is fine for a personal container on a trusted host. Don't treat it as a strong boundary on shared infrastructure, since the decryption key lives on the same mounted volume.
 
 **Docker secrets**
 
@@ -81,6 +85,16 @@ secrets:
 environment:
   - ICLOUD_PASSWORD=${ICLOUD_PASSWORD}
 ```
+
+## Recommendations
+
+| Environment | Best fit |
+|-------------|----------|
+| Desktop or laptop | `kei password set` with the OS keyring |
+| Docker or NAS | `--password-command` with a secret manager, or `--password-file` with Docker secrets |
+| Cron or systemd | `--password-file` or `--password-command`, so secrets aren't stored in service files |
+
+The encrypted file fallback is convenient when no keyring exists. It's a fallback, not a replacement for a real secret manager.
 
 ## Password security
 

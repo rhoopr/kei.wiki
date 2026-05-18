@@ -1,56 +1,87 @@
 # `import-existing`
 
-Scan a local directory and mark matching iCloud assets as already downloaded in the state database. The next sync skips these files instead of re-downloading them.
+Scan a local directory and mark matching iCloud assets as already downloaded in the state database. The next sync skips those files instead of re-downloading them.
 
 ## Usage
 
-```sh
-kei import-existing -u my@email.address -d /photos
+Put the directory and path-shaping settings in TOML:
+
+```toml
+[auth]
+username = "my@email.address"
+
+[download]
+directory = "/photos"
+folder_structure = "%Y/%m/%d"
+
+[photos]
+resolution = "original"
 ```
 
-This authenticates with iCloud, enumerates the library, then walks the download directory matching local files to remote assets by filename and size. Matched files are recorded as `downloaded` in the state DB.
+Then run:
 
-## When to Use
+```sh
+kei import-existing --config ~/.config/kei/config.toml
+```
 
-- Migrating from Python icloudpd (or any other tool) that already downloaded your library
-- Recovering after a database reset when the files are still on disk
-- Adopting kei on a directory that was populated by another method
+Dry run first when you're not sure the config matches the tree:
 
-See [Migration from Python](Migration-from-Python) for the full migration workflow.
+```sh
+kei import-existing --config ~/.config/kei/config.toml --dry-run
+```
 
-## Flags
+## When to use it
 
-[Global flags](Home#global-flags) (`--username`, `--config`, `--data-dir`, `--domain`, `--log-level`) apply to this command.
+- Migrating from Python icloudpd or another downloader.
+- Recovering after a database reset when files are still on disk.
+- Adopting kei on a directory that was populated before kei.
+
+See [Migration from Python](Migration-from-Python) for the full workflow.
+
+## Matching rules
+
+`import-existing` signs in, enumerates selected iCloud assets, computes the paths kei would use, and adopts local files with the expected path and size. It stores kei's SHA-256 for future verification.
+
+For a safer first pass, use strict mode:
+
+```sh
+kei import-existing --config ~/.config/kei/config.toml --strict
+```
+
+Strict mode fetches a small prefix from iCloud and compares it with the local file before adopting a same-name, same-size match.
+
+## Config it reads
+
+Import uses the same path derivation settings as sync:
+
+| Setting | TOML |
+|---|---|
+| Directory | `[download].directory` |
+| Folder templates | `[download].folder_structure*` |
+| File match policy | `[photos].file_match_policy` |
+| Resolution and extras | `[photos].resolution`, `edited`, `alternative`, `raw_policy`, `force_resolution` |
+| Live photo behavior | `[photos].live_photo_mode`, `live_resolution`, `live_photo_mov_filename_policy` |
+| Unicode filename policy | `[photos].keep_unicode_in_filenames` |
+| Albums, smart folders, unfiled | `[filters].albums`, `[filters].smart_folders`, `[filters].unfiled` |
+| Media filters | `[filters].media` |
+
+If the config doesn't match the old tree, files land in the unmatched bucket and the next sync may download another copy.
+
+## Runtime flags
 
 | Flag | Description |
 |------|-------------|
-| [`-d, --download-dir`](CLI‑download-dir) | Local directory containing existing files (required) |
-| [`--library`](CLI‑library) | Library zone(s) to match against. Repeatable; same grammar as `kei sync --library`. |
-| [`--folder-structure`](CLI‑folder-structure) | Unfiled-pass template (default: `%Y/%m/%d`) |
-| [`--folder-structure-albums`](CLI‑folder-structure-albums) | Album-pass template (default: `{album}`). New in v0.13. |
-| [`--folder-structure-smart-folders`](CLI‑folder-structure-smart-folders) | Smart-folder-pass template (default: `{smart-folder}`). New in v0.13. |
-| [`--file-match-policy`](CLI‑file-match-policy) | Filename deduplication policy. Must match the original download. |
-| [`--size`](CLI‑size) | Size variant the original tree was downloaded with |
-| [`--live-photo-mode`](CLI‑live-photo-mode) | Live-photo handling used at original download |
-| [`--live-photo-size`](CLI‑live-photo-size) | Live-photo size used at original download |
-| [`--live-photo-mov-filename-policy`](CLI‑live-photo-mov-filename-policy) | MOV filename style used at original download |
-| [`--align-raw`](CLI‑align-raw) | RAW alignment policy used at original download |
-| [`--force-size`](CLI‑force-size) | Force-size used at original download |
-| [`--keep-unicode-in-filenames`](CLI‑keep-unicode-in-filenames) | Must match the setting used during the original download |
-| `--force-empty` | Override the empty-library guard (rare; only when you genuinely emptied a library) |
-| [`--recent`](CLI‑recent) | Only check the N most recent assets |
-| `--no-progress-bar` | Disable the progress bar |
-| [`-p, --password`](CLI‑password) | iCloud password |
-| [`--password-file`](CLI‑password-file) | Read password from a file |
-| [`--password-command`](CLI‑password-command) | Run a command to get the password |
-
-`import-existing` derives expected paths via the same chain `kei sync` uses, so `--folder-structure*`, `--file-match-policy`, `--keep-unicode-in-filenames`, and the size/live-photo flags must match what produced the files on disk. If the folder layout doesn't match, files end up in the unmatched bucket and re-download on the next sync.
-
-Album, smart-folder, and unfiled selection come from the TOML `[filters]` section, not from import-specific CLI flags. If your sync used `[filters].albums`, `[filters].smart_folders`, or `[filters].unfiled`, run import with the same `--config` file. With no TOML selection, import uses the sync defaults: all user albums, no smart folders, and the unfiled pass enabled.
-
-If you're adopting a tree previously synced under v0.12 defaults, point `--folder-structure-albums` at the v0.12 layout (`{album}/%Y/%m/%d`) or move the files into the v0.13 default shape (`{album}/...` flat) before running import.
+| `--config` | TOML config path |
+| `--library` | One-run library scope for import. Same grammar as `[filters].libraries` |
+| `--recent` | Only check N recent assets. The `30d` days form is sync-only |
+| `--dry-run` | Report matches without writing state rows |
+| `--strict` | Verify a cloud prefix before adopting |
+| `--force-empty` | Override the empty-library safety guard |
+| `--no-progress-bar` | Disable progress bar |
+| `--password`, `--password-file`, `--password-command` | Password sources for this run |
 
 ## Related
 
 - [State Tracking](State-Tracking)
 - [Migration from Python](Migration-from-Python)
+- [Configuration](Configuration)

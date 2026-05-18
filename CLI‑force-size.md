@@ -1,21 +1,7 @@
-# `--force-size`
+# --force-size
 
-Only download the requested size variant. Skip assets that don't have the exact size available, instead of falling back to the original.
+This CLI/env config surface was removed in v0.20.
 
-## Usage
+Current setting: `[photos].force_resolution`.
 
-```sh
-# Download only medium-sized versions; skip assets without a medium variant
-kei sync -u my@email.address -d /photos --size medium --force-size
-```
-
-## Details
-
-- **Default**: `false`
-- **Type**: Boolean flag
-
-By default, if the requested [`--size`](CLI‑size) variant isn't available for an asset, kei falls back to downloading the original. With `--force-size`, assets without the exact requested size are skipped entirely.
-
-## See Also
-
-- [`--size`](CLI‑size)
+See [v0.20 Migration](v0.20-Migration) for the full mapping and [Configuration](Configuration) for the current TOML shape.

@@ -1,25 +1,51 @@
 # kei Documentation
 
-> **Coming from Python icloudpd?** See the [Migration Guide](Migration-from-Python) for flag mapping and how to import existing files.
+kei syncs iCloud Photos media to local storage.
+
+> Coming from Python icloudpd? See [Migration from Python](Migration-from-Python).
+>
+> Moving to v0.20? See [v0.20 Migration](v0.20-Migration).
 
 ## Getting Started
 
 ```sh
-# Homebrew (macOS & Linux)
+# Homebrew (macOS and Linux)
 brew install rhoopr/kei/kei
 
-# Or Docker
-docker pull ghcr.io/rhoopr/kei:latest
+# Generate a TOML config
+kei config setup
 
-# Then run
-kei sync -u my@email.address -d /photos
+# Run one sync
+kei sync
 ```
 
-See [Install](Install) for pre-built binaries, building from source, and the FreeBSD `--no-default-features` build.
+A minimal `~/.config/kei/config.toml`:
 
-Use `--dry-run` to preview what would be downloaded. Use `kei login` to verify credentials without starting a download.
+```toml
+[auth]
+username = "you@example.com"
 
-> **Note:** kei requires ADP to be off and "Access iCloud Data on the Web" to be on. See [Authentication](Authentication#advanced-data-protection-adp) for details.
+[download]
+directory = "/photos"
+```
+
+Docker users mount the same file at `/config/config.toml`. See [Docker](Docker).
+
+See [Install](Install) for pre-built binaries, source builds, Docker, and the FreeBSD `--no-default-features` build.
+
+Use `--dry-run` to preview one run. Use `kei login` to verify credentials without starting a download.
+
+> kei requires ADP to be off and "Access iCloud Data on the Web" to be on. See [Authentication](Authentication#advanced-data-protection-adp).
+
+## Source model
+
+v0.20 uses a smaller CLI surface:
+
+- TOML is for settings you want to keep.
+- CLI flags are for one run or one action.
+- Env vars are for secrets, config path/bootstrap, process-manager glue, and tests.
+
+`kei config show` prints the resolved v0.20 TOML. `kei config setup` writes a starter file.
 
 ## Commands
 
@@ -27,7 +53,7 @@ kei uses subcommands for different operations. Running without a subcommand defa
 
 | Command | Description |
 |---------|-------------|
-| [`sync`](Sync) | Download photos from iCloud (default) |
+| [`sync`](Sync) | Download photos from iCloud |
 | [`login`](Login) | Authenticate and complete 2FA (`get-code`, `submit-code`) |
 | [`list`](List) | List albums (`albums`) or libraries (`libraries`) |
 | [`password`](Password) | Manage stored credentials (`set`, `clear`, `backend`) |
@@ -38,90 +64,28 @@ kei uses subcommands for different operations. Running without a subcommand defa
 | [`reset`](Reset) | Delete state database (`state`) or clear sync tokens (`sync-token`) |
 | [`status`](Status) | Show sync status and database summary |
 | [`verify`](Verify) | Verify downloaded files exist and optionally check checksums |
-| [`reconcile`](Reconcile) | Mark assets as failed when their local file is missing, so the next sync re-downloads them |
+| [`reconcile`](Reconcile) | Mark missing local files as failed so the next sync re-downloads them |
 | [`import-existing`](Import-Existing) | Import existing local files into the state database |
 
-> **Backward compatibility:** The old command names (`--auth-only`, `retry-failed`, `reset-state`, `get-code`, `submit-code`, `credential`, `setup`, `--list-albums`, `--list-libraries`) still work but print a deprecation warning.
+## Common runtime flags
 
-```sh
-# These are equivalent
-kei -u my@email.address -d /photos
-kei sync -u my@email.address -d /photos
-
-# Check sync status
-kei status -u my@email.address
-
-# List failed downloads
-kei status -u my@email.address --failed
-
-# Retry failed downloads
-kei sync --retry-failed -u my@email.address -d /photos
-
-# Verify files exist and checksums match
-kei verify -u my@email.address --checksums
-```
-
-See [State Tracking](State-Tracking) for details on how the database works.
-
-## CLI Reference
-
-### Global Flags
-
-These apply to all commands:
+These apply broadly and are still CLI flags in v0.20:
 
 | Flag | Description |
 |------|-------------|
-| [`-u, --username`](CLI‑username) | Apple ID email |
-| [`--config`](CLI‑config) | TOML config file path (default: `~/.config/kei/config.toml`) |
-| [`--data-dir`](CLI‑data-dir) | Session, state, and credential storage path |
-| [`--domain`](CLI‑domain) | iCloud region (`com` or `cn`) |
-| [`--log-level`](CLI‑log-level) | Log verbosity (`debug`, `info`, `warn`, `error`) |
-| `-v, --verbose` | Alias for `--log-level info` with the full log format |
-| [`--friendly`](CLI‑friendly) / [`--no-friendly`](CLI‑no-friendly) | Force the friendly terminal UI on or off |
+| `--config` | TOML config file path, default `~/.config/kei/config.toml` |
+| `--log-level` | `debug`, `info`, `warn`, or `error` |
+| `-v, --verbose` | Alias for `--log-level info` with full log formatting |
+| `--friendly`, `--no-friendly` | Force the friendly terminal UI on or off |
+| `-p, --password` | One-run password input. Prefer safer sources when possible |
+| `--password-file` | Read the password from a file or Docker secret |
+| `--password-command` | Read the password from an external command |
+| `--dry-run` | Preview without writing files or state |
+| `--only-print-filenames` | Print planned paths for scripting |
+| `--retry-failed` | Re-sync only previously failed assets |
+| `--recent`, `--skip-created-before`, `--skip-created-after` | One-run date or recency scope |
 
-### [`sync`](Sync)
-
-Download photos from iCloud. The default when no subcommand is given.
-
-Key flags: [`-d, --download-dir`](CLI‑download-dir), [`-a, --album`](CLI‑album), [`--smart-folder`](CLI‑smart-folder), [`--unfiled`](CLI‑unfiled), [`--library`](CLI‑library), [`--folder-structure-albums`](CLI‑folder-structure-albums), [`--size`](CLI‑size), [`--threads`](CLI‑threads), [`--bandwidth-limit`](CLI‑bandwidth-limit), [`--watch-with-interval`](CLI‑watch-with-interval), [`--dry-run`](CLI‑dry-run), [`--report-json`](CLI‑report-json), [`--http-port`](CLI‑http-port), [`--retry-failed`](CLI‑retry-failed), [`--max-download-attempts`](CLI‑max-download-attempts)
-
-See the [full sync flag reference](Sync#flags).
-
-### [`login`](Login)
-
-Authenticate with iCloud. Subcommands: `get-code`, `submit-code <code>`.
-
-### [`list`](List)
-
-List albums or libraries. Subcommands: `albums`, `libraries`. Accepts [`--library`](CLI‑library) to scope the listing.
-
-### [`password`](Password)
-
-Manage stored credentials. Subcommands: `set`, `clear`, `backend`.
-
-### [`reset`](Reset)
-
-Reset state data. Subcommands: `state` (delete DB), `sync-token` (clear sync tokens).
-
-### [`config`](Config)
-
-Configuration management. Subcommands: `show` (dump resolved config), `setup` (interactive wizard).
-
-### [`status`](Status)
-
-Show sync summary and database stats. Use `--failed` to list failed assets with errors.
-
-### [`verify`](Verify)
-
-Verify downloaded files exist. Use `--checksums` for SHA256 content verification.
-
-### [`reconcile`](Reconcile)
-
-Flip `downloaded` rows in the state DB to `failed` when their local file is missing, so the next sync re-downloads them. Use `--dry-run` to preview without writing.
-
-### [`import-existing`](Import-Existing)
-
-Import existing local files into the state database. Key flags: [`-d, --download-dir`](CLI‑download-dir), [`--folder-structure`](CLI‑folder-structure), [`--library`](CLI‑library).
+Persistent sync settings live in [Configuration](Configuration).
 
 ## Features
 

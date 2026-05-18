@@ -6,10 +6,10 @@ Detect assets the state DB thinks are downloaded but are missing from disk, and 
 
 ```sh
 # Preview what would change (safe, no writes)
-kei reconcile -u my@email.address --dry-run
+kei reconcile --dry-run
 
 # Apply: flip every missing file's row to status=failed
-kei reconcile -u my@email.address
+kei reconcile
 ```
 
 ## What it does
@@ -35,15 +35,15 @@ For each asset with `status = 'downloaded'` in the state DB, check whether the r
 |------|-------------|
 | `--dry-run` | Preview the count without updating the state DB |
 
-[Global flags](Home#global-flags) (`--username`, `--config`, `--data-dir`, `--domain`, `--log-level`) apply to this command.
+Common runtime flags such as `--config`, `--log-level`, `--friendly`, and `--no-friendly` apply to this command.
 
 ## Periodic reconcile in watch mode
 
-Watch-mode users can run reconcile on a schedule with [`--reconcile-every-n-cycles`](CLI‑reconcile-every-n-cycles) (or `[watch] reconcile_every_n_cycles`) instead of invoking the command by hand. Off by default; pair with `--watch-with-interval` for things like hourly sync + daily reconcile.
+Watch-mode users can run reconcile on a schedule with `[watch].reconcile_every_n_cycles` instead of invoking the command by hand. Off by default. Pair it with `[watch].interval` for things like hourly sync plus daily reconcile.
 
 ## Related
 
 - [State Tracking](State-Tracking)
 - [`kei status`](Status)
 - [`kei verify`](Verify) - cross-check SHA256 checksums (stricter, slower)
-- [`--reconcile-every-n-cycles`](CLI‑reconcile-every-n-cycles) - periodic reconcile in watch mode
+- [Watch Mode](Watch-Mode) - periodic reconcile in watch mode

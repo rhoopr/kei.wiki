@@ -24,16 +24,16 @@ The `password` subcommand manages stored passwords:
 
 ```sh
 # Store a password (prompts interactively)
-kei password set -u my@email.address
+kei password set
 
 # Remove a stored password
-kei password clear -u my@email.address
+kei password clear
 
 # Show which backend is active
 kei password backend
 ```
 
-> The old `credential` subcommand still works as an alias.
+The account comes from `[auth].username` in the config file, or from `ICLOUD_USERNAME` for automation.
 
 ### Backends
 
@@ -57,7 +57,7 @@ The `docker-compose.yml` includes commented examples for each approach.
 
 ```sh
 # Store the password interactively - run once, then kei decrypts from /config automatically
-docker compose run -it --rm kei password set --data-dir /config
+docker compose run -it --rm kei password set
 ```
 
 This is fine for a personal container on a trusted host. Don't treat it as a strong boundary on shared infrastructure, since the decryption key lives on the same mounted volume.
@@ -69,10 +69,13 @@ services:
   kei:
     secrets:
       - icloud_password
-    command: >-
-      sync --config /config/config.toml
-      --data-dir /config --download-dir /photos
-      --password-file /run/secrets/icloud_password
+    command:
+      - service
+      - run
+      - --config
+      - /config/config.toml
+      - --password-file
+      - /run/secrets/icloud_password
 
 secrets:
   icloud_password:
@@ -100,7 +103,7 @@ The encrypted file fallback is convenient when no keyring exists. It's a fallbac
 
 Regardless of source, passwords are handled as `SecretString` values internally. They're auto-zeroized when dropped and redacted from `Debug` / `Display` output. The `ICLOUD_PASSWORD` environment variable is cleared from the process after reading.
 
-Config files containing a `password` field log a warning if they're group/world-readable.
+Plaintext `[auth].password` is not supported. Use `kei password set`, `[auth].password_file`, `[auth].password_command`, or `ICLOUD_PASSWORD` for automation.
 
 ## Related
 

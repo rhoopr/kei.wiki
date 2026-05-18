@@ -1,18 +1,23 @@
 # Live Photos
 
-Live photos consist of a still image and a short MOV video clip. kei downloads both components.
+Live photos contain a still image and a short MOV companion. kei can download both components, only one component, or neither.
 
-## How It Works
+## Config
 
-When a photo asset has a live photo component, the download pipeline creates two download tasks: one for the still image and one for the MOV file. Both are downloaded to the same directory, side by side.
+```toml
+[photos]
+live_photo_mode = "both"          # both, image-only, video-only, skip
+live_resolution = "original"      # original, medium, thumb
+live_photo_mov_filename_policy = "suffix" # suffix, original
+```
 
-## MOV Filename Policy
+## How it works
 
-The [`--live-photo-mov-filename-policy`](CLI‑live-photo-mov-filename-policy) flag controls how the MOV file is named:
+When an asset has a live photo component, the download pipeline creates separate tasks for the still image and the MOV. Both land in the same directory.
+
+## MOV filename policy
 
 ### `suffix` (default)
-
-Adds a suffix to distinguish the MOV from the still image:
 
 | Source | Still image | MOV file |
 |--------|-------------|----------|
@@ -21,42 +26,45 @@ Adds a suffix to distinguish the MOV from the still image:
 
 ### `original`
 
-Replaces the extension with `.MOV`:
-
 | Source | Still image | MOV file |
 |--------|-------------|----------|
 | HEIC | `IMG_1234.HEIC` | `IMG_1234.MOV` |
 | JPEG | `IMG_1234.JPG` | `IMG_1234.MOV` |
 
-## MOV Collision Handling
+## MOV collision handling
 
-If a regular video already exists at the same path as a live photo companion MOV, kei detects the collision by comparing file sizes. When the sizes differ (indicating a different file), the companion MOV is saved with the asset ID appended before the extension - for example, `IMG_0001-ASSET_ID.MOV`. If the sizes match, the file is assumed to be already downloaded and is skipped.
+If a regular video already exists at the same path as a live photo companion MOV, kei compares file sizes. Different size means a different file, so the companion MOV gets the asset ID appended before the extension, such as `IMG_0001-ASSET_ID.MOV`. Matching size is treated as already downloaded.
 
-## MOV Size
-
-The MOV video quality can be controlled independently from the still image using [`--live-photo-size`](CLI‑live-photo-size). Options are `original`, `medium`, `thumb`, and `adjusted`.
-
-The `adjusted` option downloads Apple's edited version of the live photo MOV (if one exists). When no adjusted version is available, it falls back to `original` unless `--force-size` is set.
-
-## Dedup Suffix Consistency
-
-When two live photos share the same base filename and size-based deduplication adds a suffix to the HEIC (e.g., `IMG_1234-12345.HEIC`), the MOV companion now derives from the deduped HEIC name (`IMG_1234-12345_HEVC.MOV`). This keeps the pair visually matched on disk.
-
-## Live Photo Mode
-
-Use [`--live-photo-mode`](CLI‑live-photo-mode) to control which components are downloaded:
+## Mode
 
 | Mode | Still image | MOV companion |
 |------|-------------|---------------|
-| `both` (default) | Yes | Yes |
-| `image-only` | Yes | No |
-| `video-only` | No | Yes |
-| `skip` | No | No |
+| `both` | yes | yes |
+| `image-only` | yes | no |
+| `video-only` | no | yes |
+| `skip` | no | no |
 
-This does not affect standalone videos - use [`--skip-videos`](CLI‑skip-videos) for that.
+This does not affect standalone videos. Use `[filters].media` for that.
 
-## Related Flags
+## Edited live photos
 
-- [`--live-photo-size`](CLI‑live-photo-size)
-- [`--live-photo-mov-filename-policy`](CLI‑live-photo-mov-filename-policy)
-- [`--live-photo-mode`](CLI‑live-photo-mode)
+Set `edited = true` to include adjusted/edited extras when Apple provides them:
+
+```toml
+[photos]
+resolution = "original"
+live_resolution = "original"
+edited = true
+```
+
+Missing edited extras are skipped.
+
+## Dedup suffix consistency
+
+When two live photos share the same base filename and size-based deduplication adds a suffix to the still image, the MOV companion derives from the deduped still name too. That keeps the pair visually matched on disk.
+
+## Related
+
+- [Configuration](Configuration)
+- [Content Filtering](Content-Filtering)
+- [Folder Structure](Folder-Structure)

@@ -13,6 +13,9 @@
 **Getting Started**
 
 - [[Install]]
+- [[Configuration]]
+- [[Docker]]
+- [[v0.20 Migration|v0.20-Migration]]
 - [[Migration from Python|Migration-from-Python]]
 
 **Features**
@@ -29,6 +32,4 @@
 - [[Service]]
 - [[EXIF Handling|Exif]]
 - [[Folder Structure|Folder-Structure]]
-- [[Configuration]]
-- [[Docker]]
 - [[Synology]]

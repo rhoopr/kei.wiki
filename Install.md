@@ -75,7 +75,7 @@ Then head to [Home](Home) or the [README quick start](https://github.com/rhoopr/
 
 ## Registering kei as a service
 
-After the binary is installed, run `kei install` to register a long-running sync service. The service runs `kei service run`, which is `kei sync` with a watch interval default of once per day (86400 seconds). Override it with `--watch-with-interval` in your config. See [Service](Service) for runtime behavior, logs, status, and restart commands.
+After the binary is installed, run `kei install` to register a long-running sync service. The service runs `kei service run`, which is `kei sync` with a watch interval default of once per day, 86400 seconds. Override it with `[watch].interval` in `config.toml`. See [Service](Service) for runtime behavior, logs, status, and restart commands.
 
 ### macOS
 
@@ -175,7 +175,7 @@ kei uninstall --purge    # also wipes %USERPROFILE%\.config\kei
 
 `kei install` is a no-op inside containers. Docker, Kubernetes, Podman, and similar runtimes already supervise the process; writing a launchd plist or systemd unit on the container's rootfs would never be invoked.
 
-Existing `docker compose up -d` workflows are unchanged. The image sets `KEI_WATCH_WITH_INTERVAL=86400` and its `CMD` runs `kei sync --config /config/config.toml --data-dir /config --download-dir /photos`, which gives the same once-a-day poll behavior `kei install` produces on a bare host. A `[watch] interval` value in `/config/config.toml` overrides the image default. See [Docker](Docker) for Compose examples and [Synology](Synology) for NAS setups.
+Docker supervises kei directly. The image sets `KEI_DATA_DIR=/config` and its `CMD` runs `kei service run --config /config/config.toml`, so the container stays alive and polls once per day when `[watch].interval` is unset. Put `[download].directory = "/photos"` and any other durable settings in `/config/config.toml`. See [Docker](Docker) for Compose examples and [Synology](Synology) for NAS setups.
 
 ### What `kei install` writes
 

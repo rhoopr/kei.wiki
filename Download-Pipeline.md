@@ -8,11 +8,11 @@ Assets flow from the iCloud API directly into the download pipeline. The API is 
 
 For a library with 100k+ photos, downloads begin within seconds of authentication completing.
 
-On subsequent runs, the pipeline checks for changes using a CloudKit syncToken before enumerating. If nothing changed, the cycle completes in 1-2 API calls. When changes exist, only the delta is processed - new assets go through the download pipeline, deletions are logged and skipped. Pass [`--no-incremental`](CLI‑no-incremental) to force a full enumeration. See [State Tracking](State-Tracking#incremental-sync) for details.
+On subsequent runs, the pipeline checks for changes using a CloudKit sync token before enumerating. If nothing changed, the cycle completes in 1-2 API calls. When changes exist, only the delta is processed - new assets go through the download pipeline, deletions are logged and skipped. Clear sync tokens with `kei reset sync-token` when you need the next sync to do a full enumeration. See [State Tracking](State-Tracking#incremental-sync).
 
 ## Concurrent Downloads
 
-Multiple files can be downloaded simultaneously using [`--threads`](CLI‑threads) (default: 10). Downloads use `buffer_unordered` - files complete in whatever order they finish, not the order they were started. The legacy `--threads-num` spelling still parses with a deprecation warning.
+Multiple files can be downloaded simultaneously. Set `[download].threads` in TOML. Downloads use `buffer_unordered` - files complete in whatever order they finish, not the order they were started.
 
 ## Separate Download Client
 
@@ -33,7 +33,7 @@ If the server does not support Range requests and returns HTTP 200 instead of 20
 
 ### Temp File Suffix
 
-Partial downloads use `.kei-tmp` as the temp file suffix by default (changed from `.part` in v0.2.0). This avoids conflicts with Nextcloud, Seafile, and other WebDAV sync clients that reject or ignore `.part` files. The suffix is configurable via [`--temp-suffix`](CLI‑temp-suffix).
+Partial downloads use `.kei-tmp` as the temp file suffix by default (changed from `.part` in v0.2.0). This avoids conflicts with Nextcloud, Seafile, and other WebDAV sync clients that reject or ignore `.part` files. The suffix is configurable with `[download].temp_suffix`.
 
 ### Content-Length Verification
 
@@ -71,12 +71,12 @@ After 30 seconds, remaining in-flight downloads are cancelled. A second signal f
 
 ## File Collision Handling
 
-When multiple iCloud assets share the same filename (common with generic names like `IMG_0001.jpg`), the default [`--file-match-policy`](CLI‑file-match-policy) (`name-size-dedup-with-suffix`) ensures both files are preserved:
+When multiple iCloud assets share the same filename (common with generic names like `IMG_0001.jpg`), the default [`--file-match-policy`](CLI‑file-match-policy) (`name-size-dedup-with-suffix`) keeps both files:
 
 - If a file exists with the **same size**, it's considered already downloaded and skipped
 - If a file exists with a **different size**, the new file is saved with a size suffix (e.g., `photo-12345.jpg`)
 
-This matches Python icloudpd's behavior and ensures no photos are silently skipped due to filename collisions.
+This matches Python icloudpd's behavior and keeps photos from being silently skipped due to filename collisions.
 
 ### AM/PM Filename Variants
 
@@ -90,11 +90,11 @@ Filenames exceeding the 255-byte filesystem limit are truncated while preserving
 
 ## Path Traversal Protection
 
-Both album names and `--folder-structure` values are sanitized to prevent directory traversal. The sanitizer strips `../` sequences, Windows reserved names (`CON`, `NUL`, etc.), and leading dots that could create hidden directories.
+Album names and folder template values are sanitized to prevent directory traversal. The sanitizer strips `../` sequences, Windows reserved names (`CON`, `NUL`, etc.), and leading dots that could create hidden directories.
 
 ## WEBP Recognition
 
-WEBP images (`org.webmproject.webp`) are correctly classified as images. Previously they defaulted to the movie type, which caused `--skip-videos` to incorrectly exclude WEBP photos.
+WEBP images (`org.webmproject.webp`) are correctly classified as images. Previously they defaulted to the movie type, which caused video-skip media filters to incorrectly exclude WEBP photos.
 
 ## Atomic Writes
 
@@ -110,7 +110,7 @@ After each cycle, kei logs a human-readable summary:
 
 Bytes downloaded and bytes written to disk are tracked through the pipeline. The disk number can be higher than the download number when EXIF datetime tags are written to files.
 
-For machine-readable output with per-reason skip breakdowns and byte totals, use [`--report-json`](CLI‑report-json). The same stats are available as environment variables in [`--notification-script`](CLI‑notification-script).
+For machine-readable output with per-reason skip breakdowns and byte totals, set `[report].json`. The same stats are available to notification scripts as environment variables.
 
 ## Progress Bar
 
@@ -120,15 +120,10 @@ Already-downloaded files advance the progress counter on resume, so the bar refl
 
 The total is based on photo count. Each photo can produce multiple files (live photo MOVs, RAW alternates), so the counter may slightly overshoot the total.
 
-## Related Flags
+## Related
 
-- [`--threads`](CLI‑threads)
-- [`--bandwidth-limit`](CLI‑bandwidth-limit)
-- [`--max-retries`](CLI‑max-retries)
-- [`--temp-suffix`](CLI‑temp-suffix)
-- [`--file-match-policy`](CLI‑file-match-policy)
-- [`--no-progress-bar`](CLI‑no-progress-bar)
-- [`--no-incremental`](CLI‑no-incremental)
-- [`--report-json`](CLI‑report-json)
+- [Configuration](Configuration)
+- [Retry & Resilience](Retry)
+- [Folder Structure](Folder-Structure)
 - [`kei reset sync-token`](Reset)
 - [`--dry-run`](CLI‑dry-run)

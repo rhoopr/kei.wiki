@@ -1,26 +1,7 @@
-# `--temp-suffix`
+# --temp-suffix
 
-Set the file extension used for in-progress downloads.
+This CLI/env config surface was removed in v0.20.
 
-## Usage
+Current setting: `[download].temp_suffix`.
 
-```sh
-# Use default (.kei-tmp)
-kei sync -u my@email.address -d /photos
-
-# Use custom suffix
-kei sync -u my@email.address -d /photos --temp-suffix .downloading
-```
-
-## Details
-
-- **Default**: `.kei-tmp`
-- **Type**: String
-
-Partial downloads are written to a temporary file with this suffix, then atomically renamed to the final filename on completion. The default was changed from `.part` in v0.2.0 to avoid conflicts with Nextcloud, Seafile, and other WebDAV sync clients that reject or delete `.part` files.
-
-If you are not using a sync client that conflicts with `.part`, or if you want to match Python icloudpd's behavior, you can set `--temp-suffix .part`.
-
-## See Also
-
-- [Download Pipeline](Download-Pipeline)
+See [v0.20 Migration](v0.20-Migration) for the full mapping and [Configuration](Configuration) for the current TOML shape.

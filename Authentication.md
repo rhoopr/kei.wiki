@@ -25,7 +25,7 @@ Once verified, the session can be trusted so that future runs don't require 2FA 
 
 ### Headless MFA (Docker / Cron)
 
-When stdin isn't a terminal - inside a Docker container, a cron job, or a systemd service - kei can't prompt for a 2FA code interactively. Instead, it fires a `2fa_required` notification (if a `--notification-script` is configured) and waits for the session file to be updated.
+When stdin isn't a terminal - inside a Docker container, a cron job, or a systemd service - kei can't prompt for a 2FA code interactively. Instead, it fires a `2fa_required` notification if `[notifications].script` is configured and waits for the session file to be updated.
 
 Use `login get-code` to trigger a push notification, then `login submit-code` to complete 2FA:
 
@@ -43,7 +43,7 @@ docker exec -it --user $(id -u):$(id -g) kei kei login submit-code 123456
 
 For Docker, use the same UID/GID that owns the mounted config directory. This avoids root-owned session files when the container uses `PUID` / `PGID`.
 
-Both accept `-u` if you're running multiple accounts, and `--config` / `--data-dir` to find the right session.
+Both commands use the same `--config` path as the running worker. For multiple accounts, use the config whose `[auth].username` matches the session you want to update.
 
 A typical Docker workflow:
 
@@ -57,7 +57,7 @@ A typical Docker workflow:
 
 ## Session Persistence
 
-After successful authentication, session cookies and trust tokens are saved to the [`--data-dir`](CLI‑data-dir) directory (default `~/.config/kei/`). On subsequent runs, these are loaded to avoid re-authentication. The old `--cookie-directory` flag still works as an alias.
+After successful authentication, session cookies and trust tokens are saved to the data directory. By default, that is the config directory. Set top-level `data_dir` in TOML when you need a different location. Docker uses `KEI_DATA_DIR=/config` as runtime glue.
 
 Files are written with `0o600` permissions. Corrupt files are detected and recovered automatically.
 
@@ -86,7 +86,7 @@ A per-account lock file (`{data_dir}/{username}.lock`) prevents multiple kei ins
 
 ### Proactive Session Refresh
 
-In watch mode (`--watch-with-interval`), the session is validated before each download cycle. If the session has expired, kei automatically re-authenticates using the stored password or prompts for credentials. This prevents long-running syncs from failing silently due to expired sessions.
+In watch mode, the session is validated before each download cycle. If the session has expired, kei automatically re-authenticates using the stored password or prompts for credentials. This prevents long-running syncs from failing silently due to expired sessions.
 
 ### Mid-Sync Session Recovery
 
@@ -99,7 +99,7 @@ kei detects these auth errors during downloads and automatically triggers re-aut
 3. The download pass resumes from where it left off (already-downloaded files are skipped)
 4. Up to 3 re-authentication attempts are made before giving up
 
-This ensures large syncs (which can run for hours) survive session invalidation without manual intervention.
+This lets large syncs, which can run for hours, survive session invalidation without manual intervention.
 
 > [!NOTE]
 > In headless mode (non-interactive stdin), 2FA prompts won't work. If re-authentication requires 2FA, you'll see a message suggesting to run `kei login` interactively first, then restart the sync.
@@ -172,11 +172,7 @@ Multiple password sources are supported - interactive prompt, environment variab
 
 ## Related Flags
 
-- [`--username`](CLI‑username)
-- [`--password`](CLI‑password)
-- [`--password-file`](CLI‑password-file)
-- [`--password-command`](CLI‑password-command)
-- [`--save-password`](CLI‑save-password)
-- [`--data-dir`](CLI‑data-dir)
+- [Configuration](Configuration)
+- [Credentials](Credentials)
 - [`kei login`](Login)
-- [`--domain`](CLI‑domain)
+- [Docker](Docker)

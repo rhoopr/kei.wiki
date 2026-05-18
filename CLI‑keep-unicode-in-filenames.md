@@ -1,22 +1,7 @@
-# `--keep-unicode-in-filenames`
+# --keep-unicode-in-filenames
 
-Preserve Unicode characters in downloaded filenames instead of stripping them.
+This CLI/env config surface was removed in v0.20.
 
-## Usage
+Current setting: `[photos].keep_unicode_in_filenames`.
 
-```sh
-kei sync -u my@email.address -d /photos --keep-unicode-in-filenames
-```
-
-## Details
-
-- **Default**: `false`
-- **Type**: Boolean flag
-
-By default, kei strips non-ASCII Unicode characters from filenames during sanitization. This prevents issues on filesystems that don't handle Unicode well (e.g., FAT32, some NAS devices).
-
-With `--keep-unicode-in-filenames`, the original Unicode characters are preserved. Use this if your filesystem and tooling handle Unicode correctly and you want to keep original filenames intact (e.g., photos with CJK characters or emoji in their names).
-
-## See Also
-
-- [Folder Structure](Folder-Structure)
+See [v0.20 Migration](v0.20-Migration) for the full mapping and [Configuration](Configuration) for the current TOML shape.

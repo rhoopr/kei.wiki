@@ -1,24 +1,7 @@
-# `--skip-videos`
+# --skip-videos
 
-Don't download video files.
+This CLI/env config surface was removed in v0.20.
 
-## Usage
+Current setting: `[filters].media`.
 
-```sh
-kei sync -u my@email.address -d /photos --skip-videos
-```
-
-## Details
-
-- **Default**: `false`
-- **Type**: Boolean flag
-
-Filters out all video assets (MOV, MP4, etc.) from the download. Photos and live photo still images are still downloaded.
-
-> [!NOTE]
-> This does not affect live photo MOV companion files. Use [`--live-photo-mode`](CLI‑live-photo-mode) to control those.
-
-## See Also
-
-- [`--skip-photos`](CLI‑skip-photos)
-- [`--live-photo-mode`](CLI‑live-photo-mode)
+See [v0.20 Migration](v0.20-Migration) for the full mapping and [Configuration](Configuration) for the current TOML shape.

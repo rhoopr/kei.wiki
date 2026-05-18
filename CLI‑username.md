@@ -1,17 +1,9 @@
-# `--username` / `-u`
+# --username
 
-Apple ID email address used to authenticate with iCloud.
+This CLI/env config surface was removed in v0.20.
 
-## Usage
+Current setting: `[auth].username`.
 
-```sh
-kei sync -u my@email.address -d /photos
-kei sync --username my@email.address -d /photos
-```
+ICLOUD_USERNAME still works for automation.
 
-## Details
-
-- **Required**: Yes
-- **Type**: String
-
-The username is passed directly to Apple's SRP-6a authentication flow. This must be the email address associated with your Apple ID.
+See [v0.20 Migration](v0.20-Migration) for the full mapping and [Configuration](Configuration) for the current TOML shape.

@@ -1,28 +1,7 @@
-# `--live-photo-mov-filename-policy`
+# --live-photo-mov-filename-policy
 
-Controls how live photo MOV companion files are named.
+This CLI/env config surface was removed in v0.20.
 
-## Usage
+Current setting: `[photos].live_photo_mov_filename_policy`.
 
-```sh
-kei sync -u my@email.address -d /photos --live-photo-mov-filename-policy original
-```
-
-## Details
-
-- **Default**: `suffix`
-- **Type**: Enum
-- **Values**: `suffix`, `original`
-
-| Policy | HEIC source | JPEG source | Result |
-|--------|-------------|-------------|--------|
-| `suffix` | `IMG_1234.HEIC` | `IMG_1234.JPG` | `IMG_1234_HEVC.MOV` / `IMG_1234.MOV` |
-| `original` | `IMG_1234.HEIC` | `IMG_1234.JPG` | `IMG_1234.MOV` |
-
-The `suffix` policy adds `_HEVC` for HEIC sources to distinguish the MOV from a potential standalone video with the same name. The `original` policy always replaces the extension with `.MOV`.
-
-## See Also
-
-- [`--live-photo-size`](CLI‑live-photo-size)
-- [`--live-photo-mode`](CLI‑live-photo-mode)
-- [Live Photos](Live-Photos)
+See [v0.20 Migration](v0.20-Migration) for the full mapping and [Configuration](Configuration) for the current TOML shape.

@@ -2,22 +2,20 @@
 
 Delete state data to start fresh.
 
-Replaces the deprecated `reset-state` command and `--reset-sync-token` flag.
-
 ## Usage
 
 ```sh
 # Delete the state database (prompts for confirmation)
-kei reset state -u my@email.address
+kei reset state
 
 # Delete without prompting
-kei reset state -u my@email.address --yes
+kei reset state --yes
 
 # Clear sync tokens only (keeps download history; prompts for confirmation on a TTY)
-kei reset sync-token -u my@email.address
+kei reset sync-token
 
 # Skip the confirmation prompt (required under non-interactive use)
-kei reset sync-token -u my@email.address --yes
+kei reset sync-token --yes
 ```
 
 ## Subcommands
@@ -38,15 +36,13 @@ Use this if incremental sync gets stuck - for example, the server keeps rejectin
 
 | Flag | Description |
 |------|-------------|
-| `-y, --yes` | Skip the confirmation prompt (required under non-interactive use; v0.13.2 added) |
+| `-y, --yes` | Skip the confirmation prompt (required under non-interactive use) |
 
-Without `--yes`, the command prompts on a TTY (warning that the next sync re-enumerates every asset) and errors under non-interactive use. The hidden legacy alias `kei reset-sync-token` keeps its original auto-confirm behavior so shell scripts and Docker callers don't break before the v0.20 removal.
-
-For a one-time full scan without clearing stored tokens, use [`--no-incremental`](CLI‑no-incremental) on `sync` instead.
+Without `--yes`, the command prompts on a TTY, warning that the next sync re-enumerates every asset, and errors under non-interactive use.
 
 ## Flags
 
-[Global flags](Home#global-flags) (`--username`, `--config`, `--data-dir`, `--domain`, `--log-level`) apply to this command.
+Common runtime flags such as `--config`, `--log-level`, `--friendly`, and `--no-friendly` apply to this command.
 
 ## Related
 

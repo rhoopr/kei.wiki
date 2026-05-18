@@ -1,45 +1,7 @@
-# `--notify-systemd`
+# --notify-systemd
 
-Enable systemd service notifications via `sd_notify`.
+This CLI/env config surface was removed in v0.20.
 
-## Usage
+Current setting: `[watch].notify_systemd`.
 
-```sh
-kei sync -u my@email.address -d /photos --watch-with-interval 3600 --notify-systemd
-```
-
-## Details
-
-- **Default**: Disabled
-- **Type**: Boolean flag
-- **Platform**: Linux only (no-op on macOS and Windows)
-
-When enabled, kei sends `sd_notify` messages to the systemd service manager:
-
-| Message | When |
-|---------|------|
-| `READY=1` | After successful authentication |
-| `STATUS=...` | With cycle progress (e.g., downloaded count) |
-| `STOPPING=1` | On shutdown signal |
-| `WATCHDOG=1` | Heartbeat during operation (when `WatchdogSec=` is configured) |
-
-This flag is designed for use with [`--watch-with-interval`](CLI‑watch-with-interval) in a systemd service unit with `Type=notify`.
-
-## Example
-
-```ini
-[Service]
-Type=notify
-ExecStart=/usr/local/bin/kei sync \
-    --username my@email.address \
-    --download-dir /photos \
-    --watch-with-interval 3600 \
-    --notify-systemd
-WatchdogSec=7200
-```
-
-## See Also
-
-- [Watch Mode](Watch-Mode)
-- [`--watch-with-interval`](CLI‑watch-with-interval)
-- [`--pid-file`](CLI‑pid-file)
+See [v0.20 Migration](v0.20-Migration) for the full mapping and [Configuration](Configuration) for the current TOML shape.

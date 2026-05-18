@@ -1,83 +1,74 @@
 # Watch Mode
 
-Watch mode runs kei as a long-lived process, repeating the download cycle at a fixed interval.
+Watch mode runs kei as a long-lived process and repeats the sync cycle at a fixed interval.
 
 ## Usage
 
-```sh
-# Sync every hour
-kei sync -u my@email.address -d /photos --watch-with-interval 3600
+```toml
+[watch]
+interval = 3600
 ```
 
-## How It Works
+Then run:
 
-After completing a full download pass (enumerate → filter → download), the process sleeps for the specified number of seconds, then starts a new pass. This repeats indefinitely until stopped by a shutdown signal (Ctrl+C, SIGTERM, or SIGHUP).
+```sh
+kei sync
+```
 
-Each cycle checks for changes using a stored CloudKit syncToken. If nothing changed since the last cycle, the check completes in 1-2 API calls and the cycle ends immediately. When changes are detected, only the delta is downloaded. On the first cycle (no stored token), a full enumeration is performed. See [State Tracking](State-Tracking#incremental-sync) for details.
+For service and Docker deployments, prefer `kei service run`. If no config sets `[watch].interval`, `service run` falls back to once per day, 86400 seconds.
 
-The minimum interval is 60 seconds. Values below 60 are rejected at startup. Apple rate-limits aggressively, and short intervals risk account lockouts.
+## How it works
 
-## Graceful Shutdown
+After a download pass, kei sleeps for the configured number of seconds, then starts another pass. It repeats until stopped.
 
-Sending Ctrl+C, SIGTERM, or SIGHUP during a watch mode cycle will:
+Each cycle checks for changes using stored CloudKit sync tokens. If nothing changed, the check usually completes in 1-2 API calls. On the first cycle, or after sync tokens are reset, kei performs a full enumeration.
 
-1. Finish any in-flight downloads (partial `.kei-tmp` files are kept for resume)
-2. Skip remaining queued downloads
-3. Exit cleanly
+The minimum interval is 60 seconds. Short intervals risk Apple rate limiting.
 
-If in-flight downloads don't finish within 30 seconds, they're cancelled and the process exits. If the signal arrives during the sleep interval between cycles, the sleep is interrupted and the process exits immediately. A second signal at any point force-exits the process.
+## Graceful shutdown
 
-## Periodic Reconcile
+Ctrl+C, SIGTERM, or SIGHUP during a cycle will:
 
-`--reconcile-every-n-cycles N` (or `[watch] reconcile_every_n_cycles = N`) runs a reconcile pass every N watch cycles, catching files that were deleted from the download directory between syncs. The check is the same one [`kei reconcile`](Reconcile) runs by hand: any `status = 'downloaded'` row whose `local_path` no longer exists on disk is flipped to `failed` and re-downloaded on the next cycle.
+1. Finish in-flight downloads when possible.
+2. Keep partial `.kei-tmp` files for resume.
+3. Skip queued downloads.
+4. Persist state and exit.
 
-Off by default. A common pairing is `--watch-with-interval 3600 --reconcile-every-n-cycles 24` (hourly sync, daily reconcile).
+A second signal force-exits.
 
-## Album Refresh
+## Periodic reconcile
 
-Albums are re-resolved at the start of each watch cycle. If you create a new album in iCloud, it will be discovered on the next cycle without restarting the daemon.
+`[watch].reconcile_every_n_cycles = N` runs a read-only reconcile check every N watch cycles. It catches files deleted from the download directory between syncs. Missing files are marked `failed` so the next sync re-downloads them.
 
-## Error Tolerance
+```toml
+[watch]
+interval = 3600
+reconcile_every_n_cycles = 24
+```
 
-When a download cycle ends with partial failures (some files downloaded, some failed), watch mode logs a warning and continues to the next cycle instead of exiting. Transient failures are expected in long-running sessions - the next cycle retries failed assets automatically via the state database.
+`0` or an unset key disables the periodic check.
 
-Only a complete failure (no files downloaded at all) causes the daemon to exit.
+## systemd integration
 
-## systemd Integration
-
-On Linux, use [`--notify-systemd`](CLI‑notify-systemd) to integrate with systemd's service manager. kei sends:
-
-- `READY=1` after authentication completes
-- `STATUS=` with cycle progress updates
-- `STOPPING=1` on shutdown
-- `WATCHDOG=1` heartbeats (if `WatchdogSec=` is configured)
-
-Use [`--pid-file`](CLI‑pid-file) to write a PID file for service managers that need it.
-
-### Example systemd unit
+`kei install` writes service files that run `kei service run`. On Linux, kei uses systemd notification support from the generated unit. If you run your own unit, set the durable settings in TOML:
 
 ```ini
-[Unit]
-Description=kei photo sync
-After=network-online.target
-
 [Service]
 Type=notify
-ExecStart=/usr/local/bin/kei sync \
-    --username my@email.address \
-    --download-dir /photos \
-    --watch-with-interval 3600 \
-    --notify-systemd \
-    --pid-file /run/kei.pid
+ExecStart=/usr/local/bin/kei service run --config /etc/kei/config.toml
 Restart=on-failure
 WatchdogSec=7200
-
-[Install]
-WantedBy=multi-user.target
 ```
 
-## Related Flags
+```toml
+[watch]
+interval = 3600
+notify_systemd = true
+pid_file = "/run/kei.pid"
+```
 
-- [`--watch-with-interval`](CLI‑watch-with-interval)
-- [`--notify-systemd`](CLI‑notify-systemd)
-- [`--pid-file`](CLI‑pid-file)
+## Related
+
+- [Service](Service)
+- [Configuration](Configuration)
+- [Docker](Docker)

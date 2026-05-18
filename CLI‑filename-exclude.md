@@ -1,35 +1,7 @@
-# `--filename-exclude`
+# --filename-exclude
 
-Exclude files matching glob patterns.
+This CLI/env config surface was removed in v0.20.
 
-## Usage
+Current setting: `[filters].filename_exclude`.
 
-```sh
-# Skip AAE sidecar files
-kei sync --filename-exclude "*.AAE"
-
-# Skip multiple patterns
-kei sync --filename-exclude "*.AAE" --filename-exclude "Screenshot*"
-```
-
-## Details
-
-- **Default**: none
-- **Type**: Multi-value glob pattern
-- **Env**: `KEI_FILENAME_EXCLUDE` (comma-separated)
-- **TOML**: `[filters] filename_exclude`
-
-Patterns are matched against the asset filename (not the full path). Matching is case-insensitive. Standard glob syntax is supported (`*`, `?`, `[...]`).
-
-Patterns are compiled once at startup for performance.
-
-## TOML Example
-
-```toml
-[filters]
-filename_exclude = ["*.AAE", "Screenshot*", "IMG_E*"]
-```
-
-## See Also
-
-- [Content Filtering](Content-Filtering)
+See [v0.20 Migration](v0.20-Migration) for the full mapping and [Configuration](Configuration) for the current TOML shape.

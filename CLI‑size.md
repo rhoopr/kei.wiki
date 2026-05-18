@@ -1,25 +1,7 @@
-# `--size`
+# --size
 
-Image size variant to download.
+This CLI/env config surface was removed in v0.20.
 
-## Usage
+Current setting: `[photos].resolution`, plus `edited` and `alternative` for extra variants.
 
-```sh
-kei sync -u my@email.address -d /photos --size medium
-```
-
-## Details
-
-- **Default**: `original`
-- **Type**: Enum
-- **Values**: `original`, `medium`, `thumb`, `adjusted`, `alternative`
-
-| Value | Description |
-|-------|-------------|
-| `original` | Full-resolution original |
-| `medium` | Mid-resolution version |
-| `thumb` | Thumbnail |
-| `adjusted` | Edited version (falls back to original if unavailable) |
-| `alternative` | Alternative version (e.g., RAW when JPEG is original) |
-
-Only a single size can be specified per run.
+See [v0.20 Migration](v0.20-Migration) for the full mapping and [Configuration](Configuration) for the current TOML shape.

@@ -1,80 +1,64 @@
 # Retry & Resilience
 
-kei is designed to handle unreliable network conditions and transient iCloud API failures.
+kei retries transient iCloud and download failures, verifies downloaded bytes, and records failed assets in the state database.
 
-## Error Classification
+## Config
 
-Errors are classified as transient or permanent:
+```toml
+[download.retry]
+per_transfer = 3
+per_asset = 10
+```
+
+`per_transfer` is the retry budget inside one file transfer. `per_asset` is the lifetime attempt cap across sync runs. Set `per_asset = 0` to disable the cap.
+
+## Error classification
 
 | Type | Examples | Retried? |
 |------|----------|----------|
-| Transient | HTTP 5xx, 429 (rate limit), timeouts, connection resets, checksum mismatch | Yes |
-| Permanent | HTTP 4xx (except 429), disk I/O errors | No |
+| Transient | HTTP 5xx, 429, timeouts, connection resets, checksum mismatch | yes |
+| Permanent | HTTP 4xx except 429, disk I/O errors | no |
 
-Checksum mismatches are treated as transient because they typically indicate a truncated transfer or expired CDN URL, not actual data corruption.
+Checksum mismatches are treated as transient because they usually mean a truncated transfer or expired CDN URL.
 
-## Exponential Backoff
+## Backoff
 
-Retries use exponential backoff with jitter. The initial delay is derived from [`--max-retries`](CLI‑max-retries) (more retries → longer initial wait, since "more patient" usually means "let the failing service recover" rather than "hammer faster"):
+The initial delay is derived from `per_transfer`:
 
-| `--max-retries` | Initial delay | Pattern |
-|-----------------|---------------|---------|
-| 1 – 2 | 2s | ~2s, ~4s |
-| 3 (default) | 5s | ~5s, ~10s, ~20s |
-| 4 – 6 | 10s | ~10s, ~20s, ~40s, ~60s, ~60s, ~60s |
-| 7 + | 30s | starts at 30s and caps at 60s |
+| `per_transfer` | Initial delay |
+|---|---|
+| 1-2 | 2s |
+| 3 | 5s |
+| 4-6 | 10s |
+| 7+ | 30s |
 
-Random jitter is added to prevent multiple concurrent downloads from retrying at the same time. The maximum delay is capped at 60 seconds.
+Random jitter is added so concurrent downloads don't retry at the same moment. The maximum delay is capped at 60 seconds.
 
-The legacy [`--retry-delay`](CLI‑retry-delay) flag still parses (deprecated, removal in v0.20.0) and overrides the derived initial delay during the deprecation window.
-
-## Two-Phase Recovery
+## Cleanup pass
 
 The download pipeline has two phases:
 
-1. **Main pass** - Downloads all assets with per-file retries (up to [`--max-retries`](CLI‑max-retries), default: 3, max 100)
-2. **Cleanup pass** - Re-fetches CDN URLs from iCloud for all failures, then retries them at concurrency 1
+1. Main pass - downloads all assets with per-file retries.
+2. Cleanup pass - re-fetches CDN URLs for failures, then retries them at concurrency 1.
 
-The cleanup pass addresses a common failure mode: CDN download URLs expire during long syncs. By re-fetching URLs from iCloud, the cleanup pass gets fresh URLs that are more likely to succeed. Running at concurrency 1 gives large files full bandwidth.
+The cleanup pass handles expired CDN URLs during long syncs.
 
-## Timeout Strategy
+## API call retries
 
-File downloads use a dedicated HTTP client with no total request timeout, preventing large files from being killed mid-transfer. Stalled connections are detected via a 120s read timeout (no bytes received for 120 seconds). API calls use a separate 30s total timeout for fast failure.
-
-## API Call Retries
-
-Retries apply not just to downloads but also to API calls:
+Retries also apply to CloudKit calls:
 
 - Album and photo enumeration
 - Zone listing
 - Library fetching
 
-These use the same backoff strategy.
+CloudKit sometimes returns HTTP 200 with retryable error codes in the JSON body, such as `TRY_AGAIN_LATER`, `CAS_OP_LOCK`, `RETRY_LATER`, or `THROTTLED`. kei detects and retries those too.
 
-## CloudKit Server Errors
+## Failed assets
 
-CloudKit sometimes returns success HTTP status codes (200) but embeds error codes in the JSON response body. kei detects these server-side errors and retries them automatically:
+Assets that still fail are marked `failed` with the error message. The next normal sync prepares failed assets for retry. Use `kei status --failed` to inspect them and `kei sync --retry-failed` for a one-run failed-only pass.
 
-| Error Code | Meaning |
-|------------|---------|
-| `TRY_AGAIN_LATER` | General server overload |
-| `CAS_OP_LOCK` | Concurrent access conflict |
-| `RETRY_LATER` | Throttle signal |
-| `THROTTLED` | Rate limiting |
+## Related
 
-These errors are most common during photo enumeration of large libraries, where they can cause silent page loss if not retried. The same exponential backoff strategy is used.
-
-## Download Summary
-
-After all downloads complete, a summary is printed with:
-
-- Total assets processed
-- Successful downloads (with EXIF failure count if any occurred)
-- Failed downloads
-- Elapsed time
-
-## Related Flags
-
-- [`--max-retries`](CLI‑max-retries)
-- [`--max-download-attempts`](CLI‑max-download-attempts)
-- [`--retry-failed`](CLI‑retry-failed)
+- [State Tracking](State-Tracking)
+- [Download Pipeline](Download-Pipeline)
+- [Configuration](Configuration)

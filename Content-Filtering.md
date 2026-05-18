@@ -1,100 +1,150 @@
 # Content Filtering
 
-kei provides several ways to control which assets are downloaded.
+kei provides several ways to control which assets are downloaded. In v0.20, persistent filters live in TOML.
 
-## By Media Type
+## Media type
 
-| Flag | Effect |
-|------|--------|
-| [`--skip-videos`](CLI‑skip-videos) | Skip standalone video files |
-| [`--skip-photos`](CLI‑skip-photos) | Skip image files (download only videos) |
-| [`--live-photo-mode`](CLI‑live-photo-mode) | Control live photo handling: `both`, `image-only`, `video-only`, `skip` |
-
-These can be combined. For example, `--skip-photos --live-photo-mode skip` downloads only standalone videos.
-
-## By Date Range
-
-| Flag | Effect |
-|------|--------|
-| [`--skip-created-before`](CLI‑skip-created-before) | Skip assets older than a date or interval |
-| [`--skip-created-after`](CLI‑skip-created-after) | Skip assets newer than a date or interval |
-
-Both accept ISO 8601 dates (`2024-01-01`) or relative intervals (`30d`).
-
-Combine them to download a specific window:
-
-```sh
-kei sync -u me@email.com -d /photos \
-  --skip-created-before 2024-01-01 \
-  --skip-created-after 2024-12-31
+```toml
+[filters]
+media = ["photos", "videos", "live-photos"]
 ```
 
-## By Library
+To skip standalone videos:
 
-By default, syncs run against your personal library (`PrimarySync`). [`--library`](CLI‑library) is repeatable in v0.13 and accepts sentinels (`primary`, `shared`, `all`, `none`), named zones, and `!name` exclusions in one grammar:
-
-```sh
-kei sync --library primary --library SharedSync-AB12CD34   # primary plus one named zone
-kei sync --library shared                                  # every shared zone, primary excluded
-kei sync --library all '!SharedSync-Photos'                # all but one
+```toml
+[filters]
+media = ["photos", "live-photos"]
 ```
 
-Use [`kei list libraries`](List) to see what's available.
+To skip normal photos but keep videos and live photos:
 
-## By Album / Smart Folder / Unfiled
-
-v0.13 splits selection into three orthogonal axes; each is repeatable, accepts sentinels, and accepts inline `!name` exclusions:
-
-| Flag | Default | Sentinels | Picks |
-|------|---------|-----------|-------|
-| [`--album`](CLI‑album) | `all` | `all` / `none` | User-created albums |
-| [`--smart-folder`](CLI‑smart-folder) | `none` | `all` / `all-with-sensitive` / `none` | Apple smart folders (Favorites, Hidden, Screenshots, Live, etc.) |
-| [`--unfiled`](CLI‑unfiled) | `true` | `true` / `false` | Library-wide pass for photos not in any album |
-
-```sh
-# every album except Drafts
-kei sync --album '!Drafts'
-
-# only smart-folder Favorites, no album passes, no unfiled
-kei sync --album none --smart-folder Favorites --unfiled false
-
-# everything: every album, every smart folder (incl. Hidden / Recently Deleted), unfiled
-kei sync --smart-folder all-with-sensitive
+```toml
+[filters]
+media = ["videos", "live-photos"]
 ```
 
-`--exclude-album` is deprecated in v0.13 — use `--album '!NAME'` instead. The old form still works through v0.20 with a warning.
+Live photo component handling is separate:
 
-## By Filename Pattern
-
-Use [`--filename-exclude`](CLI‑filename-exclude) to skip files matching glob patterns. Patterns are case-insensitive.
-
-```sh
-kei sync --filename-exclude "*.AAE" --filename-exclude "Screenshot*"
+```toml
+[photos]
+live_photo_mode = "both" # both, image-only, video-only, skip
 ```
 
-## By Recency
+## Date range
 
-Use [`--recent N`](CLI‑recent) to download only the N most recently added photos. Numeric limits cap API pagination per pass. `sync` also accepts a days window like `--recent 30d`, which maps to `--skip-created-before`.
+For one run:
 
-## RAW Alignment
+```sh
+kei sync --skip-created-before 2024-01-01 --skip-created-after 2024-12-31
+```
 
-Use [`--align-raw`](CLI‑align-raw) to control how RAW+JPEG pairs are handled. When a photo has both an Original and Alternative version, this policy can swap them so the RAW file becomes the primary download (or vice versa).
+For a permanent mirror scope:
+
+```toml
+[filters]
+skip_created_before = "2024-01-01"
+skip_created_after = "2024-12-31"
+```
+
+Both accept ISO dates or relative intervals such as `30d`.
+
+## Libraries
+
+```toml
+[filters]
+libraries = ["primary"]
+```
+
+Accepted selectors:
+
+- `primary`
+- `shared`
+- `all`
+- `none`
+- a CloudKit zone name
+- `!name` to exclude
+- `=literal` to escape a value that looks like a sentinel
+
+Use `kei list libraries` to see available libraries.
+
+## Albums, smart folders, and unfiled
+
+```toml
+[filters]
+albums = ["all", "!Drafts"]
+smart_folders = ["none"]
+unfiled = true
+```
+
+Defaults:
+
+| Key | Default | Picks |
+|---|---|---|
+| `albums` | `["all"]` | User-created albums |
+| `smart_folders` | `["none"]` | Apple smart folders |
+| `unfiled` | `true` | Photos not in any user album |
+
+Example: only Favorites, no user albums, no unfiled pass:
+
+```toml
+[filters]
+albums = ["none"]
+smart_folders = ["Favorites"]
+unfiled = false
+```
+
+Example: every smart folder including sensitive folders:
+
+```toml
+[filters]
+smart_folders = ["all-with-sensitive"]
+```
+
+## Filename patterns
+
+```toml
+[filters]
+filename_exclude = ["*.AAE", "Screenshot*"]
+```
+
+Patterns are case-insensitive globs.
+
+## Recency
+
+For one run:
+
+```sh
+kei sync --recent 100
+kei sync --recent 30d
+```
+
+For a permanent mirror scope:
+
+```toml
+[filters]
+recent = 100
+```
+
+Numeric limits cap API pagination per pass. The days form maps to `skip_created_before`.
+
+## RAW policy
+
+```toml
+[photos]
+raw_policy = "as-is" # as-is, prefer-raw, prefer-jpeg
+```
 
 | Policy | Effect |
 |--------|--------|
-| `as-is` | No change (default) |
-| `original` | RAW Alternative becomes the Original |
-| `alternative` | RAW Original becomes the Alternative |
+| `as-is` | Keep Apple's primary/alternative ordering |
+| `prefer-raw` | Prefer RAW when RAW+JPEG are available |
+| `prefer-jpeg` | Prefer JPEG when RAW+JPEG are available |
 
-The swap is applied before the size lookup, so `--size original` combined with `--align-raw original` downloads the RAW file.
+## Filter order
 
-## Filter Ordering
-
-Selectors and filters are applied in this order:
-
-1. Selectors (`--library`, `--album`, `--smart-folder`, `--unfiled`) decide which passes run and which assets each pass enumerates.
-2. Media type filters (`--skip-videos`, `--skip-photos`, `--live-photo-mode`)
-3. Date range filters (`--skip-created-before/after`)
-4. Filename patterns (`--filename-exclude`)
-5. Recency limit (`--recent`)
-6. Existing file check (skip already-downloaded files)
+1. Library, album, smart-folder, and unfiled selectors decide which passes run.
+2. Media filters and live-photo mode filter tasks.
+3. Date range filters run.
+4. Filename patterns run.
+5. Recency limits cap enumeration.
+6. Existing files and state DB rows skip already-downloaded work.

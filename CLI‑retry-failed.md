@@ -17,11 +17,11 @@ When set, kei skips the normal CloudKit enumeration path and instead re-queues e
 
 Failed assets are reset to `pending` and run through the standard download pipeline. Successes flip to `downloaded`; failures bump `download_attempts` and stay `failed` (subject to [`--max-download-attempts`](CLI‑max-download-attempts)).
 
-This is also the path triggered automatically on subsequent normal syncs — every `failed` asset is retried alongside any new pending work. `--retry-failed` is the explicit "only do that, skip everything else" form.
+This is also the path triggered automatically on subsequent normal syncs - every `failed` asset is retried alongside any new pending work. `--retry-failed` is the explicit "only do that, skip everything else" form.
 
 ## See Also
 
 - [`--max-retries`](CLI‑max-retries)
 - [`--max-download-attempts`](CLI‑max-download-attempts)
-- [`kei status --failed`](Status) — list current failures with their error messages
+- [`kei status --failed`](Status) - list current failures with their error messages
 - [State Tracking](State-Tracking)

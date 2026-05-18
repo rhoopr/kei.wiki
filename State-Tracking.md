@@ -76,15 +76,14 @@ Transient zone-level errors (THROTTLED, RETRY_LATER, etc.) don't trigger a full 
 
 ### Forcing a full scan
 
-```sh
-# Skip incremental, do a full enumeration this run
-kei sync -u you@example.com -d ~/Photos --no-incremental
+Clear stored sync tokens, then run sync again:
 
-# Clear all stored tokens
-kei reset sync-token -u you@example.com
+```sh
+kei reset sync-token
+kei sync
 ```
 
-See [`--no-incremental`](CLI‑no-incremental) and [`kei reset sync-token`](CLI‑reset-sync-token).
+See [`kei reset sync-token`](CLI‑reset-sync-token).
 
 ## Subcommands
 
@@ -106,7 +105,7 @@ The state database enables several management commands:
 If you have files from a previous tool (Python icloudpd, manual download, etc.), use `import-existing` to populate the database:
 
 ```sh
-kei import-existing -u my@email.address -d /photos
+kei import-existing --config ~/.config/kei/config.toml
 ```
 
 This scans the download directory, matches files to iCloud assets by filename and size, and marks them as downloaded. The next sync will skip these files.
@@ -116,7 +115,7 @@ This scans the download directory, matches files to iCloud assets by filename an
 To start fresh and re-download everything:
 
 ```sh
-kei reset state -u my@email.address --yes
+kei reset state --yes
 ```
 
 This deletes the database file. The next sync will treat all assets as new.
@@ -127,11 +126,11 @@ The database uses SQLite. Current schema version is **v7**. Migrations apply aut
 
 Tables:
 
-- `assets` — one row per iCloud asset, keyed by `(id, version_size)`
-- `sync_runs` — one row per sync execution, including the `status` lifecycle column added in v7
-- `metadata` — key-value store for sync tokens, schema markers, and the shared-library notice latch
-- `asset_albums` — many-to-many between assets and album names (added v5)
-- `asset_people` — face-recognition labels per asset (added v5)
+- `assets` - one row per iCloud asset, keyed by `(id, version_size)`
+- `sync_runs` - one row per sync execution, including the `status` lifecycle column added in v7
+- `metadata` - key-value store for sync tokens, schema markers, and the shared-library notice latch
+- `asset_albums` - many-to-many between assets and album names (added v5)
+- `asset_people` - face-recognition labels per asset (added v5)
 
 Schema-version highlights:
 

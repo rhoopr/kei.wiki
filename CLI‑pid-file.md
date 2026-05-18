@@ -1,24 +1,7 @@
-# `--pid-file`
+# --pid-file
 
-Write the process PID to a file on startup.
+This CLI/env config surface was removed in v0.20.
 
-## Usage
+Current setting: `[watch].pid_file`.
 
-```sh
-kei sync -u my@email.address -d /photos --watch-with-interval 3600 --pid-file /run/kei.pid
-```
-
-## Details
-
-- **Default**: None (no PID file written)
-- **Type**: File path
-
-Writes the process ID to the specified file on startup and removes it on exit. Useful for service managers, monitoring tools, and scripts that need to signal the running process.
-
-The PID file is cleaned up on normal exit and on signal-based shutdown (SIGTERM, SIGINT, SIGHUP).
-
-## See Also
-
-- [Watch Mode](Watch-Mode)
-- [`--watch-with-interval`](CLI‑watch-with-interval)
-- [`--notify-systemd`](CLI‑notify-systemd)
+See [v0.20 Migration](v0.20-Migration) for the full mapping and [Configuration](Configuration) for the current TOML shape.

@@ -36,6 +36,28 @@ Drop `--user` for system-wide installs.
 
 The unit is `Type=notify` with `WatchdogSec=120`. kei sends readiness and watchdog pings; systemd manages the PID directly. `Restart=on-failure` with `RestartSec=10s` keeps the worker alive across crashes.
 
+### Exit codes for supervisors
+
+Supervisors should treat non-zero sync exits as failures. Code 2 is the one
+that matters most operationally: the sync started and state was preserved, but
+some assets failed. Alert or retry instead of counting it as a clean run.
+
+| Code | Meaning |
+|---:|---|
+| 0 | Sync finished cleanly, or kei stopped after prompting for 2FA. |
+| 1 | Fatal startup, filesystem, CloudKit, or internal error. |
+| 2 | Partial sync. Some assets failed, so the library isn't current yet. |
+| 3 | Authentication failed before sync could run. Fix credentials or session state. |
+| 4 | Apple returned a terminal auth state, such as a locked account or password reset requirement. |
+
+`Restart=on-failure`, Docker restart policies, launchd, and Windows SCM all see
+codes 1, 2, 3, and 4 as failures at the process-manager layer. That's what you
+usually want for unattended syncs. If you override that behavior, keep a
+separate alert on exit 2 or on the sync report's failed count.
+
+Clap also uses exit 2 for invalid arguments before sync starts. A fixed service
+or container command should only hit code 2 after a started sync goes partial.
+
 ### macOS (launchd)
 
 The plist is `~/Library/LaunchAgents/com.rhoopr.kei.plist`. It runs as your user and writes stdout/stderr to `~/Library/Logs/kei/stdout.log` and `~/Library/Logs/kei/stderr.log`.

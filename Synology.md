@@ -23,6 +23,8 @@ If you just want a working setup and don't need to know why each step exists, fo
         stop_grace_period: 30s
         environment:
           - TZ=America/New_York
+          # Already set by the image. Keep this for lower VSZ in long watch runs.
+          # - MALLOC_ARENA_MAX=2
           - PUID=1026
           - PGID=100
         volumes:

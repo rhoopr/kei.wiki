@@ -8,7 +8,14 @@ The v0.20 image runs:
 kei service run --config /config/config.toml
 ```
 
-It also sets `KEI_DATA_DIR=/config` so sessions, the state DB, credentials, and health data stay on the mounted config volume.
+It also sets:
+
+```sh
+KEI_DATA_DIR=/config
+MALLOC_ARENA_MAX=2
+```
+
+`KEI_DATA_DIR` keeps sessions, the state DB, credentials, and health data on the mounted config volume. `MALLOC_ARENA_MAX=2` keeps glibc from reserving large per-thread malloc arenas during long watch runs. RSS is about the same; VSZ is lower.
 
 ## Setup
 
@@ -42,6 +49,8 @@ services:
     stop_grace_period: 30s
     environment:
       - TZ=${TZ:-UTC}
+      # Already set by the image. Keep this for lower VSZ in long watch runs.
+      # - MALLOC_ARENA_MAX=2
       # ICLOUD_USERNAME still works for automation if you prefer env over [auth].username.
       # - ICLOUD_USERNAME=${ICLOUD_USERNAME}
     volumes:

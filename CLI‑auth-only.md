@@ -1,8 +1,8 @@
 # `--auth-only`
 
-> **Deprecated** - Use [`kei login`](Login) instead. This flag is hidden from `--help` but still accepted.
+This flag was removed in v0.20.
 
-Authenticate with iCloud and exit without downloading anything.
+Use [`kei login`](Login) to authenticate with iCloud and exit without downloading anything.
 
 ## Usage
 

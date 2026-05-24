@@ -1,22 +1,22 @@
 # `--cookie-directory`
 
-> **Deprecated** - Use [`--data-dir`](CLI‑data-dir) instead. This flag is hidden from `--help` but still accepted.
+This flag was removed in v0.20.
 
-Directory for storing session cookies and authentication tokens. It maps to `--data-dir`.
+Use top-level `data_dir` in TOML for a persistent override. Docker still uses `KEI_DATA_DIR=/config` as runtime glue.
 
 ```sh
-# Preferred
-kei -u my@email.address -d /photos --data-dir /path/to/sessions
+kei sync --config ~/.config/kei/config.toml
+```
 
-# Still works (deprecated)
-kei -u my@email.address -d /photos --cookie-directory /path/to/sessions
+```toml
+data_dir = "/path/to/sessions"
 ```
 
 ## Details
 
 - **Default**: `~/.config/kei/`
 - **Type**: String (path)
-- **Replacement**: [`--data-dir`](CLI‑data-dir)
+- **Replacement**: top-level `data_dir` in TOML
 
 The directory stores:
 
@@ -33,4 +33,5 @@ Files are created with `0o600` permissions. Tilde (`~`) is expanded to your home
 
 ## See Also
 
-- [`--data-dir`](CLI‑data-dir)
+- [Configuration](Configuration)
+- [v0.20 Migration](v0.20-Migration)

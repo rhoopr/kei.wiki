@@ -1,8 +1,8 @@
 # `--list-albums` / `-l`
 
-> **Deprecated** - Use [`kei list albums`](List) instead. This flag is hidden from `--help` but still accepted.
+This flag was removed in v0.20.
 
-List all available albums and exit.
+Use [`kei list albums`](List) to list all available albums and exit.
 
 ## Usage
 

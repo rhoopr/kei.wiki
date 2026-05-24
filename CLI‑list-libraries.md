@@ -1,8 +1,8 @@
 # `--list-libraries`
 
-> **Deprecated** - Use [`kei list libraries`](List) instead. This flag is hidden from `--help` but still accepted.
+This flag was removed in v0.20.
 
-List all available iCloud Photos libraries and exit.
+Use [`kei list libraries`](List) to list all available iCloud Photos libraries and exit.
 
 ## Usage
 

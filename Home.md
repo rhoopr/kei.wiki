@@ -4,7 +4,7 @@ kei syncs iCloud Photos media to local storage.
 
 > Coming from Python icloudpd? See [Migration from Python](Migration-from-Python).
 >
-> Moving to v0.20? See [v0.20 Migration](v0.20-Migration).
+> Upgrading to v0.20? See [v0.20 Migration](v0.20-Migration).
 
 ## Getting Started
 

@@ -46,7 +46,7 @@ If the database says a file is downloaded but the file is missing from disk, it'
 
 ### Failed Asset Tracking
 
-Assets that fail to download are marked as `failed` with their error message. This includes assets that exhaust all retry attempts (`--max-retries`) - they're moved from `pending` to `failed` with a descriptive error rather than being silently skipped.
+Assets that fail to download are marked as `failed` with their error message. This includes assets that exhaust retry budgets from `[download.retry]` - they're moved from `pending` to `failed` with a descriptive error rather than being silently skipped.
 
 You can view failed assets with `kei status --failed`. On the next sync, all failed assets are automatically reset to pending and retried with fresh attempt counts - no manual intervention needed.
 

@@ -1,16 +1,29 @@
 # `--no-progress-bar`
 
-Disables the download progress bar.
+Disable progress output for one invocation.
 
 ## Usage
 
 ```sh
-kei sync -u my@email.address -d /photos --no-progress-bar
+kei sync --no-progress-bar
 ```
 
 ## Details
 
-- **Default**: progress bar enabled
-- **Type**: Boolean flag
+- Default: progress output is enabled on TTYs
+- Type: boolean flag
+- TOML key: `[ui].progress_bar = false`
 
-The progress bar is shown by default when stdout is a TTY. It auto-hides in non-TTY environments (piped output, cron jobs). Use this flag to explicitly disable it even on a TTY.
+The progress bar auto-hides in non-TTY environments such as cron, service logs, and pipes. Use this flag to disable it explicitly for one run.
+
+For a permanent setting:
+
+```toml
+[ui]
+progress_bar = false
+```
+
+## Related
+
+- [`--friendly`](CLI‑friendly)
+- [`--only-print-filenames`](CLI‑only-print-filenames)

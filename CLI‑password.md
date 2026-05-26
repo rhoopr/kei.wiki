@@ -1,30 +1,28 @@
 # `--password` / `-p`
 
-iCloud password for authentication.
+Provide the iCloud password for this process.
 
 ## Usage
 
 ```sh
-kei sync -u my@email.address -p 'my-password' -d /photos
-ICLOUD_PASSWORD='my-password' kei sync -u my@email.address -d /photos
+kei sync -p 'my-password'
+ICLOUD_PASSWORD='my-password' kei sync
 ```
 
 ## Details
 
-- **Required**: No (will prompt interactively if omitted)
-- **Type**: String
-- **Environment variable**: `ICLOUD_PASSWORD`
+- Required: no
+- Type: string
+- Env var: `ICLOUD_PASSWORD`
+- Conflicts with `--password-file` and `--password-command`
 
-If neither the flag nor the environment variable is set, you will be prompted to enter your password interactively. The interactive prompt does not echo characters.
+If no password source is set and no stored credential is available, kei prompts interactively.
 
-Passwords are automatically redacted from all log output (replaced with `********`), regardless of log level. This applies to passwords provided via `--password`, `ICLOUD_PASSWORD`, or the interactive prompt.
+Passing passwords as command-line arguments can expose them in shell history and process listings. Prefer `ICLOUD_PASSWORD`, [`--password-file`](CLI‑password-file), [`--password-command`](CLI‑password-command), or `kei password set`.
 
-> [!CAUTION]
-> Passing passwords via command-line arguments may expose them in shell history and process listings. Prefer the environment variable, [`--password-file`](CLI‑password-file), [`--password-command`](CLI‑password-command), or `kei password set`.
+Passwords are redacted from logs and debug output. The `ICLOUD_PASSWORD` environment variable is cleared from the process after reading.
 
-Conflicts with `--password-file` and `--password-command`. Pick one.
-
-## See Also
+## Related
 
 - [`--password-file`](CLI‑password-file)
 - [`--password-command`](CLI‑password-command)

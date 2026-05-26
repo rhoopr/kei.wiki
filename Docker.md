@@ -140,7 +140,7 @@ docker exec kei kei import-existing --config /config/config.toml
 For `docker run --rm`, override the default service command:
 
 ```sh
-docker run --rm   -v "$PWD/config:/config"   -v "/path/to/photos:/photos"   ghcr.io/rhoopr/kei:latest   sync --config /config/config.toml --dry-run
+docker run --rm -v "$PWD/config:/config" -v "/path/to/photos:/photos" ghcr.io/rhoopr/kei:latest sync --config /config/config.toml --dry-run
 ```
 
 ## Run as a non-root user (PUID/PGID)
@@ -171,7 +171,7 @@ Place a script in the mounted config directory and reference it from TOML:
 script = "/config/notify.sh"
 ```
 
-The script receives `KEI_EVENT`, `KEI_MESSAGE`, `KEI_ICLOUD_USERNAME`, and sync summary variables. See [`--notification-script`](CLI‑notification-script).
+The script receives `KEI_EVENT`, `KEI_MESSAGE`, `KEI_ICLOUD_USERNAME`, and sync summary variables.
 
 ## Health checks
 
@@ -222,14 +222,15 @@ The file is overwritten atomically after each cycle.
 
 ## Tags
 
-Published on release and on every push to `main`:
+Release tags publish semver tags plus `latest`. Source changes on `main` publish `main` and the commit short SHA.
 
 | Tag pattern | Example | Description |
 |-------------|---------|-------------|
 | `latest` | `latest` | Most recent release from the default branch |
-| `X.Y.Z` | `0.14.2` | Specific release |
-| `X.Y` | `0.14` | Latest patch of a given minor release |
-| `<short-sha>` | `79ce1de` | Exact commit from `main` |
+| `X.Y.Z` | `0.20.0` | Specific release |
+| `X.Y` | `0.20` | Latest patch of a given minor release |
+| `main` | `main` | Current default branch image |
+| `<short-sha>` | `79ce1de` | Exact build commit |
 
 Pin to `X.Y.Z` in production so upgrades are intentional.
 

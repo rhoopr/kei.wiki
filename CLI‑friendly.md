@@ -1,35 +1,41 @@
 # `--friendly`
 
-Forces the friendly progress UX on for one invocation: verb-cycling spinners, summary card, lifecycle narration, sign-off line. Mirrored by `KEI_FRIENDLY=1`.
+Force the friendly terminal UI on for one invocation.
 
 ## Usage
 
 ```sh
-kei sync -u my@email.address -d /photos --friendly
+kei sync --friendly
 ```
 
 ## Details
 
-- **Default**: on for plain TTYs. The flag is only needed to override a TOML `[ui] friendly = false` or to re-enable friendly mode in a context that auto-disabled it but still has a usable terminal.
-- **Type**: Boolean flag
-- **Mutually exclusive with**: `--no-friendly` (clap `overrides_with`; the last flag on the command line wins).
+- Default: auto on plain TTYs
+- Type: boolean flag
+- TOML key: `[ui].friendly`
+- Mutually exclusive with `--no-friendly`; the last flag wins
 
-The auto-off rules below take priority over `--friendly` and cannot be overridden:
+Friendly mode shows the curated progress UI: phase narration, progress card, retry wording, and end-of-run summary. It is normally on only for an interactive terminal.
 
-- Either stdout or stderr is not a TTY (pipes, redirects, journals).
-- `--report-json`, `--only-print-filenames`, or `--no-progress-bar` is set.
-- `kei service run` is the active subcommand (journal-bound output).
-- The process is running inside Docker (`/.dockerenv` exists) or under systemd (`INVOCATION_ID` is set).
-- `TERM=dumb`.
-- `--log-level` was passed explicitly, or `RUST_LOG` is set.
+Hard-off contexts still win over `--friendly`:
 
-In any of those, `--friendly` is silently downgraded to off so log aggregators and scripted consumers see the v0.13 structured format byte-for-byte.
+- stdout or stderr is not a TTY
+- `--only-print-filenames` or `--no-progress-bar` is set
+- `kei service run` is active
+- Docker or systemd is detected
+- `TERM=dumb`
+- `--log-level` was passed or `RUST_LOG` is set
 
-Persist the choice in `config.toml`:
+Persist the preference in TOML:
 
 ```toml
 [ui]
 friendly = true
 ```
 
-Resolution chain: CLI > TOML > default-on-for-TTY.
+Resolution chain: CLI, then TOML, then auto-detected default.
+
+## Related
+
+- [`--no-friendly`](CLI‑no-friendly)
+- [`--log-level`](CLI‑log-level)

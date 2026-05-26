@@ -54,11 +54,11 @@ The default `xmp` Cargo feature pulls in Adobe's vendored XMP Toolkit, which doe
 
 What you give up with `--no-default-features`:
 
-- `--embed-xmp` and `--xmp-sidecar` (no XMP writer)
-- `--set-exif-rating`, `--set-exif-gps`, `--set-exif-description` (these rely on the same write path)
+- `[metadata].embed_xmp` and `[metadata].xmp_sidecar` (no XMP writer)
+- `[metadata].set_exif_rating`, `[metadata].set_exif_gps`, and `[metadata].set_exif_description` (these rely on the same write path)
 - HEIC metadata writes
 
-Everything else still works as usual: download pipeline, authentication, state tracking, incremental sync, watch mode, sidecar reads from other tools, EXIF date reads, and `--set-exif-datetime` on JPEG.
+Everything else still works as usual: download pipeline, authentication, state tracking, incremental sync, watch mode, sidecar reads from other tools, EXIF date reads, and `[metadata].set_exif_datetime` on JPEG.
 
 ## Building for other targets
 
@@ -84,7 +84,7 @@ brew install rhoopr/kei/kei
 kei install
 ```
 
-`kei install` writes a per-user LaunchAgent to `~/Library/LaunchAgents/com.rhoopr.kei.plist` and bootstraps it via `launchctl`. The agent runs in your login session and writes logs to `~/Library/Logs/kei/`. There's no system-wide install on macOS in v0.14: `--system` returns an error pointing at the per-user form.
+`kei install` writes a per-user LaunchAgent to `~/Library/LaunchAgents/com.rhoopr.kei.plist` and bootstraps it via `launchctl`. The agent runs in your login session and writes logs to `~/Library/Logs/kei/`. There's no system-wide install on macOS: `--system` returns an error pointing at the per-user form.
 
 If the binary won't launch with a "cannot be opened because the developer cannot be verified" dialog, strip the gatekeeper quarantine bit:
 
@@ -204,4 +204,4 @@ The exact backend label varies: `systemd user`, `systemd system`, `launchd user`
 
 ### Dry runs
 
-`kei install --dry-run` writes the unit/plist to disk so you can inspect it but skips `daemon-reload` / `bootstrap` / `CreateService`. Useful when you want to see exactly what kei will register before committing. Windows `--dry-run` prints the SCM call it would make and skips the password prompt.
+`kei install --dry-run` renders the unit or plist and reports what would happen, without writing files or invoking the platform service manager. It skips `systemctl daemon-reload`, `launchctl bootstrap`, and SCM `CreateService`. Windows `--dry-run` prints the SCM call it would make and skips the password prompt.

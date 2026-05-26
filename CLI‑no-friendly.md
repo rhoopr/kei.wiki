@@ -1,32 +1,32 @@
 # `--no-friendly`
 
-Forces the friendly progress UX off for one invocation. Restores the v0.13 scrollback byte-for-byte: structured `target+timestamp` log format, plain progress bar, no narration, no summary card.
+Force the friendly terminal UI off for one invocation.
 
 ## Usage
 
 ```sh
-kei sync -u my@email.address -d /photos --no-friendly
+kei sync --no-friendly
 ```
 
 ## Details
 
-- **Default**: off (i.e. friendly is on by default on plain TTYs). The flag is for users who want the structured format on an interactive terminal that auto-detection would otherwise upgrade to friendly mode.
-- **Type**: Boolean flag
-- **Mutually exclusive with**: `--friendly` (clap `overrides_with`; the last flag on the command line wins).
+- Default: friendly is auto on for plain TTYs
+- Type: boolean flag
+- TOML key: `[ui].friendly = false`
+- Mutually exclusive with `--friendly`; the last flag wins
 
-Common reasons to reach for `--no-friendly`:
+Use this when you want structured tracing output on an interactive terminal, or when a script parses log prefixes.
 
-- Piping stderr into a log aggregator while keeping the rest of the run interactive.
-- Reproducing exact v0.13 output for a regression diff.
-- Scripted consumers parsing line-prefix patterns (`tracing` target, ISO8601 timestamp).
-
-Persist the choice in `config.toml`:
+Persist the choice in TOML:
 
 ```toml
 [ui]
 friendly = false
 ```
 
-`kei config setup` includes a "Show friendly progress messages?" question that writes the same key.
+Hard-off contexts such as non-TTY output, `kei service run`, Docker, systemd, `--only-print-filenames`, and explicit log-level settings disable friendly mode even without this flag.
 
-Resolution chain: CLI > TOML > default-on-for-TTY. Hard-off contexts (non-TTY, `kei service run`, container, systemd, `--report-json`, etc.) win over both flags.
+## Related
+
+- [`--friendly`](CLI‑friendly)
+- [`--log-level`](CLI‑log-level)

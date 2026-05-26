@@ -28,6 +28,10 @@ Prints the resolved v0.20 TOML from the config file, supported env/bootstrap val
 
 Runs an interactive wizard and writes a TOML file. By default it writes to `--config`, or `~/.config/kei/config.toml`. Use `-o` / `--output` to write somewhere else.
 
+The wizard can save your password through the same credential backend as `kei password set`. It does not write plaintext passwords to TOML.
+
+For accounts with shared libraries, setup defaults to all visible libraries and adds `{library}` to unfiled templates when that keeps primary and shared files separate.
+
 ## Related
 
 - [Configuration](Configuration) - TOML reference

@@ -2,15 +2,20 @@
 
 This flag was removed in v0.20.
 
-Use [`kei login`](Login) to authenticate with iCloud and exit without downloading anything.
-
-## Usage
+Use [`kei login`](Login) to authenticate or refresh the saved session without starting a sync.
 
 ```sh
-kei login -u my@email.address
+kei login
 ```
 
-## See Also
+For headless 2FA:
 
-- [`kei login`](Login)
+```sh
+kei login get-code
+kei login submit-code 123456
+```
+
+## Related
+
+- [`login`](Login)
 - [Authentication](Authentication)

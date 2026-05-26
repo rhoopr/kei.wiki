@@ -62,10 +62,12 @@ Import uses the same path derivation settings as sync:
 | Resolution and extras | `[photos].resolution`, `edited`, `alternative`, `raw_policy`, `force_resolution` |
 | Live photo behavior | `[photos].live_photo_mode`, `live_resolution`, `live_photo_mov_filename_policy` |
 | Unicode filename policy | `[photos].keep_unicode_in_filenames` |
-| Albums, smart folders, unfiled | `[filters].albums`, `[filters].smart_folders`, `[filters].unfiled` |
+| Libraries, albums, smart folders, unfiled | `[filters].libraries`, `[filters].albums`, `[filters].smart_folders`, `[filters].unfiled` |
 | Media filters | `[filters].media` |
 
 If the config doesn't match the old tree, files land in the unmatched bucket and the next sync may download another copy.
+
+Explicit albums and smart folders are collection-scoped here too. A named album or smart folder can adopt matching files from shared libraries even when unfiled import remains scoped by `[filters].libraries`.
 
 ## Runtime flags
 

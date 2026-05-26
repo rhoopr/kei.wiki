@@ -2,15 +2,13 @@
 
 This flag was removed in v0.20.
 
-Use [`kei list libraries`](List) to list all available iCloud Photos libraries and exit.
-
-## Usage
+Use [`kei list libraries`](List) to print library zone names for `[filters].libraries`.
 
 ```sh
-kei list libraries -u my@email.address
+kei list libraries
 ```
 
-## See Also
+## Related
 
-- [`kei list`](List)
-- [`--library`](CLI‑library)
+- [`list`](List)
+- [Content Filtering](Content-Filtering)

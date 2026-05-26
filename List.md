@@ -18,6 +18,8 @@ The account and default library scope come from the config file.
 | `albums` | List album names. Useful when filling `[filters].albums`. |
 | `libraries` | List library zone names. Useful when filling `[filters].libraries`. |
 
+`list libraries` labels primary and shared zones and prints selector values you can paste into TOML, including the short `SharedSync-...` form used by `{library}` paths.
+
 ## Runtime flags
 
 | Flag | Description |

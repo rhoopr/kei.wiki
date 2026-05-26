@@ -71,7 +71,7 @@ After 30 seconds, remaining in-flight downloads are cancelled. A second signal f
 
 ## File Collision Handling
 
-When multiple iCloud assets share the same filename (common with generic names like `IMG_0001.jpg`), the default [`--file-match-policy`](CLI‑file-match-policy) (`name-size-dedup-with-suffix`) keeps both files:
+When multiple iCloud assets share the same filename (common with generic names like `IMG_0001.jpg`), the default `[photos].file_match_policy = "name-size-dedup-with-suffix"` keeps both files:
 
 - If a file exists with the **same size**, it's considered already downloaded and skipped
 - If a file exists with a **different size**, the new file is saved with a size suffix (e.g., `photo-12345.jpg`)
@@ -114,7 +114,7 @@ For machine-readable output with per-reason skip breakdowns and byte totals, set
 
 ## Progress Bar
 
-A progress bar tracks downloads in real time, showing the number of assets processed out of the total. It auto-hides when stdout is not a TTY (e.g., cron jobs or piped output) or when [`--no-progress-bar`](CLI‑no-progress-bar) is set.
+A progress bar tracks downloads in real time, showing the number of assets processed out of the total. It auto-hides when stdout is not a TTY (e.g., cron jobs or piped output) or when [`--no-progress-bar`](CLI‑no-progress-bar) is set. For a persistent setting, use `[ui].progress_bar = false`.
 
 Already-downloaded files advance the progress counter on resume, so the bar reflects true progress rather than starting from zero.
 

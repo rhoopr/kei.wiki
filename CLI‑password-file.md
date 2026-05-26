@@ -1,28 +1,26 @@
 # `--password-file`
 
-Read the iCloud password from a file.
+Read the iCloud password from a file on each auth attempt.
 
 ## Usage
 
 ```sh
-kei sync -u my@email.address -d /photos --password-file /run/secrets/icloud_password
+kei sync --password-file /run/secrets/icloud_password
 ```
 
 ## Details
 
-- **Default**: None
-- **Type**: File path
-- **TOML key**: `auth.password_file`
+- Default: none
+- Type: file path
+- Env var: `KEI_PASSWORD_FILE`
+- TOML key: `[auth].password_file`
+- Conflicts with `--password` and `--password-command`
 
-The file is read on each authentication attempt, not just at startup. In watch mode, if Apple invalidates the session and re-auth is needed, the file is read again - so you can rotate the password without restarting kei.
+The file is read every time kei needs to authenticate, not just at startup. In watch mode, this lets you rotate the secret without restarting kei.
 
-Trailing newlines are stripped. The file should contain just the password, nothing else.
-
-Conflicts with `--password` and `--password-command`. Pick one.
+Trailing newlines are stripped. The file should contain only the password.
 
 ## Docker secrets
-
-This is the recommended way to pass passwords in Docker Compose:
 
 ```yaml
 services:
@@ -30,17 +28,20 @@ services:
     image: ghcr.io/rhoopr/kei:latest
     secrets:
       - icloud_password
-    command: >-
-      sync --config /config/config.toml
-      --data-dir /config --download-dir /photos
-      --password-file /run/secrets/icloud_password
+    command:
+      - service
+      - run
+      - --config
+      - /config/config.toml
+      - --password-file
+      - /run/secrets/icloud_password
 
 secrets:
   icloud_password:
     file: ./icloud_password.txt
 ```
 
-## See Also
+## Related
 
 - [`--password`](CLI‑password)
 - [`--password-command`](CLI‑password-command)

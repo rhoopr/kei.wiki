@@ -1,24 +1,23 @@
-# --no-incremental
+# `--no-incremental`
 
-Force a full library enumeration even when a stored sync token exists.
+This flag was removed in v0.20.
 
-By default, kei uses CloudKit syncTokens to fetch only what changed since the last sync. This flag skips the token check and scans the full library.
-
-Useful when you suspect incremental sync missed something, or after changing filters that affect which assets are visible.
-
-Available on `sync` and `retry-failed`.
-
-## Usage
+Use [`kei reset sync-token`](Reset) when you need the next sync to do a full CloudKit enumeration.
 
 ```sh
-kei sync -u you@example.com -d ~/Photos --no-incremental
+kei reset sync-token
+kei sync
 ```
 
-## TOML config
+`reset sync-token` clears stored CloudKit sync tokens but keeps download history. The next sync re-enumerates the selected libraries and stores fresh tokens when the run completes safely.
 
-Not available in the TOML config file. This is a one-shot flag intended for CLI use only.
+Use `--yes` for non-interactive runs:
+
+```sh
+kei reset sync-token --yes
+```
 
 ## Related
 
-- [`kei reset sync-token`](Reset)
+- [`reset`](Reset)
 - [State Tracking - Incremental Sync](State-Tracking#incremental-sync)

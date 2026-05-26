@@ -100,6 +100,8 @@ Example: every smart folder including sensitive folders:
 smart_folders = ["all-with-sensitive"]
 ```
 
+Explicit albums and smart folders are collection-scoped in v0.20. If you name an album or smart folder, kei resolves that pass across every visible library so shared-library albums can pull their source assets. `[filters].libraries` still controls unfiled photos and library-wide enumeration.
+
 ## Filename patterns
 
 ```toml

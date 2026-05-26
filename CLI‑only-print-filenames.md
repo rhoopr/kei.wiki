@@ -1,38 +1,36 @@
 # `--only-print-filenames`
 
-Print the paths of files that would be downloaded, one per line, without actually downloading anything.
+Print planned output paths, one per line, without downloading anything.
 
 ## Usage
 
 ```sh
-kei sync -u my@email.address -d /photos --only-print-filenames
+kei sync --only-print-filenames
+kei sync --config /path/to/config.toml --only-print-filenames
+```
+
+For scripting:
+
+```sh
+kei sync --only-print-filenames | wc -l
+kei sync --only-print-filenames | grep '\.MOV$'
 ```
 
 ## Details
 
-- **Default**: `false`
-- **Type**: Boolean flag
-- **Conflicts with**: `--watch-with-interval`
+- Default: `false`
+- Type: boolean flag
+- Available on `sync` and `service run`
+- Not available in TOML
 
-Performs full authentication, asset enumeration, and filtering, then prints each file path that would be written. No files are created or modified, and sync tokens are not advanced.
+kei authenticates, enumerates, applies filters, derives paths, and prints each path that would be written. It doesn't create files, write state rows, or advance sync tokens.
 
-Similar to `--dry-run`, but outputs bare paths (one per line) with no additional logging, making it suitable for piping into other tools:
+This mode forces machine output. Friendly UI is disabled automatically.
 
-```sh
-# Count how many files would be downloaded
-kei sync -u my@email.address -d /photos --only-print-filenames | wc -l
+Don't combine this with a configured watch interval. It is meant for one-shot inspection.
 
-# Check which MOV files would be downloaded
-kei sync -u my@email.address -d /photos --only-print-filenames | grep '\.MOV$'
-```
-
-Available on `sync`.
-
-## TOML config
-
-Not available in the TOML config file. This is a one-shot flag intended for CLI use only.
-
-## See Also
+## Related
 
 - [`--dry-run`](CLI‑dry-run)
 - [Download Pipeline](Download-Pipeline)
+- [Folder Structure](Folder-Structure)

@@ -1,25 +1,25 @@
 # `--skip-created-after`
 
-Skip assets created after a given date or time interval.
+Skip assets created after a date or relative interval.
 
 ## Usage
 
 ```sh
-# Skip everything after December 31, 2023
-kei sync -u my@email.address -d /photos --skip-created-after 2023-12-31
-
-# Skip everything from the last 7 days
-kei sync -u my@email.address -d /photos --skip-created-after 7d
+kei sync --skip-created-after 2023-12-31
+kei sync --skip-created-after 7d
 ```
 
 ## Details
 
-- **Default**: None (no upper bound)
-- **Type**: ISO 8601 date or interval string
+- Default: none
+- Type: ISO date or interval string
+- TOML key: `[filters].skip_created_after`
 
-Accepts the same formats as [`--skip-created-before`](CLI‑skip-created-before).
+Accepted formats match [`--skip-created-before`](CLI‑skip-created-before).
 
-## See Also
+Use the TOML key for a permanent mirror scope. Use the CLI flag for one run.
+
+## Related
 
 - [`--skip-created-before`](CLI‑skip-created-before)
 - [Content Filtering](Content-Filtering)

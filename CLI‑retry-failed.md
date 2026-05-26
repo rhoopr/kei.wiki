@@ -1,27 +1,33 @@
 # `--retry-failed`
 
-Re-sync only previously-failed assets.
+Re-sync only assets currently marked `failed` in the state database.
 
 ## Usage
 
 ```sh
-kei sync -u my@email.address -d /photos --retry-failed
+kei sync --retry-failed
 ```
 
 ## Details
 
-- **Type:** boolean flag
-- **Default:** off
+- Type: boolean flag
+- Default: off
+- Available on `sync` and `service run`
 
-When set, kei skips the normal CloudKit enumeration path and instead re-queues every asset currently in `failed` state in the state DB. Useful after fixing a transient cause (CDN outage, disk full, expired session) without doing a full sync.
+When set, kei skips the normal CloudKit enumeration path and re-queues failed assets from the state DB. Use it after fixing a transient cause such as disk space, session expiry, or a CDN outage.
 
-Failed assets are reset to `pending` and run through the standard download pipeline. Successes flip to `downloaded`; failures bump `download_attempts` and stay `failed` (subject to [`--max-download-attempts`](CLI‑max-download-attempts)).
+Normal syncs also retry failed assets alongside newly discovered work. `--retry-failed` is the explicit failed-only form.
 
-This is also the path triggered automatically on subsequent normal syncs - every `failed` asset is retried alongside any new pending work. `--retry-failed` is the explicit "only do that, skip everything else" form.
+Retry limits come from TOML:
 
-## See Also
+```toml
+[download.retry]
+per_transfer = 3
+per_asset = 10
+```
 
-- [`--max-retries`](CLI‑max-retries)
-- [`--max-download-attempts`](CLI‑max-download-attempts)
-- [`kei status --failed`](Status) - list current failures with their error messages
+## Related
+
+- [Retry & Resilience](Retry)
+- [`kei status --failed`](Status)
 - [State Tracking](State-Tracking)

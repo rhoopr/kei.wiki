@@ -105,7 +105,7 @@ For explicit reindexing, the safest path is SSH from the host to the NAS and run
 
 ## Notify on session expiry
 
-When Apple invalidates the session, kei fires a `session_expired` or `2fa_required` event and waits for you to submit a code. Wire `[notifications].script` to a script that filters on `$KEI_EVENT` and posts to DSM Notification Center. See [`--notification-script`](CLI‑notification-script) for events and env vars, and the [included Synology example](https://github.com/rhoopr/kei/blob/main/scripts/notify-synology-photos.sh) for a copy-and-adapt starting point.
+When Apple invalidates the session, kei fires a `session_expired` or `2fa_required` event and waits for you to submit a code. Wire `[notifications].script` to a script that filters on `$KEI_EVENT` and posts to DSM Notification Center. The [included Synology example](https://github.com/rhoopr/kei/blob/main/scripts/notify-synology-photos.sh) is a copy-and-adapt starting point.
 
 ## Health checks and metrics port
 
@@ -125,6 +125,6 @@ Container Manager respects the image's `HEALTHCHECK` and surfaces the same `/hea
 
 - [Docker](Docker) - general Docker setup, Compose, password options
 - [Configuration](Configuration) - TOML config
-- [`--notification-script`](CLI‑notification-script) - event hooks for reindex, alerts
+- [Configuration](Configuration) - `[notifications].script`
 - [Authentication](Authentication) - 2FA flow details
 - [Credentials](Credentials) - password backends

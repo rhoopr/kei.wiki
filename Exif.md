@@ -1,83 +1,88 @@
 # EXIF Handling
 
-kei reads EXIF dates on every downloaded photo and can optionally write EXIF, XMP, or sidecar metadata from iCloud back to disk.
+kei reads capture dates from downloaded photos and can optionally write iCloud metadata back to local files or XMP sidecars.
 
-## Reading EXIF Dates
+## Reading EXIF dates
 
-After downloading a JPEG file, the `DateTimeOriginal` EXIF tag is read. If present, it is used to set the file's modification time so that file managers sort photos by capture date rather than download date.
+After downloading a JPEG file, kei reads `DateTimeOriginal`. If present, it uses that value to set the file modification time so file managers sort photos by capture date.
 
-Regardless of the write-through flags below, the file modification time is always synced to the asset's creation date from iCloud when no embedded EXIF date is available. This keeps chronological ordering correct in file managers.
+When no embedded EXIF date is available, kei uses the creation date from iCloud for the file modification time.
 
-## Write-Through Flags
+## Opt-in metadata writes
 
-All write-through is opt-in and defaults to `false`. Nothing is written to downloaded files unless you pass a flag.
+File metadata writes are off by default. Enable only the fields you want in TOML:
 
-| Flag | What it writes |
-|------|---------------|
-| [`--set-exif-datetime`](CLI‑set-exif-datetime) | `DateTime`, `DateTimeOriginal`, `DateTimeDigitized` when missing |
-| [`--set-exif-rating`](CLI‑set-exif-rating) | `Rating` tag (0x4746) from favorite flag / explicit rating |
-| [`--set-exif-gps`](CLI‑set-exif-gps) | GPS tags from iCloud location, only when the file lacks GPS |
-| [`--set-exif-description`](CLI‑set-exif-description) | `ImageDescription` from iCloud description / title |
-| [`--embed-xmp`](CLI‑embed-xmp) | Full XMP packet with every available metadata field |
-| [`--xmp-sidecar`](CLI‑xmp-sidecar) | `.xmp` sidecar next to the media file, merges with existing sidecars |
+```toml
+[metadata]
+set_exif_datetime = true
+set_exif_rating = true
+set_exif_gps = true
+set_exif_description = true
+embed_xmp = true
+xmp_sidecar = true
+```
 
-`--set-exif-*` flags target narrow EXIF tags and are useful when you just want ratings or GPS for file-manager browsing.
+| TOML key | What it writes |
+|----------|----------------|
+| `set_exif_datetime` | `DateTime`, `DateTimeOriginal`, `DateTimeDigitized` when missing |
+| `set_exif_rating` | `Rating` tag from favorite flag or explicit rating |
+| `set_exif_gps` | GPS tags from iCloud location, only when the file lacks GPS |
+| `set_exif_description` | `ImageDescription` from iCloud description or title |
+| `embed_xmp` | Full XMP packet with available metadata fields |
+| `xmp_sidecar` | `.xmp` sidecar next to the media file, merged with existing sidecars |
 
-`--embed-xmp` and `--xmp-sidecar` deliver the full metadata record to Lightroom, Darktable, digiKam, Bridge, and other asset managers. They can be combined or used independently.
+Native JPEG and TIFF EXIF writes work in default builds. XMP sidecars, embedded XMP, and HEIC metadata writes require the default `xmp` Cargo feature.
 
-## Supported Formats
+## Supported formats
 
 | Format | EXIF tags | XMP embed | XMP sidecar |
 |--------|:---------:|:---------:|:-----------:|
 | JPEG | yes | yes | yes |
 | PNG | yes | yes | yes |
 | TIFF | yes | yes | yes |
-| MP4 | (n/a) | yes | yes |
-| MOV | (n/a) | yes | yes |
-| HEIC | (n/a) | yes | yes |
-| HEIF | (n/a) | yes | yes |
-| AVIF | (n/a) | yes | yes |
-| Raw / other | - | - | yes |
+| MP4 | n/a | yes | yes |
+| MOV | n/a | yes | yes |
+| HEIC | n/a | yes | yes |
+| HEIF | n/a | yes | yes |
+| AVIF | n/a | yes | yes |
+| RAW / other | no | no | yes |
 
-For HEIC / HEIF / AVIF, the XMP packet is inserted as a MIME item inside the ISO-BMFF `meta` box via a pure-Rust `mp4-atom` writer. The encoded image bytes are not touched.
+For HEIC / HEIF / AVIF, the XMP packet is inserted as a MIME item inside the ISO-BMFF `meta` box through kei's `mp4-atom` writer. The encoded image bytes are not touched.
 
-For JPEG / PNG / TIFF / MP4 / MOV, writes go through Adobe's XMP Toolkit (vendored C++).
+For JPEG / PNG / TIFF / MP4 / MOV XMP writes, default builds use Adobe's XMP Toolkit.
 
-For formats without a write path, use [`--xmp-sidecar`](CLI‑xmp-sidecar).
+Use `xmp_sidecar = true` for formats without an in-place write path.
 
-## Drift Detection
+## Drift detection
 
-When iCloud metadata changes after download (you favorite a photo, add a keyword, edit the caption), kei detects the change via a `metadata_hash` comparison at the next sync and queues a rewrite pass. The on-disk file is patched in place without re-fetching pixel bytes.
+When iCloud metadata changes after download, kei detects the changed metadata hash on a later sync and queues a rewrite pass. It patches metadata in place without re-downloading the media bytes.
 
-The marker clears on success and stays on failure so the next sync retries.
+The rewrite marker clears on success and stays on failure so the next sync can retry.
 
 ## Atomicity
 
-Every write-through path uses `.part` + atomic rename:
+Write-through paths use a sibling temp file and an atomic rename:
 
-1. Copy the downloaded file to `<file>.meta-tmp`.
-2. Patch EXIF / XMP into the copy.
-3. Atomic rename `.meta-tmp` -> final path.
+1. Copy the downloaded file to a metadata temp path.
+2. Patch EXIF or XMP into the copy.
+3. Rename the temp file over the final path.
 
-A RAII guard removes the `.meta-tmp` on any exit path, including a C++ FFI panic from xmp_toolkit. Sidecar and sync-report writers share one `fs_util::atomic_install` helper that prefers rename and falls back to copy-to-sibling-then-rename under EXDEV. A crash mid-fallback leaves a sibling tmp file but never exposes a half-written destination.
+Sidecars and sync reports use the same atomic install helper. A crash can leave a temp file behind, but it won't expose a half-written destination.
 
-## Merging with Existing Sidecars
+## Merging with existing sidecars
 
-[`--xmp-sidecar`](CLI‑xmp-sidecar) parses any existing `.xmp` and layers kei's fields on top rather than overwriting the whole packet. Fields the existing sidecar already set take precedence on conflict, so local edits survive.
+`xmp_sidecar = true` parses an existing `.xmp` sidecar and layers kei's fields on top. Fields already set by the existing sidecar win on conflict, so local edits survive.
 
 A malformed sidecar logs a warning and falls back to a fresh packet.
 
-## Failure Tracking
+## Failure tracking
 
-Write failures (read errors, toolkit errors, sidecar write errors) are logged per-file as warnings and counted across the sync session. The download summary includes the count when any write operations failed - for example: `10 downloaded (2 EXIF failures), 0 failed`. The download itself is still considered successful; only the metadata write was skipped.
+Metadata write failures are logged per file and counted in the sync session. The media download still counts as successful; only the metadata write failed.
 
-The `/metrics` endpoint exposes `kei_sync_exif_failures_total` for the cumulative counter.
+The `/metrics` endpoint exposes metadata failure counters for service and watch deployments.
 
 ## Related
 
-- [`--set-exif-datetime`](CLI‑set-exif-datetime)
-- [`--set-exif-rating`](CLI‑set-exif-rating)
-- [`--set-exif-gps`](CLI‑set-exif-gps)
-- [`--set-exif-description`](CLI‑set-exif-description)
-- [`--embed-xmp`](CLI‑embed-xmp)
-- [`--xmp-sidecar`](CLI‑xmp-sidecar)
+- [Configuration](Configuration)
+- [Content Validation](Content-Validation)
+- [Download Pipeline](Download-Pipeline)

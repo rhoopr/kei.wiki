@@ -1,35 +1,40 @@
-# --config
+# `--config`
 
-```
+Use a specific TOML config file.
+
+```text
 --config <path>
 ```
 
-Path to a TOML config file. Defaults to `~/.config/kei/config.toml`.
+Default: `~/.config/kei/config.toml`.
 
-If the default path doesn't exist, it's silently ignored - the config file is entirely optional. If you pass `--config` explicitly and the file doesn't exist, that's an error.
+If the default path doesn't exist, kei uses built-in defaults plus env/bootstrap values. If you pass `--config` explicitly and the file is missing, kei errors.
 
-## How it works
-
-CLI flags override TOML values, which override built-in defaults. So you can put your stable settings in the config file and override individual values on the command line when needed.
+## Usage
 
 ```sh
-# Uses default config path
-kei sync -u me@example.com -d ~/Photos
-
-# Explicit config file
 kei sync --config /path/to/config.toml
-
-# Config file + CLI override (CLI wins)
-kei sync --config /path/to/config.toml --threads 20
+kei status --config /path/to/config.toml
+kei config setup --config /path/to/config.toml
 ```
 
-See the [Configuration](Configuration) page for the full TOML format and examples.
+## How it fits v0.20
+
+TOML is the durable config surface. Put stable settings such as username, download directory, libraries, albums, metadata writes, watch interval, and server port in the config file.
+
+Runtime CLI flags still override runtime behavior for one invocation. Examples: `--dry-run`, `--recent`, `--password-file`, and `--log-level`.
 
 ## Docker
 
-The default Docker entrypoint passes `--config /config/config.toml`, so drop a `config.toml` in your mounted `/config` volume and it'll be picked up automatically.
+The Docker image runs:
+
+```sh
+kei service run --config /config/config.toml
+```
+
+Mount a config directory at `/config` and put `config.toml` there.
 
 ## Related
 
-- [Configuration](Configuration) - full TOML config reference
-- [`--data-dir`](CLI‑data-dir)
+- [Configuration](Configuration)
+- [v0.20 Migration](v0.20-Migration)

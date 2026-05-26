@@ -2,15 +2,13 @@
 
 This flag was removed in v0.20.
 
-Use [`kei list albums`](List) to list all available albums and exit.
-
-## Usage
+Use [`kei list albums`](List) to print album names for `[filters].albums`.
 
 ```sh
-kei list albums -u my@email.address
+kei list albums
 ```
 
-## See Also
+## Related
 
-- [`kei list`](List)
-- [`--album`](CLI‑album)
+- [`list`](List)
+- [Content Filtering](Content-Filtering)

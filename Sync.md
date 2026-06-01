@@ -73,6 +73,7 @@ These flags still belong on the command line because they describe this run:
 | `--retry-failed` | Re-sync only previously failed assets |
 | `--no-progress-bar` | Disable progress bar for this run |
 | `--recent` | Limit to N recent assets or a days window like `30d` |
+| `--recent-scope` | Choose global or per-filter scope for count-form `--recent N` |
 | `--skip-created-before` | Skip assets older than a date or interval |
 | `--skip-created-after` | Skip assets newer than a date or interval |
 | `--friendly`, `--no-friendly` | Force terminal UI mode on or off |

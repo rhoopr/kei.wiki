@@ -70,6 +70,7 @@ unfiled = true
 media = ["photos", "videos", "live-photos"]
 filename_exclude = []
 # recent = 100
+# recent_scope = "global" # global, per-filter
 # skip_created_before = "2024-01-01"
 # skip_created_after = "30d"
 

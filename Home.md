@@ -83,7 +83,7 @@ These apply broadly and are still CLI flags in v0.20:
 | `--dry-run` | Preview without writing files or state |
 | `--only-print-filenames` | Print planned paths for scripting |
 | `--retry-failed` | Re-sync only previously failed assets |
-| `--recent`, `--skip-created-before`, `--skip-created-after` | One-run date or recency scope |
+| `--recent`, `--recent-scope`, `--skip-created-before`, `--skip-created-after` | One-run date or recency scope |
 
 Persistent sync settings live in [Configuration](Configuration).
 

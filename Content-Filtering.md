@@ -125,9 +125,15 @@ For a permanent mirror scope:
 ```toml
 [filters]
 recent = 100
+recent_scope = "global" # global, per-filter
 ```
 
-Numeric limits cap API pagination per pass. The days form maps to `skip_created_before`.
+Numeric limits use `recent_scope`:
+
+- `global` is the default. kei takes the library-wide recent N, then album, smart-folder, unfiled, media, filename, and date filters narrow that set.
+- `per-filter` takes up to N from each selected album, smart folder, or unfiled pass.
+
+The days form maps to `skip_created_before` and does not use `recent_scope`.
 
 ## RAW policy
 

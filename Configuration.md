@@ -1,6 +1,6 @@
 # Configuration
 
-v0.20 makes TOML the primary place for durable settings.
+TOML is the primary place for durable settings.
 
 Use CLI flags for one run. Use env vars for secrets, config path/bootstrap, process-manager glue, and tests.
 
@@ -132,6 +132,7 @@ These are intentionally still CLI flags:
 - `--save-password`
 - `--no-progress-bar`
 - `--recent`
+- `--recent-scope`
 - `--skip-created-before`
 - `--skip-created-after`
 
@@ -161,7 +162,7 @@ kei config show
 kei config show --config /path/to/config.toml
 ```
 
-`config show` prints the resolved v0.20 TOML. It is the migration aid for old flag/env setups.
+`config show` prints the resolved TOML. It is the migration aid for old flag/env setups.
 
 Use `kei config setup` to run the interactive wizard.
 

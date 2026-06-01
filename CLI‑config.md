@@ -18,7 +18,7 @@ kei status --config /path/to/config.toml
 kei config setup --config /path/to/config.toml
 ```
 
-## How it fits v0.20
+## How it fits current kei
 
 TOML is the durable config surface. Put stable settings such as username, download directory, libraries, albums, metadata writes, watch interval, and server port in the config file.
 

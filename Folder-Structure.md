@@ -43,7 +43,9 @@ unfiled = true
 
 A photo in N albums writes N on-disk copies when the album template produces distinct paths per `{album}`. The unfiled pass excludes assets that are in any user album, so albumed assets don't also appear in the unfiled tree.
 
-Explicit album and smart-folder selectors are collection-scoped in v0.20. A named album or smart folder can download members from shared libraries even when `[filters].libraries` is still `["primary"]`. Unfiled output stays scoped to `[filters].libraries`.
+Explicit album and smart-folder selectors are collection-scoped. A named album or smart folder can download members from shared libraries even when `[filters].libraries` is still `["primary"]`. Unfiled output stays scoped to `[filters].libraries`.
+
+Changing a path-affecting setting forces a full reconciliation. kei clears stored zone tokens and replans known assets into the new path shape, rather than trusting an incremental token that cannot rediscover files already seen under an old template.
 
 ## Examples
 

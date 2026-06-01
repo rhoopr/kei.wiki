@@ -42,6 +42,8 @@ See [Migration from Python](Migration-from-Python) for the full workflow.
 
 `import-existing` signs in, enumerates selected iCloud assets, computes the paths kei would use, and adopts local files with the expected path and size. It stores kei's SHA-256 for future verification.
 
+Repeated imports keep a size and mtime snapshot. If an adopted local file has not changed, a later import can skip re-reading the whole file for SHA-256 and move on faster.
+
 For a safer first pass, use strict mode:
 
 ```sh
@@ -75,7 +77,7 @@ Explicit albums and smart folders are collection-scoped here too. A named album 
 |------|-------------|
 | `--config` | TOML config path |
 | `--library` | One-run library scope for import. Same grammar as `[filters].libraries` |
-| `--recent` | Only check N recent assets. The `30d` days form is sync-only |
+| `--recent` | Only check N recent assets. Count form only; the `30d` days form is sync-only |
 | `--dry-run` | Report matches without writing state rows |
 | `--strict` | Verify a cloud prefix before adopting |
 | `--force-empty` | Override the empty-library safety guard |

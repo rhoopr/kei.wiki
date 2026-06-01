@@ -28,6 +28,7 @@
 - [[Live Photos|Live-Photos]]
 - [[Content Filtering|Content-Filtering]]
 - [[Retry & Resilience|Retry]]
+- [[Reports and Metrics|Reports-and-Metrics]]
 - [[Watch Mode|Watch-Mode]]
 - [[Service]]
 - [[EXIF Handling|Exif]]

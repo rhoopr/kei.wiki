@@ -103,6 +103,8 @@ The encrypted file fallback is convenient when no keyring exists. It's a fallbac
 
 Regardless of source, passwords are handled as `SecretString` values internally. They're auto-zeroized when dropped and redacted from `Debug` / `Display` output. The `ICLOUD_PASSWORD` environment variable is cleared from the process after reading.
 
+Redaction also covers passwords that are split across adjacent log writes. If a password file is missing or secure at startup and later becomes readable but too permissive, kei still warns at the time it can inspect the file.
+
 Plaintext `[auth].password` is not supported. Use `kei password set`, `[auth].password_file`, `[auth].password_command`, or `ICLOUD_PASSWORD` for automation.
 
 ## Related

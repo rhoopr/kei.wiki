@@ -4,7 +4,7 @@ Every downloaded file is validated before being renamed from its temp suffix to 
 
 ## Magic Byte Signatures
 
-Known media types are validated by checking the first bytes of the file against expected signatures. A mismatch produces a **warning** (not an error) -- the file is still saved to disk. Hard rejection only happens for HTML / JSON error pages from Apple's CDN (see [HTML Rejection](#html-rejection) below).
+Known media types are validated by checking the first bytes of the file against expected signatures. A mismatch produces a **warning** (not an error) -- the file is still saved to disk. Hard rejection only happens for HTML / JSON error pages from Apple's CDN (see [CDN Error-Page Rejection](#cdn-error-page-rejection) below).
 
 | Extension(s)            | Offset  | Accepted bytes                            | ASCII / notes                                                   |
 |-------------------------|---------|-------------------------------------------|-----------------------------------------------------------------|
@@ -51,7 +51,7 @@ For files that do start with `ftyp`, the four-byte compatible brand at offset 8 
 
 kei does not check the brand; the `ftyp` box name alone is sufficient to pass validation.
 
-## HTML Rejection
+## CDN Error-Page Rejection
 
 Apple's CDN occasionally serves error or rate-limit pages as HTTP 200 with an HTML body. HTML content is **always rejected** as a hard error regardless of file extension. Detection checks the first non-whitespace bytes for:
 
@@ -61,6 +61,8 @@ Apple's CDN occasionally serves error or rate-limit pages as HTTP 200 with an HT
 HTML rejection is retryable -- the download is deleted and re-attempted on the next pass with a fresh CDN URL.
 
 There is also an HTTP-level check: responses with `Content-Type: text/html` are rejected before any bytes are written to disk.
+
+JSON CDN error responses are rejected the same way. If the response says `Content-Type: application/json` or the first bytes look like an Apple JSON error object, kei treats it as a retryable download failure before publishing a file. Unknown or valid media bytes are still saved when size checks pass.
 
 > XML content (e.g., AAE sidecar files which are Apple plist XML) is **not** rejected. The `<?xml` prefix does not trigger HTML detection.
 
@@ -94,6 +96,8 @@ Assets with unrecognized UTIs keep their original filename extension unchanged.
 ## Content-Length Verification
 
 Before checksum comparison, the pipeline verifies that the number of bytes received matches the `Content-Length` header. This catches truncated downloads early and triggers an automatic retry, avoiding wasted time computing a SHA-256 on incomplete data.
+
+For resumed downloads, kei also validates `Content-Range` before appending to an existing `.kei-tmp` file. If the server sends a range that does not match the existing byte count, kei discards the partial file and starts over instead of appending mismatched bytes.
 
 ## Checksum Note
 

@@ -37,7 +37,7 @@ Files download concurrently, resume from partial `.kei-tmp` files via HTTP Range
 
 See [Download Pipeline](Download-Pipeline), [Retry & Resilience](Retry), and [State Tracking](State-Tracking).
 
-## v0.20 config model
+## Config model
 
 Persistent sync settings live in TOML. Common examples:
 
@@ -56,6 +56,8 @@ Persistent sync settings live in TOML. Common examples:
 | Notification script | `[notifications].script` |
 
 Use [Configuration](Configuration) for the TOML reference and [v0.20 Migration](v0.20-Migration) for old flag mappings.
+
+Full enumerations are reported with a bounded `full_enumeration_reason` when kei can explain why it did not use incremental sync. Common reasons include no stored token, retry or pending rows, metadata backfill, album relation hydration, explicit `--retry-failed`, and config drift that affects enumeration or paths.
 
 ## Runtime flags
 

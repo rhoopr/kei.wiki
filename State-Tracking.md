@@ -12,15 +12,21 @@ For each iCloud asset:
 
 | Field | Description |
 |-------|-------------|
+| `library` | CloudKit library zone, such as `PrimarySync` or a `SharedSync-*` zone |
 | `asset_id` | Unique iCloud asset identifier |
+| `version_size` | iCloud resource/version identifier for the downloaded variant |
 | `status` | `pending`, `downloaded`, or `failed` |
-| `checksum` | SHA256 checksum from iCloud |
+| `checksum` | Apple's MMCS checksum string from iCloud, kept for provider traceability |
+| `download_checksum` | SHA-256 of the downloaded bytes before metadata writes |
+| `local_checksum` | SHA-256 of the final local file, used by `verify --checksums` |
 | `filename` | Original filename |
 | `local_path` | Where the file was downloaded |
 | `download_attempts` | Number of retry attempts |
 | `last_error` | Error message from last failure |
 | `created_at` | Asset creation date in iCloud |
 | `downloaded_at` | When the file was downloaded locally |
+| `metadata_hash` | Hash of captured provider metadata for rewrite/backfill checks |
+| `imported_size`, `imported_mtime` | Import snapshot used to skip rehashing unchanged adopted files |
 
 For each sync run:
 
@@ -31,6 +37,7 @@ For each sync run:
 | `assets_seen` | Total assets enumerated from API |
 | `assets_downloaded` | Successfully downloaded count |
 | `assets_failed` | Failed download count |
+| `enumeration_errors` | Count of hard enumeration errors observed during the run |
 | `interrupted` | Whether the run was interrupted (legacy boolean; kept alongside `status` for back-compat) |
 | `status` | Lifecycle: `running`, `complete`, or `interrupted`. A SIGKILL'd process leaves the row at `running`, which the next startup promotes to `interrupted`. |
 
@@ -58,21 +65,53 @@ If a sync is interrupted (Ctrl+C, crash, reboot), the next run picks up where it
 
 After the first full sync, kei stores a CloudKit syncToken for each library zone. On the next run, it calls Apple's `changes/database` endpoint to check if anything changed. If nothing did, the sync completes in 1-2 API calls instead of the ~75 needed for full library enumeration.
 
-When changes exist, the `changes/zone` endpoint returns only new, modified, or deleted records since the last token. Created assets are downloaded normally. Deletions and hidden assets are logged and skipped. The token is updated after each page of results and persisted to the state DB, so interrupted incremental syncs resume from the last completed page.
+When changes exist, the `changes/zone` endpoint returns only new, modified, or deleted records since the last token. Created assets are downloaded normally. Deletions and hidden assets are written to state and skipped. kei only advances the stored token after the relevant pass and cycle finish safely.
 
 Tokens are stored per-zone in the `metadata` table as `sync_token:{zone_name}`.
 
+Watch mode also tracks Apple's database-level changes token separately as `db_sync_token`. It is advanced only after the selected-zone cycle completes safely. If Apple returns an empty complete precheck page, kei skips that wakeup but keeps the prior database token so the next wakeup rechecks from a known checkpoint.
+
 ### Token withholding on partial failure
 
-The sync token is only advanced when all downloads succeed. If downloads partially fail or the session expires mid-sync, the token stays at its previous value. On the next run, the same change events replay from the last good token, so nothing is silently lost.
+The sync token is only advanced when the run is safe. Unsafe cases include:
+
+- partial failures or interrupted shutdown
+- dry runs, read-only filename output, and recent-limited runs
+- hard enumeration errors, pagination shortfalls, or ambiguous empty pages
+- source delete or hidden-state writes that fail or update zero rows
+- full-query asset/master records that cannot be paired safely
+- album relation hydration that has not completed
+- path or enumeration config drift before a full reconciliation has run
+
+When token advancement is blocked, `sync_report.json` includes `sync_token_blocked` and reason fields. If kei collected token receiver telemetry, the report includes the expected receiver count, receivers with tokens, missing receivers, blank receivers, dropped receivers, and unique token count even when advancement was not blocked.
 
 ### Fallback behavior
 
 If Apple rejects a stored token (expired or invalid), kei logs a warning and automatically falls back to a full enumeration. The new token from the full sync is stored for next time. No manual intervention needed.
 
-kei also falls back to full enumeration when pending assets exist from a previous sync. The `changes/zone` API only returns new modifications - it can't re-enumerate assets that were already seen but not yet downloaded. Once all pending assets are resolved, incremental sync resumes.
+kei also falls back to full enumeration when pending or failed assets need another look. The `changes/zone` API only returns new modifications - it can't re-enumerate assets that were already seen but not yet downloaded. Once all pending assets are resolved, incremental sync resumes.
+
+Path-affecting config drift clears stored zone tokens and forces a full reconciliation. That covers changes such as download directory, folder templates, filename policy, media/resource selection, and date/recent filters where known assets need to be planned into a new path shape.
+
+Album-filtered runs can avoid a full library enumeration once trusted album membership snapshots exist. If a selected album lacks a trusted snapshot, kei can run a targeted album backfill to build one, then use incremental routing later.
 
 Transient zone-level errors (THROTTLED, RETRY_LATER, etc.) don't trigger a full re-enumeration. Only `InvalidToken` and `ZoneNotFound` cause a fallback. Other errors propagate and the sync retries with the existing token on the next cycle.
+
+### Full enumeration reasons
+
+When a run uses full enumeration instead of incremental sync, kei records a bounded `full_enumeration_reason` in the JSON report, structured logs, and Prometheus metrics. Current reasons include:
+
+| Reason | Meaning |
+|--------|---------|
+| `no_stored_token` | First run, reset tokens, or no usable token for the zone |
+| `retry_failed_rows` | Failed rows need re-enumeration before retry |
+| `pending_rows` | Pending rows from a prior run need re-enumeration |
+| `metadata_backfill` | Metadata rewrite/backfill work needs a full asset view |
+| `album_relation_hydration_incomplete` | Album relation data is not trusted enough for incremental routing yet |
+| `enum_config_hash_drift` | Enumeration-affecting config changed |
+| `download_config_hash_drift` | Path-affecting download config changed |
+| `explicit_retry_failed` | The run was started with `--retry-failed` |
+| `other_static_reason` | A less specific safe fallback path was used |
 
 ### Forcing a full scan
 
@@ -122,15 +161,16 @@ This deletes the database file. The next sync will treat all assets as new.
 
 ## Database Schema
 
-The database uses SQLite. Current schema version is **v7**. Migrations apply automatically when upgrading kei versions; each step runs inside a `SAVEPOINT` so a failure rolls back only that step.
+The database uses SQLite. Current schema version is **v12**. Migrations apply automatically when upgrading kei versions; each step runs inside a `SAVEPOINT` so a failure rolls back only that step.
 
 Tables:
 
-- `assets` - one row per iCloud asset, keyed by `(id, version_size)`
-- `sync_runs` - one row per sync execution, including the `status` lifecycle column added in v7
+- `assets` - one row per iCloud asset version, keyed by `(library, id, version_size)`
+- `sync_runs` - one row per sync execution, including lifecycle status and enumeration error counts
 - `metadata` - key-value store for sync tokens, schema markers, and the shared-library notice latch
-- `asset_albums` - many-to-many between assets and album names (added v5)
-- `asset_people` - face-recognition labels per asset (added v5)
+- `asset_albums` - many-to-many between assets and album names, scoped by library
+- `asset_people` - face-recognition labels per asset, scoped by library
+- `album_containers`, `album_membership_snapshots`, `asset_album_memberships` - trusted album membership cache for album-aware incremental routing
 
 Schema-version highlights:
 
@@ -143,6 +183,11 @@ Schema-version highlights:
 | v5 | Provider-agnostic metadata columns (`source`, `is_favorite`, `rating`, GPS, `media_subtype`, `keywords`, `description`, `provider_data`, `metadata_hash`, etc.) plus the `asset_albums` and `asset_people` tables. Sync tokens are invalidated on the first crossing so the metadata backfill repopulates without re-downloading files. |
 | v6 | `assets.metadata_write_failed_at` so the metadata-only rewrite path can re-drive failed EXIF/XMP embeds on subsequent syncs. |
 | v7 | `sync_runs.status` lifecycle column (`running` / `complete` / `interrupted`); existing rows are backfilled from the `(completed_at, interrupted)` pair. |
+| v8 | Adds `library` to the `assets` primary key so shared-library assets cannot collide with primary-library assets. |
+| v9 | Adds `library` to `asset_albums` and `asset_people` primary keys. |
+| v10 | Adds `sync_runs.enumeration_errors` for hard enumeration failure reporting. |
+| v11 | Adds `assets.imported_size` and `assets.imported_mtime` so repeated `import-existing` runs can skip SHA-256 reads when size and mtime are unchanged. |
+| v12 | Adds album container and membership snapshot tables used by album-aware incremental routing. |
 
 ## Related
 

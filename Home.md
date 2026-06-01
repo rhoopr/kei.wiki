@@ -4,7 +4,9 @@ kei syncs iCloud Photos media to local storage.
 
 > Coming from Python icloudpd? See [Migration from Python](Migration-from-Python).
 >
-> Upgrading to v0.20? See [v0.20 Migration](v0.20-Migration).
+> Upgrading from v0.19 or older? See [v0.20 Migration](v0.20-Migration).
+>
+> Current release: v0.21.0.
 
 ## Getting Started
 
@@ -39,13 +41,13 @@ Use `--dry-run` to preview one run. Use `kei login` to verify credentials withou
 
 ## Source model
 
-v0.20 uses a smaller CLI surface:
+kei uses a small CLI surface:
 
 - TOML is for settings you want to keep.
 - CLI flags are for one run or one action.
 - Env vars are for secrets, config path/bootstrap, process-manager glue, and tests.
 
-`kei config show` prints the resolved v0.20 TOML. `kei config setup` writes a starter file.
+`kei config show` prints the resolved TOML. `kei config setup` writes a starter file.
 
 ## Commands
 
@@ -69,7 +71,7 @@ kei uses subcommands for different operations. Running without a subcommand defa
 
 ## Common runtime flags
 
-These apply broadly and are still CLI flags in v0.20:
+These apply broadly and are still CLI flags:
 
 | Flag | Description |
 |------|-------------|
@@ -99,6 +101,7 @@ Persistent sync settings live in [Configuration](Configuration).
 | [Live Photos](Live-Photos) | MOV companion file handling |
 | [Content Filtering](Content-Filtering) | Media type, date range, album filters |
 | [Retry & Resilience](Retry) | Exponential backoff, checksum verification |
+| [Reports and Metrics](Reports-and-Metrics) | JSON reports, health checks, metrics, and notification scripts |
 | [Watch Mode](Watch-Mode) | Continuous sync with interval |
 | [Service](Service) | Background service behavior, logs, status, and restarts |
 | [EXIF Handling](Exif) | Date tag reading and writing |

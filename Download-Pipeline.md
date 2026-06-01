@@ -31,6 +31,8 @@ Resume hashing uses a 256KB buffer for fast re-verification of large partial fil
 
 If the server does not support Range requests and returns HTTP 200 instead of 206, the download restarts from the beginning. This is logged at info level so you can see when a resume was reset.
 
+When the server does return partial content, kei validates `Content-Range` before appending to the existing `.kei-tmp` file. A mismatched range resets the partial file rather than stitching unrelated byte ranges together.
+
 ### Temp File Suffix
 
 Partial downloads use `.kei-tmp` as the temp file suffix by default (changed from `.part` in v0.2.0). This avoids conflicts with Nextcloud, Seafile, and other WebDAV sync clients that reject or ignore `.part` files. The suffix is configurable with `[download].temp_suffix`.
@@ -43,6 +45,8 @@ Before comparing checksums, the pipeline verifies that the number of bytes recei
 
 After the main download pass, any failed downloads get a second attempt. The cleanup pass re-fetches CDN URLs from iCloud before retrying, which fixes failures caused by expired download URLs on large files.
 
+Deferred unfiled passes also reopen their iCloud stream after album passes finish. That keeps signed CDN URLs fresher and avoids spending a long run on URLs that expired while album work was still active.
+
 ## Session Recovery
 
 If Apple invalidates the session mid-sync (common on very large libraries that run for hours), downloads start failing with HTTP 401/403 errors. The pipeline detects these auth errors and, after a threshold is reached, pauses downloads and triggers automatic re-authentication.
@@ -51,7 +55,7 @@ Once re-authenticated, the download pass resumes. Already-downloaded files are n
 
 ## Download Verification
 
-Every download is verified against the expected file size (from both the `Content-Length` header and the API's `size` field) and validated for correct content type using magic byte checks (JPEG, HEIC, PNG, MOV, etc.). HTML error pages served by Apple's CDN are detected and rejected with an automatic retry.
+Every download is verified against the expected file size (from both the `Content-Length` header and the API's `size` field) and validated for correct content type using magic byte checks (JPEG, HEIC, PNG, MOV, etc.). HTML and JSON error pages served by Apple's CDN are detected and rejected with an automatic retry.
 
 > **Note:** Apple's `fileChecksum` field in the CloudKit API is an MMCS (MobileMe Chunked Storage) compound signature used for internal chunk routing - it is not a SHA-1 or SHA-256 content hash. It cannot be used to verify downloaded file content. File integrity after download is checked by `verify --checksums`, which compares a locally-computed SHA-256 (stored at download time) against the file on disk.
 
@@ -59,7 +63,7 @@ Every download is verified against the expected file size (from both the `Conten
 
 State is flushed to SQLite after each successful download. If the process is killed mid-sync, the worst case is one file gets re-downloaded on the next run - nothing is lost.
 
-EXIF datetime tags are written to the `.kei-tmp` file before it's renamed to the final path. If the EXIF write fails, the file still lands in the download directory (with a warning), but the final path never contains a half-written EXIF block.
+EXIF datetime tags and XMP Toolkit writes use the same temp-file and atomic-rename path as media downloads. If a metadata write fails, the file still lands in the download directory with a warning, but the final path never contains a half-written metadata block.
 
 Content is validated (size and format) while the file is still `.kei-tmp`. A failed validation doesn't leave garbage in the download directory.
 
@@ -111,6 +115,8 @@ After each cycle, kei logs a human-readable summary:
 Bytes downloaded and bytes written to disk are tracked through the pipeline. The disk number can be higher than the download number when EXIF datetime tags are written to files.
 
 For machine-readable output with per-reason skip breakdowns and byte totals, set `[report].json`. The same stats are available to notification scripts as environment variables.
+
+Full-enumeration runs include `full_enumeration_reason` in the JSON report and logs. Prometheus exposes the same bounded vocabulary through `kei_sync_full_enumeration_reason_total{reason="..."}`.
 
 ## Progress Bar
 

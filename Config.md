@@ -22,7 +22,7 @@ kei config setup -o /config/config.toml
 
 ### `show`
 
-Prints the resolved v0.20 TOML from the config file, supported env/bootstrap values, runtime flags, and defaults. Use it when migrating old flag or env setups.
+Prints the resolved TOML from the config file, supported env/bootstrap values, runtime flags, and defaults. Use it when migrating old flag or env setups.
 
 ### `setup`
 

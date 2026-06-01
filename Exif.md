@@ -51,6 +51,8 @@ For HEIC / HEIF / AVIF, the XMP packet is inserted as a MIME item inside the ISO
 
 For JPEG / PNG / TIFF / MP4 / MOV XMP writes, default builds use Adobe's XMP Toolkit.
 
+Unusual HEIC files with unsupported `infe` v1 metadata entries are reported as metadata rewrite failures. The media file still lands; kei does not panic on those files.
+
 Use `xmp_sidecar = true` for formats without an in-place write path.
 
 ## Drift detection
@@ -67,7 +69,7 @@ Write-through paths use a sibling temp file and an atomic rename:
 2. Patch EXIF or XMP into the copy.
 3. Rename the temp file over the final path.
 
-Sidecars and sync reports use the same atomic install helper. A crash can leave a temp file behind, but it won't expose a half-written destination.
+Sidecars, sync reports, and XMP Toolkit rewrites use the same atomic install helper. A crash can leave a temp file behind, but it won't expose a half-written destination.
 
 ## Merging with existing sidecars
 

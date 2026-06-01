@@ -25,6 +25,10 @@ Each cycle checks for changes using stored CloudKit sync tokens. If nothing chan
 
 The minimum interval is 60 seconds. Short intervals risk Apple rate limiting.
 
+Before starting a new cycle after idle sleep, kei reacquires the per-account session lock. If it cannot reacquire the lock, watch mode stops instead of starting another sync without ownership of the account session.
+
+The `/changes/database` precheck is conservative. If Apple returns an empty complete page, kei may skip that wakeup, but it does not advance the database-level sync token from that empty response.
+
 ## Graceful shutdown
 
 Ctrl+C, SIGTERM, or SIGHUP during a cycle will:

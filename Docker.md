@@ -2,7 +2,7 @@
 
 Multi-arch images are published to `ghcr.io/rhoopr/kei`. The image is based on `debian:bookworm-slim` with `bash` and `curl` included, so notification scripts work out of the box.
 
-The v0.20 image runs:
+The current image runs:
 
 ```sh
 kei service run --config /config/config.toml
@@ -220,6 +220,8 @@ json = "/config/sync_report.json"
 
 The file is overwritten atomically after each cycle.
 
+See [Reports and Metrics](Reports-and-Metrics) for report fields, metrics, health, and notification script variables.
+
 ## Tags
 
 Release tags publish semver tags plus `latest`. Source changes on `main` publish `main` and the commit short SHA.
@@ -227,8 +229,8 @@ Release tags publish semver tags plus `latest`. Source changes on `main` publish
 | Tag pattern | Example | Description |
 |-------------|---------|-------------|
 | `latest` | `latest` | Most recent release from the default branch |
-| `X.Y.Z` | `0.20.0` | Specific release |
-| `X.Y` | `0.20` | Latest patch of a given minor release |
+| `X.Y.Z` | `0.21.0` | Specific release |
+| `X.Y` | `0.21` | Latest patch of a given minor release |
 | `main` | `main` | Current default branch image |
 | `<short-sha>` | `79ce1de` | Exact build commit |
 
@@ -238,6 +240,7 @@ Pin to `X.Y.Z` in production so upgrades are intentional.
 
 - [v0.20 Migration](v0.20-Migration)
 - [Credentials](Credentials)
+- [Reports and Metrics](Reports-and-Metrics)
 - [Configuration](Configuration)
 - [Authentication](Authentication)
 - [Synology](Synology)

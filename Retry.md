@@ -21,6 +21,8 @@ per_asset = 10
 
 Checksum mismatches are treated as transient because they usually mean a truncated transfer or expired CDN URL.
 
+HTML and JSON CDN error pages served as HTTP 200 are treated as retryable download failures. The response is rejected before it can be promoted to the final media path.
+
 ## Backoff
 
 The initial delay is derived from `per_transfer`:
@@ -43,6 +45,8 @@ The download pipeline has two phases:
 
 The cleanup pass handles expired CDN URLs during long syncs.
 
+When an unfiled pass is deferred behind album work, kei reopens the unfiled stream before it starts downloading. This gives the pass fresh signed URLs instead of using URLs fetched much earlier in the cycle.
+
 ## API call retries
 
 Retries also apply to CloudKit calls:
@@ -56,6 +60,8 @@ CloudKit sometimes returns HTTP 200 with retryable error codes in the JSON body,
 ## Failed assets
 
 Assets that still fail are marked `failed` with the error message. The next normal sync prepares failed assets for retry. Use `kei status --failed` to inspect them and `kei sync --retry-failed` for a one-run failed-only pass.
+
+Failed or pending rows can force a full enumeration because Apple's incremental API only returns new changes. The report field `full_enumeration_reason` will show `retry_failed_rows`, `pending_rows`, or `explicit_retry_failed` when that is why kei took the full path.
 
 ## Related
 

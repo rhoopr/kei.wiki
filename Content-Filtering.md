@@ -1,6 +1,6 @@
 # Content Filtering
 
-kei provides several ways to control which assets are downloaded. In v0.20, persistent filters live in TOML.
+kei provides several ways to control which assets are downloaded. Persistent filters live in TOML.
 
 ## Media type
 
@@ -100,7 +100,9 @@ Example: every smart folder including sensitive folders:
 smart_folders = ["all-with-sensitive"]
 ```
 
-Explicit albums and smart folders are collection-scoped in v0.20. If you name an album or smart folder, kei resolves that pass across every visible library so shared-library albums can pull their source assets. `[filters].libraries` still controls unfiled photos and library-wide enumeration.
+Explicit albums and smart folders are collection-scoped. If you name an album or smart folder, kei resolves that pass across every visible library so shared-library albums can pull their source assets. `[filters].libraries` still controls unfiled photos and library-wide enumeration.
+
+Selected album syncs can use trusted album membership snapshots after kei has built them. That lets later runs route album changes through incremental sync or a targeted album backfill instead of forcing a full library enumeration every time. Smart-folder refreshes can also split from album and unfiled work, so an expensive smart-folder pass does not have to pull unfiled changes out of incremental mode.
 
 ## Filename patterns
 
@@ -154,5 +156,5 @@ raw_policy = "as-is" # as-is, prefer-raw, prefer-jpeg
 2. Media filters and live-photo mode filter tasks.
 3. Date range filters run.
 4. Filename patterns run.
-5. Recency limits cap enumeration.
+5. Count-form recency limits apply at the library level by default, or per selected pass with `recent_scope = "per-filter"`.
 6. Existing files and state DB rows skip already-downloaded work.

@@ -1,6 +1,6 @@
 # `sync`
 
-Download photos from iCloud. Running `kei` without a subcommand does the same thing as `kei sync`.
+Download photos from iCloud. Use `kei sync` explicitly; running `kei` without a subcommand prints top-level help.
 
 ## Usage
 

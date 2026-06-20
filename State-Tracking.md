@@ -161,7 +161,7 @@ This deletes the database file. The next sync will treat all assets as new.
 
 ## Database Schema
 
-The database uses SQLite. Current schema version is **v12**. Migrations apply automatically when upgrading kei versions; each step runs inside a `SAVEPOINT` so a failure rolls back only that step.
+The database uses SQLite. Current schema version is **v15**. Migrations apply automatically when upgrading kei versions; each step runs inside a `SAVEPOINT` so a failure rolls back only that step.
 
 Tables:
 
@@ -188,6 +188,9 @@ Schema-version highlights:
 | v10 | Adds `sync_runs.enumeration_errors` for hard enumeration failure reporting. |
 | v11 | Adds `assets.imported_size` and `assets.imported_mtime` so repeated `import-existing` runs can skip SHA-256 reads when size and mtime are unchanged. |
 | v12 | Adds album container and membership snapshot tables used by album-aware incremental routing. |
+| v13 | Adds inventory-drop columns to `sync_runs` so local drift detection can be reported from run history. |
+| v14 | Adds scoped database pre-check token provenance for selected-library and selected-zone incremental checks. |
+| v15 | Adds per-library `CPLAsset.recordName` to `CPLMaster` mappings so hard-delete tombstones can be resolved safely. |
 
 ## Related
 

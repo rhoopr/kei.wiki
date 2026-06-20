@@ -1,6 +1,6 @@
 # `reconcile`
 
-Detect assets the state DB thinks are downloaded but are missing from disk, and mark them for re-download on the next sync.
+Detect assets the state DB thinks are downloaded but are missing or truncated on disk, and mark them for re-download on the next sync.
 
 ## Usage
 
@@ -8,13 +8,13 @@ Detect assets the state DB thinks are downloaded but are missing from disk, and 
 # Preview what would change (safe, no writes)
 kei reconcile --dry-run
 
-# Apply: flip every missing file's row to status=failed
+# Apply: flip every missing or truncated file's row to status=failed
 kei reconcile
 ```
 
 ## What it does
 
-For each asset with `status = 'downloaded'` in the state DB, check whether the recorded `local_path` still exists on disk. If the file is gone, mark the row as `failed`. The next `kei sync` retries it through the normal failed-asset path and re-downloads the file.
+For each asset with `status = 'downloaded'` in the state DB, check whether the recorded `local_path` still exists on disk and still has the expected size. If the file is missing or truncated, mark the row as `failed`. The next `kei sync` retries it through the normal failed-asset path and re-downloads the file.
 
 ## When to run it
 
@@ -26,7 +26,7 @@ For each asset with `status = 'downloaded'` in the state DB, check whether the r
 ## Safety
 
 - **Never deletes files.** Reconcile only reads from disk.
-- **Never deletes DB rows.** Missing assets are flipped from `downloaded` to `failed`, not purged. The row keeps its metadata, checksum, and history.
+- **Never deletes DB rows.** Missing or truncated assets are flipped from `downloaded` to `failed`, not purged. The row keeps its metadata, checksum, and history.
 - **`--dry-run` is a read-only preview.** Reports the count of would-flip assets; writes nothing.
 
 ## Flags

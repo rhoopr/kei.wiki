@@ -37,88 +37,66 @@ username = "me@example.com"
 directory = "/photos"
 ```
 
-## Common config
+## Full option index
 
-```toml
-log_level = "info"
-# data_dir = "~/.config/kei"
+The copy/paste reference is [`example.config.toml`](https://github.com/rhoopr/kei/blob/main/example.config.toml). It lists every TOML option with the option name, default value, valid values, and description inline.
 
-[auth]
-username = "me@example.com"
-domain = "com"
-# password_file = "/run/secrets/icloud_password"
-# password_command = "op read 'op://vault/icloud/password'"
+Every field is optional unless a command needs it. `sync` and `import-existing` need `[download].directory`; authenticating commands need an account from `[auth].username` or `ICLOUD_USERNAME`.
 
-[download]
-directory = "/photos"
-folder_structure = "%Y/%m/%d"
-folder_structure_albums = "{album}"
-folder_structure_smart_folders = "{smart-folder}"
-threads = 10
-# bandwidth_limit = "10M"
-temp_suffix = ".kei-tmp"
-
-[download.retry]
-per_transfer = 3
-per_asset = 10
-
-[filters]
-libraries = ["primary"]
-albums = ["all"]
-smart_folders = ["none"]
-unfiled = true
-media = ["photos", "videos", "live-photos"]
-filename_exclude = []
-# recent = 100
-# recent_scope = "global" # global, per-filter
-# skip_created_before = "2024-01-01"
-# skip_created_after = "30d"
-
-[photos]
-resolution = "original"
-live_resolution = "original"
-live_photo_mode = "both"
-live_photo_mov_filename_policy = "suffix"
-edited = false
-alternative = false
-raw_policy = "as-is"
-file_match_policy = "name-size-dedup-with-suffix"
-force_resolution = false
-keep_unicode_in_filenames = false
-
-[metadata]
-set_exif_datetime = false
-set_exif_rating = false
-set_exif_gps = false
-set_exif_description = false
-embed_xmp = false
-xmp_sidecar = false
-
-[watch]
-# interval = 86400
-reconcile_every_n_cycles = 0
-# notify_systemd = false
-# pid_file = "/run/kei.pid"
-
-[notifications]
-# script = "/config/notify.sh"
-
-[report]
-# json = "/config/sync_report.json"
-
-[server]
-bind = "0.0.0.0"
-port = 9090
-
-[ui]
-# friendly = true
-progress_bar = true
-
-[import]
-strict = false
-```
-
-Every field is optional. Set only what you need.
+| Option | Default value | Valid values | Description |
+|---|---|---|---|
+| `data_dir` | Parent directory of the resolved config file; Docker sets `KEI_DATA_DIR=/config` | Path | Stores sessions, state DBs, credentials, health data, and cookies. |
+| `log_level` | `info` | `debug`, `info`, `warn`, `error` | Sets the tracing log level when `--log-level` is not provided. |
+| `auth.username` | unset; `ICLOUD_USERNAME` also works | Non-empty Apple account email or identifier | iCloud account username. |
+| `auth.password_file` | unset | Path; conflicts with `password_command` | Reads the iCloud password from a file on each auth attempt. |
+| `auth.password_command` | unset | Unix shell command string; conflicts with `password_file` | Runs a command on each auth attempt and uses stdout as the iCloud password. |
+| `auth.domain` | `com` | `com`, `cn` | Apple iCloud domain. Use `cn` only for China-region iCloud accounts. |
+| `download.directory` | unset | Path that is not a protected system directory | Destination root for synced and imported media. |
+| `download.folder_structure` | `%Y/%m/%d` | strftime template plus optional leading `{library}`; `none` | Directory template for unfiled and library-wide files. |
+| `download.folder_structure_albums` | `{album}` | strftime template plus optional leading `{library}` and leading `{album}` | Directory template for album passes. |
+| `download.folder_structure_smart_folders` | `{smart-folder}` | strftime template plus optional leading `{library}` and leading `{smart-folder}` | Directory template for smart-folder passes. |
+| `download.threads` | `10`; `1` when `bandwidth_limit` is set and `threads` is unset | Integer `1..64` | Maximum parallel download workers. |
+| `download.bandwidth_limit` | unset | Positive byte rate with optional `K`, `M`, `G`, `Ki`, `Mi`, `Gi` suffix | Caps total download throughput. |
+| `download.temp_suffix` | `.kei-tmp` | Filename suffix string | Suffix for partial downloads and metadata rewrite temp files. |
+| `download.retry.per_transfer` | `3` | Integer `0..100` | Retries inside a single transfer. |
+| `download.retry.per_asset` | `10` | Integer `0` or greater; `0` disables the cap | Lifetime cap on download attempts per asset across sync runs. |
+| `filters.libraries` | `["primary"]` | `primary`, `shared`, `all`, `none`, zone name, `!name`, `=literal` | Selects libraries for default library and unfiled passes. |
+| `filters.albums` | `["all"]` | `all`, `none`, album name, `!name`, `=literal` | Selects user album passes. |
+| `filters.smart_folders` | `["none"]` | `none`, `all`, `all-with-sensitive`, folder name, `!name`, `=literal` | Selects Apple smart-folder passes. |
+| `filters.unfiled` | `true` | `true`, `false` | Also syncs photos that are not in a user album. |
+| `filters.media` | `["photos", "videos", "live-photos"]` | Non-empty array of `photos`, `videos`, `live-photos` | Selects media categories before download planning. |
+| `filters.filename_exclude` | `[]` | Array of glob patterns | Skips candidate files whose derived filename matches any pattern. |
+| `filters.recent` | unset | Positive integer count, or day window such as `"30d"` | Permanently limits sync to recent assets. |
+| `filters.recent_scope` | `global` | `global`, `per-filter` | Controls where count-form `recent` applies. Only valid with count-form `recent`. |
+| `filters.skip_created_before` | unset | `YYYY-MM-DD`, `YYYY-MM-DDTHH:MM:SS`, or day interval such as `30d` | Skips assets created before the resolved local timestamp. |
+| `filters.skip_created_after` | unset | `YYYY-MM-DD`, `YYYY-MM-DDTHH:MM:SS`, or day interval such as `7d` | Skips assets created after the resolved local timestamp. |
+| `photos.resolution` | `original` | `original`, `medium`, `thumb`, `none` | Primary still/video rendition to download. `none` requires `edited` or `alternative`. |
+| `photos.live_resolution` | `original` | `original`, `medium`, `thumb` | Live Photo MOV rendition to download when live-photo video is included. |
+| `photos.live_photo_mode` | `both` | `both`, `image-only`, `video-only`, `skip` | Downloads the Live Photo still image, MOV, both, or neither. |
+| `photos.live_photo_mov_filename_policy` | `suffix` | `suffix`, `original` | Names Live Photo MOV files with kei's paired suffix or Apple's original MOV name. |
+| `photos.edited` | `false` | `true`, `false` | Also downloads adjusted or edited stills and videos. |
+| `photos.alternative` | `false` | `true`, `false` | Also downloads alternative or RAW sibling resources. |
+| `photos.raw_policy` | `as-is` | `as-is`, `prefer-raw`, `prefer-jpeg` | Chooses how RAW+JPEG pairs are aligned. |
+| `photos.file_match_policy` | `name-size-dedup-with-suffix` | `name-size-dedup-with-suffix`, `name-id7` | Controls path matching for import-existing and skip-existing decisions. |
+| `photos.force_resolution` | `false` | `true`, `false` | Skips assets missing the selected primary resolution instead of falling back. |
+| `photos.keep_unicode_in_filenames` | `false` | `true`, `false` | Keeps Unicode in filenames instead of ASCII-safe icloudpd-style names. |
+| `metadata.set_exif_datetime` | `false` | `true`, `false` | Writes capture date metadata into supported JPEG/TIFF EXIF fields. |
+| `metadata.set_exif_rating` | `false` | `true`, `false` | Writes favorite/rating metadata where supported. |
+| `metadata.set_exif_gps` | `false` | `true`, `false` | Writes GPS metadata where supported. |
+| `metadata.set_exif_description` | `false` | `true`, `false` | Writes description/caption metadata where supported. |
+| `metadata.embed_xmp` | `false` | `true`, `false`; default builds with `xmp` feature | Embeds XMP metadata in supported media files. |
+| `metadata.xmp_sidecar` | `false` | `true`, `false`; default builds with `xmp` feature | Writes XMP sidecar files next to downloaded media. |
+| `watch.interval` | unset for `kei sync`; `kei service run` falls back to `86400` seconds | Integer seconds `60..86400` | Runs sync repeatedly with this delay between cycles. |
+| `watch.notify_systemd` | auto-detect from `NOTIFY_SOCKET` | `true`, `false` | Sends systemd readiness and watchdog notifications. |
+| `watch.pid_file` | unset | Path | Writes a PID file while sync/watch/service is running. |
+| `watch.reconcile_every_n_cycles` | `0` | Integer `0` or greater; `0` disables it | Runs read-only local-vs-state reconciliation every Nth watch cycle. |
+| `notifications.script` | unset | Executable script path | Runs after sync events with `KEI_EVENT`, `KEI_MESSAGE`, `KEI_ICLOUD_USERNAME`, `KEI_REPORT_JSON`, and `KEI_*` stats. |
+| `report.json` | unset | Path | Atomically writes the latest sync report JSON after each cycle. |
+| `server.bind` | `0.0.0.0` | IP address such as `0.0.0.0` or `127.0.0.1` | Bind address for `/healthz` and `/metrics` in watch/service mode. |
+| `server.port` | `9090` | TCP port `0..65535` | Port for `/healthz` and `/metrics` in watch/service mode. |
+| `ui.friendly` | auto; on for plain interactive terminals, off for service/container/machine-output contexts | `true`, `false` | Requests friendly terminal progress and summaries when the environment allows it. |
+| `ui.progress_bar` | `true` | `true`, `false` | Durable progress-bar preference. `--no-progress-bar` can still disable it for one run. |
+| `import.strict` | `false` | `true`, `false` | During import-existing, verifies a cloud prefix before adopting same-name, same-size files. |
 
 Plaintext `[auth].password` is not supported. Use `kei password set`, `[auth].password_file`, `[auth].password_command`, or `ICLOUD_PASSWORD` for automation.
 

@@ -38,6 +38,8 @@ directory = "/photos"
 interval = 86400
 ```
 
+For every TOML option, default, and valid value, see [Configuration](Configuration) or the copy/paste [`example.config.toml`](https://github.com/rhoopr/kei/blob/main/example.config.toml).
+
 Compose file:
 
 ```yaml

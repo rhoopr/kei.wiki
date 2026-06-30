@@ -25,6 +25,7 @@ The account and default library scope come from the config file.
 | Flag | Description |
 |------|-------------|
 | `--config` | Config file path |
+| `--library` | Library scope for `list albums`; repeatable; same grammar as `[filters].libraries`. Ignored by `list libraries`, which always lists every library. |
 | `--password`, `--password-file`, `--password-command` | Password sources when auth is needed |
 
 ## Related

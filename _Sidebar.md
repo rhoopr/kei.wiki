@@ -7,6 +7,9 @@
 - [[manifest|Manifest]] / [[verify|Verify]]
 - [[password|Password]] - credentials
 - [[config|Config]] - show / setup
+- [[install|Install]] - register background service
+- [[uninstall|Service#removing-the-service]] - remove background service
+- [[service|Service]] - worker / service status
 - [[reset|Reset]] - state / sync-token
 - [[reconcile|Reconcile]] - mark missing or truncated files as failed
 - [[import-existing|Import-Existing]]

@@ -17,6 +17,8 @@ interval = 3600
 
 `service run` uses the same config file path rules as other commands. Docker passes `--config /config/config.toml` by default.
 
+`service run` accepts the same one-run sync flags as `kei sync`, including `--recent`, `--recent-scope`, `--skip-created-before`, `--skip-created-after`, `--dry-run`, `--only-print-filenames`, `--save-password`, `--retry-failed`, and `--no-progress-bar`. Use TOML for durable service settings. Use these flags only when invoking `service run` directly or when you intentionally customize the generated service command.
+
 The worker handles 2FA, session refresh, and graceful shutdown the same way foreground watch mode does. SIGINT/SIGTERM on Linux/macOS and SCM stop requests on Windows flush in-flight downloads, persist state, and exit cleanly.
 
 ## Per-platform artifacts

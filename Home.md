@@ -8,7 +8,7 @@ kei syncs iCloud Photos media to local storage.
 >
 > Upgrading from v0.19 or older? See [v0.20 Migration](v0.20-Migration).
 >
-> Current release: v0.22.0.
+> Current release: v0.22.8.
 
 ## Getting Started
 

@@ -231,7 +231,7 @@ Release tags publish semver tags plus `latest`. Source changes on `main` publish
 | Tag pattern | Example | Description |
 |-------------|---------|-------------|
 | `latest` | `latest` | Most recent release from the default branch |
-| `X.Y.Z` | `0.22.0` | Specific release |
+| `X.Y.Z` | `0.22.8` | Specific release |
 | `X.Y` | `0.22` | Latest patch of a given minor release |
 | `main` | `main` | Current default branch image |
 | `<short-sha>` | `79ce1de` | Exact build commit |

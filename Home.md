@@ -8,7 +8,7 @@ kei syncs iCloud Photos media to local storage.
 >
 > Upgrading from v0.19 or older? See [v0.20 Migration](v0.20-Migration).
 >
-> Current release: v0.22.8.
+> See [Releases](https://github.com/rhoopr/kei/releases) for the current version.
 
 ## Getting Started
 
@@ -53,7 +53,7 @@ kei uses a small CLI surface:
 
 ## Commands
 
-kei uses subcommands for different operations. Run `kei sync` to start a sync; running `kei` by itself prints top-level help.
+kei uses subcommands for different operations. Run `kei sync` to start a sync; running `kei` by itself prints top-level help. Run `kei <command> --help` for command-specific options and a link to the full guide.
 
 | Command | Description |
 |---------|-------------|
@@ -61,17 +61,17 @@ kei uses subcommands for different operations. Run `kei sync` to start a sync; r
 | [`login`](Login) | Authenticate and complete 2FA (`get-code`, `submit-code`) |
 | [`list`](List) | List albums (`albums`) or libraries (`libraries`) |
 | [`password`](Password) | Manage stored credentials (`set`, `clear`, `backend`) |
-| [`config`](Config) | Show resolved config (`show`) or run the setup wizard (`setup`) |
-| [`install`](Install#registering-kei-as-a-service) | Register a background service |
-| [`uninstall`](Service#removing-the-service) | Remove the registered background service; `--purge` also removes state and credentials |
-| [`service`](Service) | Run the service worker or inspect service registration |
 | [`reset`](Reset) | Delete state database (`state`) or clear sync tokens (`sync-token`) |
+| [`config`](Config) | Show resolved config (`show`) or run the setup wizard (`setup`) |
 | [`status`](Status) | Show sync status and database summary |
 | [`doctor`](Doctor) | Run redacted local diagnostics for support |
 | [`manifest`](Manifest) | Export the local state catalog without contacting iCloud |
+| [`import-existing`](Import-Existing) | Import existing local files into the state database |
 | [`verify`](Verify) | Verify downloaded files exist and optionally check checksums |
 | [`reconcile`](Reconcile) | Mark missing or truncated local files as failed so the next sync re-downloads them |
-| [`import-existing`](Import-Existing) | Import existing local files into the state database |
+| [`install`](Install#registering-kei-as-a-service) | Register a background service |
+| [`uninstall`](Service#removing-the-service) | Remove the registered background service; `--purge` also removes state and credentials |
+| [`service`](Service) | Run the service worker or inspect service registration |
 
 ## Common runtime flags
 

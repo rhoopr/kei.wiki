@@ -1,6 +1,6 @@
 # Content Validation
 
-Every downloaded file is validated before being renamed from its temp suffix to the final path. Validation catches corrupted downloads, truncated transfers, and CDN error pages served as HTTP 200.
+Every downloaded file is validated before guarded no-overwrite publication from its temporary path. Validation catches corrupted downloads, truncated transfers, and CDN error pages served as HTTP 200.
 
 ## Magic Byte Signatures
 
@@ -102,3 +102,11 @@ For resumed downloads, kei also validates `Content-Range` before appending to an
 ## Checksum Note
 
 Apple's `fileChecksum` field in the CloudKit API is an MMCS (MobileMe Chunked Storage) compound signature used for internal chunk routing -- it is not a SHA-1 or SHA-256 content hash. File integrity after download is verified by [`kei verify --checksums`](Verify), which compares a locally-computed SHA-256 (stored at download time) against the file on disk.
+
+## Evidence limits
+
+Provider MMCS identity is not a local SHA-256. Recorded local hashes describe
+post-metadata bytes; historical download hashes do not establish original-source
+provenance. Adoption does not create verified source evidence. Integrity checks
+do not prove iCloud completeness or restore damaged containers. See
+[Backup maintenance](Backup-Maintenance) and [Metadata output](Metadata-Output).

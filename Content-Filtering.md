@@ -158,3 +158,11 @@ raw_policy = "as-is" # as-is, prefer-raw, prefer-jpeg
 4. Filename patterns run.
 5. Count-form recency limits apply at the library level by default, or per selected pass with `recent_scope = "per-filter"`.
 6. Existing files and state DB rows skip already-downloaded work.
+
+## Date and path semantics
+
+Date-only bounds compare capture-local calendar dates when Apple supplies a
+usable offset, with host-local fallback. Explicit datetimes and relative
+intervals compare instants. Date-only eligibility changes do not automatically
+relocate files. Full metadata refresh rejects narrowing selection; see
+[Backup maintenance](Backup-Maintenance).

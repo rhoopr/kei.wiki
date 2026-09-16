@@ -61,7 +61,7 @@ CloudKit sometimes returns HTTP 200 with retryable error codes in the JSON body,
 
 Assets that still fail are marked `failed` with the error message. The next normal sync prepares failed assets for retry. Use `kei status --failed` to inspect them and `kei sync --retry-failed` for a one-run failed-only pass.
 
-Failed or pending rows can force a full enumeration because Apple's incremental API only returns new changes. The report field `full_enumeration_reason` will show `retry_failed_rows`, `pending_rows`, or `explicit_retry_failed` when that is why kei took the full path.
+Pending/failed work uses targeted identity revalidation and exact retry tasks, with full-enumeration fallback when needed. Unknown/transient identity stays durable. Policy-excluded rows are not provider deletions. Complete enumeration proof plus durable retries can permit zone progress after transfer failure; aggregate database prechecks require a cleaner result. See [State Tracking](State-Tracking).
 
 ## Related
 

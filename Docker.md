@@ -238,6 +238,21 @@ Release tags publish semver tags plus `latest`. Source changes on `main` publish
 
 Pin to `X.Y.Z` in production so upgrades are intentional.
 
+## Foreground versus unattended authentication
+
+Headless foreground login or one-shot sync exits with code 3 if 2FA needs action.
+Use `kei login get-code` and `kei login submit-code <CODE>` with the same account
+configuration, then retry the foreground command. Watch/service processes wait
+and resume from saved session state. Stored password-file/command sources avoid
+headless prompts. See [Authentication](Authentication) and [Credentials](Credentials).
+
+## Version and upgrade checks
+
+Main builds and release packages can differ. Merging source does not publish
+archives or update Docker `latest` or Homebrew. Read [Upgrade](Upgrade) before
+changing versions; back up state and keep historical migration guides scoped to
+their release. Use [Backup maintenance](Backup-Maintenance) for repair commands.
+
 ## Related
 
 - [v0.20 Migration](v0.20-Migration)

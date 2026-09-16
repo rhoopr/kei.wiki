@@ -45,6 +45,14 @@ See [Docker](Docker) for the full headless setup workflow.
 | `--password-file` | Read password from a file |
 | `--password-command` | Run a command to get the password |
 
+## Foreground versus unattended authentication
+
+Headless foreground login or one-shot sync exits with code 3 if 2FA needs action.
+Use `kei login get-code` and `kei login submit-code <CODE>` with the same account
+configuration, then retry the foreground command. Watch/service processes wait
+and resume from saved session state. Stored password-file/command sources avoid
+headless prompts. See [Authentication](Authentication) and [Credentials](Credentials).
+
 ## Related
 
 - [Authentication](Authentication)

@@ -29,6 +29,14 @@ kei sync --retry-failed
 
 Normal syncs also retry failed assets alongside new work.
 
+## Metadata progress
+
+Catalogue capture repair and configured local-output rewrites are separate work.
+Automatic repair processes at most 500 stale assets per selected library per
+cycle. Watch/service can follow up after at most 60 seconds when clean progress
+leaves work; stalled/failed work uses normal cadence. A one-shot does one batch.
+No provider changes does not mean no local work. See [Metadata output](Metadata-Output).
+
 ## Related
 
 - [State Tracking](State-Tracking)

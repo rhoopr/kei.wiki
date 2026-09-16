@@ -55,9 +55,9 @@ Every field is optional unless a command needs it. `sync` and `import-existing` 
 | `download.folder_structure` | `%Y/%m/%d` | strftime template plus optional leading `{library}`; `none` | Directory template for unfiled and library-wide files. |
 | `download.folder_structure_albums` | `{album}` | strftime template plus optional leading `{library}` and leading `{album}` | Directory template for album passes. |
 | `download.folder_structure_smart_folders` | `{smart-folder}` | strftime template plus optional leading `{library}` and leading `{smart-folder}` | Directory template for smart-folder passes. |
-| `download.threads` | `10`; `1` when `bandwidth_limit` is set and `threads` is unset | Integer `1..64` | Maximum parallel download workers. |
+| `download.threads` | `10`; `1` when `bandwidth_limit` is set and `threads` is unset | Integer `1..64` | Intended worker maximum; concurrent full-enumeration passes can exceed it (#817). |
 | `download.bandwidth_limit` | unset | Positive byte rate with optional `K`, `M`, `G`, `Ki`, `Mi`, `Gi` suffix | Caps total download throughput. |
-| `download.temp_suffix` | `.kei-tmp` | Filename suffix string | Suffix for partial downloads and metadata rewrite temp files. |
+| `download.temp_suffix` | `.kei-tmp` | Filename suffix string | Suffix for partial media downloads; metadata writers use separate unique names. Cleanup requires ownership evidence. |
 | `download.retry.per_transfer` | `3` | Integer `0..100` | Retries inside a single transfer. |
 | `download.retry.per_asset` | `10` | Integer `0` or greater; `0` disables the cap | Lifetime cap on download attempts per asset across sync runs. |
 | `filters.libraries` | `["primary"]` | `primary`, `shared`, `all`, `none`, zone name, `!name`, `=literal` | Selects libraries for default library and unfiled passes. |
@@ -80,7 +80,7 @@ Every field is optional unless a command needs it. `sync` and `import-existing` 
 | `photos.file_match_policy` | `name-size-dedup-with-suffix` | `name-size-dedup-with-suffix`, `name-id7` | Controls path matching for import-existing and skip-existing decisions. |
 | `photos.force_resolution` | `false` | `true`, `false` | Skips assets missing the selected primary resolution instead of falling back. |
 | `photos.keep_unicode_in_filenames` | `false` | `true`, `false` | Keeps Unicode in filenames instead of ASCII-safe icloudpd-style names. |
-| `metadata.set_exif_datetime` | `false` | `true`, `false` | Writes capture date metadata into supported JPEG/TIFF EXIF fields. |
+| `metadata.set_exif_datetime` | `false` | `true`, `false` | Writes missing capture dates, including supported HEIF XMP with the xmp feature; ordinary writes preserve native timestamps. |
 | `metadata.set_exif_rating` | `false` | `true`, `false` | Writes favorite/rating metadata where supported. |
 | `metadata.set_exif_gps` | `false` | `true`, `false` | Writes GPS metadata where supported. |
 | `metadata.set_exif_description` | `false` | `true`, `false` | Writes description/caption metadata where supported. |
@@ -89,7 +89,7 @@ Every field is optional unless a command needs it. `sync` and `import-existing` 
 | `watch.interval` | unset for `kei sync`; `kei service run` falls back to `86400` seconds | Integer seconds `60..86400` | Runs sync repeatedly with this delay between cycles. |
 | `watch.notify_systemd` | auto-detect from `NOTIFY_SOCKET` | `true`, `false` | Sends systemd readiness and watchdog notifications. |
 | `watch.pid_file` | unset | Path | Writes a PID file while sync/watch/service is running. |
-| `watch.reconcile_every_n_cycles` | `0` | Integer `0` or greater; `0` disables it | Runs read-only local-vs-state reconciliation every Nth watch cycle. |
+| `watch.reconcile_every_n_cycles` | `0` | Integer `0` or greater; `0` disables it | Reads media and marks missing/truncated rows in state every Nth watch cycle. |
 | `notifications.script` | unset | Executable script path | Runs after sync events with `KEI_EVENT`, `KEI_MESSAGE`, `KEI_ICLOUD_USERNAME`, `KEI_REPORT_JSON`, and `KEI_*` stats. |
 | `report.json` | unset | Path | Atomically writes the latest sync report JSON after each cycle. |
 | `server.bind` | `0.0.0.0` | IP address such as `0.0.0.0` or `127.0.0.1` | Bind address for `/healthz` and `/metrics` in watch/service mode. |
@@ -143,6 +143,13 @@ kei config show --config /path/to/config.toml
 `config show` prints the resolved TOML. It is the migration aid for old flag/env setups.
 
 Use `kei config setup` to run the interactive wizard.
+
+## Version and upgrade checks
+
+Main builds and release packages can differ. Merging source does not publish
+archives or update Docker `latest` or Homebrew. Read [Upgrade](Upgrade) before
+changing versions; back up state and keep historical migration guides scoped to
+their release. Use [Backup maintenance](Backup-Maintenance) for repair commands.
 
 ## Related
 

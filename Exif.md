@@ -1,90 +1,51 @@
-# EXIF Handling
+# EXIF and XMP output
 
-kei reads capture dates from downloaded photos and can optionally write iCloud metadata back to local files or XMP sidecars.
-
-## Reading EXIF dates
-
-After downloading a JPEG file, kei reads `DateTimeOriginal`. If present, it uses that value to set the file modification time so file managers sort photos by capture date.
-
-When no embedded EXIF date is available, kei uses the creation date from iCloud for the file modification time.
-
-## Opt-in metadata writes
-
-File metadata writes are off by default. Enable only the fields you want in TOML:
+Metadata capture in the catalogue is automatic. Local embedded writes and XMP
+sidecars are opt-in and off by default. Enable only the fields you need:
 
 ```toml
 [metadata]
-set_exif_datetime = true
-set_exif_rating = true
-set_exif_gps = true
-set_exif_description = true
-embed_xmp = true
 xmp_sidecar = true
 ```
 
-| TOML key | What it writes |
-|----------|----------------|
-| `set_exif_datetime` | `DateTime`, `DateTimeOriginal`, `DateTimeDigitized` when missing |
-| `set_exif_rating` | `Rating` tag from favorite flag or explicit rating |
-| `set_exif_gps` | GPS tags from iCloud location, only when the file lacks GPS |
-| `set_exif_description` | `ImageDescription` from iCloud description or title |
-| `embed_xmp` | Full XMP packet with available metadata fields |
-| `xmp_sidecar` | `.xmp` sidecar next to the media file, merged with existing sidecars |
+See [Metadata output](Metadata-Output) for the format/feature table, capture-local
+dates, native timestamp preservation, sidecar ownership, and GPS provenance.
+Native JPEG/TIFF EXIF works without the default `xmp` Cargo feature. The feature
+enables XMP and supported HEIF layouts; it does not automatically enable writes.
+`set_exif_datetime` also supports HEIF XMP datetime output with that feature.
 
-Native JPEG and TIFF EXIF writes work in default builds. XMP sidecars, embedded XMP, and HEIC metadata writes require the default `xmp` Cargo feature.
+## HEIF embedding
 
-## Supported formats
+HEIC/HEIF/AVIF embedded writes use the byte-preserving item-map writer, not the
+old test-only typed writer. It targets the primary image's packet and preserves
+encoded media and auxiliary gain-map, depth, and matte content. Ambiguous
+tone-map relationships, conflicting XMP ownership, external item references,
+and unsupported layouts fail without replacing the file. This is advanced
+opt-in support, not universal layout support or historical container repair.
+Whole-file memory amplification remains; see [Upgrade](Upgrade) for #761/#817.
 
-| Format | EXIF tags | XMP embed | XMP sidecar |
-|--------|:---------:|:---------:|:-----------:|
-| JPEG | yes | yes | yes |
-| PNG | yes | yes | yes |
-| TIFF | yes | yes | yes |
-| MP4 | n/a | yes | yes |
-| MOV | n/a | yes | yes |
-| HEIC | n/a | yes | yes |
-| HEIF | n/a | yes | yes |
-| AVIF | n/a | yes | yes |
-| RAW / other | no | no | yes |
+## Existing files and sidecars
 
-For HEIC / HEIF / AVIF, the XMP packet is inserted as a MIME item inside the ISO-BMFF `meta` box through kei's `mp4-atom` writer. The encoded image bytes are not touched.
+Ordinary writes preserve native timestamps. Explicit capture replacement needs
+`sync --refresh-metadata --repair-capture-timestamps`, enabled datetime output,
+a usable offset, and recorded checksum/repair evidence. It can replace camera
+values. See [Backup maintenance](Backup-Maintenance) before running it.
 
-For JPEG / PNG / TIFF / MP4 / MOV XMP writes, default builds use Adobe's XMP Toolkit.
+Sidecars update and clear kei-owned fields while preserving unowned/custom
+properties. Unreadable, malformed, or concurrently changed packets are preserved
+with retry evidence, not replaced with a fresh packet. Album/people membership
+converges on supported rewrites; recorded paths retry independently.
 
-Unusual HEIC files with unsupported `infe` v1 metadata entries are reported as metadata rewrite failures. The media file still lands; kei does not panic on those files.
+Original-source evidence and matching native/provider coordinates are required
+for exported native horizontal GPS accuracy. A match created by kei GPS embedding
+is insufficient. Missing historical provenance can omit valid-looking accuracy.
+Native/unowned metadata remains. Untouched-output catch-up is deferred in #799;
+path reconciliation copies an existing packet without upgrading it.
 
-Use `xmp_sidecar = true` for formats without an in-place write path.
+## Publication and failures
 
-## Drift detection
-
-When iCloud metadata changes after download, kei detects the changed metadata hash on a later sync and queues a rewrite pass. It patches metadata in place without re-downloading the media bytes.
-
-The rewrite marker clears on success and stays on failure so the next sync can retry.
-
-## Atomicity
-
-Write-through paths use a sibling temp file and an atomic rename:
-
-1. Copy the downloaded file to a metadata temp path.
-2. Patch EXIF or XMP into the copy.
-3. Rename the temp file over the final path.
-
-Sidecars, sync reports, and XMP Toolkit rewrites use the same atomic install helper. A crash can leave a temp file behind, but it won't expose a half-written destination.
-
-## Merging with existing sidecars
-
-`xmp_sidecar = true` parses an existing `.xmp` sidecar and layers kei's fields on top. Fields already set by the existing sidecar win on conflict, so local edits survive.
-
-A malformed sidecar logs a warning and falls back to a fresh packet.
-
-## Failure tracking
-
-Metadata write failures are logged per file and counted in the sync session. The media download still counts as successful; only the metadata write failed.
-
-The `/metrics` endpoint exposes metadata failure counters for service and watch deployments.
-
-## Related
-
-- [Configuration](Configuration)
-- [Content Validation](Content-Validation)
-- [Download Pipeline](Download-Pipeline)
+Writers use exclusive temporary files, stable-input and fingerprint checks,
+permission preservation, fsync, and guarded publication. Media exchange, sidecar
+ownership checks, and report replacement do not have identical rules.
+A successful media download can still have failed metadata work. Check metadata
+failures and pending rewrites in [Status](Status) and [Reports](Reports-and-Metrics).

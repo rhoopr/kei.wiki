@@ -121,6 +121,21 @@ Container Manager respects the image's `HEALTHCHECK` and surfaces the same `/hea
 
 **ARM-based DS218j or older.** Image is `linux/arm64`; ARMv7 is not published. Either run on a modern ARM64 unit (DS220+, DS920+, etc.) or build from source on the older NAS.
 
+## Foreground versus unattended authentication
+
+Headless foreground login or one-shot sync exits with code 3 if 2FA needs action.
+Use `kei login get-code` and `kei login submit-code <CODE>` with the same account
+configuration, then retry the foreground command. Watch/service processes wait
+and resume from saved session state. Stored password-file/command sources avoid
+headless prompts. See [Authentication](Authentication) and [Credentials](Credentials).
+
+## Version and upgrade checks
+
+Main builds and release packages can differ. Merging source does not publish
+archives or update Docker `latest` or Homebrew. Read [Upgrade](Upgrade) before
+changing versions; back up state and keep historical migration guides scoped to
+their release. Use [Backup maintenance](Backup-Maintenance) for repair commands.
+
 ## Related
 
 - [Docker](Docker) - general Docker setup, Compose, password options

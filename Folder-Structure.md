@@ -45,7 +45,7 @@ A photo in N albums writes N on-disk copies when the album template produces dis
 
 Explicit album and smart-folder selectors are collection-scoped. A named album or smart folder can download members from shared libraries even when `[filters].libraries` is still `["primary"]`. Unfiled output stays scoped to `[filters].libraries`.
 
-Changing a path-affecting setting forces a full reconciliation. kei clears stored zone tokens and replans known assets into the new path shape, rather than trusting an incremental token that cannot rediscover files already seen under an old template.
+Path changes trigger verified local reconciliation while preserving provider checkpoints. Old copies remain. Reservations protect assets, renditions, and content generations across libraries and equivalent path spellings. Blocking conflicts retain the old catalogue path and skip that library's normal pass. See [Backup maintenance](Backup-Maintenance) for copy/sidecar rules, unsafe paths, retries, and conflict recovery.
 
 ## Examples
 
@@ -115,6 +115,14 @@ Names used as directory components are sanitized to prevent path traversal and i
 - Leading/trailing dots and spaces are stripped
 - Windows reserved names are prefixed with `_`
 - Invalid filesystem characters are removed
+
+## Capture dates and limits
+
+Date folders use Apple's usable capture offset, with host-local fallback. Changing
+only date bounds changes eligibility, not the destination of every existing file.
+Selected smart folders can leave reconciliation pending (#770). Enabling Live
+Photo movies after still-only downloads can produce inconsistent stems (#773).
+See [Upgrade](Upgrade) before relying on either workflow.
 
 ## Related
 

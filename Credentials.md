@@ -107,6 +107,17 @@ Redaction also covers passwords that are split across adjacent log writes. If a 
 
 Plaintext `[auth].password` is not supported. Use `kei password set`, `[auth].password_file`, `[auth].password_command`, or `ICLOUD_PASSWORD` for automation.
 
+## Set a stored password without a terminal
+
+```sh
+kei password --password-file /run/secrets/icloud_password set
+kei password --password-command 'op read op://vault/icloud/password' set
+```
+
+Choose one source. Without a usable source, headless `password set` fails before
+prompting. Prefer the credential store, file, or command over direct password
+arguments. Direct password inputs remain supported; #678 has not removed them.
+
 ## Related
 
 - [`--password`](CLI‑password)

@@ -31,7 +31,7 @@ directory = "/photos"
 
 ## How it works
 
-Assets stream from iCloud's API into the download pipeline. Downloads start as soon as the first page of results arrives. On later runs, stored CloudKit sync tokens detect changes in 1-2 API calls when nothing changed.
+Assets stream from iCloud's API into the download pipeline. Downloads start as soon as the first page of results arrives. On later runs, stored CloudKit tokens can avoid a full enumeration. Pending capture, output, reconciliation, and retry work can still run without provider changes.
 
 Files download concurrently, resume from partial `.kei-tmp` files via HTTP Range, and go through a cleanup pass that re-fetches expired CDN URLs for failures.
 
@@ -80,6 +80,21 @@ These flags still belong on the command line because they describe this run:
 | `--skip-created-after` | Skip assets newer than a date or interval |
 | `--friendly`, `--no-friendly` | Force terminal UI mode on or off |
 | `--log-level`, `-v` | Logging controls |
+
+## Metadata and media recovery
+
+Provider metadata capture is automatic and bounded. Local output is opt-in.
+Use `kei sync --refresh-metadata` for a complete selected-library refresh without
+media downloads. It requires unfiled selection and all media categories. Remove
+`albums` and `smart_folders` keys entirely, even explicit `all`/`none`, and remove
+date/recent filters. It ignores a configured watch interval and rejects service
+mode.
+
+`--repair-capture-timestamps` requires that refresh and enabled datetime output;
+it can replace camera values when evidence permits. `--repair-truncated` instead
+requires a reconcile-marked truncated file and explicitly authorizes verified
+replacement. It cannot be combined with refresh or dry-run/print-only mode.
+Follow the full configuration and consent steps in [Backup maintenance](Backup-Maintenance).
 
 ## Related
 

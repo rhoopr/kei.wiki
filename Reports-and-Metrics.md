@@ -17,7 +17,7 @@ Top-level fields:
 
 | Field | Description |
 |---|---|
-| `version` | Report schema version. Current schema is `2`. |
+| `version` | Report schema version. Current value is the string `"3"`. |
 | `kei_version` | kei binary version that wrote the report. |
 | `timestamp` | ISO 8601 timestamp when the report was generated. |
 | `status` | Cycle outcome: `success`, `partial_failure`, `interrupted`, or `session_expired`. |
@@ -42,9 +42,13 @@ Top-level fields:
 | `disk_bytes_written` | Bytes written to disk. |
 | `exif_failures` | Metadata write failures. |
 | `state_write_failures` | SQLite state write failures. |
+| `metadata_capture_revision` | Optional integer revision; omitted when unavailable. |
+| `metadata_capture_refreshed` | Integer count refreshed this cycle. |
+| `metadata_capture_failures` | Integer count of capture repair failures. |
+| `metadata_capture_remaining` | Integer count still requiring capture repair. |
 | `enumeration_errors` | iCloud enumeration errors. |
 | `count_probe_failures` | Best-effort pre-enumeration count probe failures. |
-| `stale_pending_pruned` | Pending rows pruned after a clean full enumeration proved they were not re-seen. Media files are not deleted. |
+| `stale_pending_pruned` | Legacy counter, not populated by current targeted retry paths. Do not infer provider deletions from it; omission or unknown identity is not deletion proof. |
 | `pagination_shortfall_warnings` | Count-only pagination shortfall warnings. |
 | `pagination_shortfall_assets` | Missing asset count reported by pagination shortfall warnings. |
 | `enumeration_incomplete` | Producer stopped before naturally exhausting iCloud enumeration. |
@@ -212,6 +216,19 @@ Sync events receive these stats variables:
 | `KEI_SKIPPED_RETRY_ONLY` | Skip count from `--retry-failed` scope. |
 
 Scripts run through `/bin/sh` with stdin closed, stdout closed, stderr inherited, a 30 second timeout, and a maximum of 8 concurrent invocations. On Windows, configured notification scripts are ignored.
+
+## Counter and checkpoint limits
+
+Issue #818 remains open: streaming aggregation can undercount `bytes_downloaded`,
+`disk_bytes_written`, `photos_downloaded`, and `videos_downloaded`, including
+related metrics. Do not treat affected values as authoritative transfer totals.
+A zero failed-download count does not clear metadata, state, enumeration, or
+checkpoint failures. No media loss was demonstrated by that counter report.
+
+Zone tokens can progress after transfer failures when enumeration proof and
+exact durable retry work permit it. Aggregate database prechecks have stricter
+gates. See [State Tracking](State-Tracking) and the serializer-backed sample in
+[candidate validation evidence](https://github.com/rhoopr/kei/blob/85afa190fe7d623ba57bbb172f566f0b70dfbabf/docs/v0.24-validation.md).
 
 ## Related
 

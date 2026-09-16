@@ -84,6 +84,14 @@ Explicit albums and smart folders are collection-scoped here too. A named album 
 | `--no-progress-bar` | Disable progress bar |
 | `--password`, `--password-file`, `--password-command` | Password sources for this run |
 
+## Evidence limits
+
+Provider MMCS identity is not a local SHA-256. Recorded local hashes describe
+post-metadata bytes; historical download hashes do not establish original-source
+provenance. Adoption does not create verified source evidence. Integrity checks
+do not prove iCloud completeness or restore damaged containers. See
+[Backup maintenance](Backup-Maintenance) and [Metadata output](Metadata-Output).
+
 ## Related
 
 - [State Tracking](State-Tracking)

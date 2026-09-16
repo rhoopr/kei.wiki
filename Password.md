@@ -31,6 +31,17 @@ On desktop platforms, kei uses the OS keyring: macOS Keychain, Linux Secret Serv
 
 See [Credentials](Credentials) for details and alternative password sources.
 
+## Set a stored password without a terminal
+
+```sh
+kei password --password-file /run/secrets/icloud_password set
+kei password --password-command 'op read op://vault/icloud/password' set
+```
+
+Choose one source. Without a usable source, headless `password set` fails before
+prompting. Prefer the credential store, file, or command over direct password
+arguments. Direct password inputs remain supported; #678 has not removed them.
+
 ## Related
 
 - [Credentials](Credentials)

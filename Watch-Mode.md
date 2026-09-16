@@ -1,6 +1,6 @@
 # Watch Mode
 
-Watch mode runs kei as a long-lived process and repeats the sync cycle at a fixed interval.
+Watch mode runs kei as a long-lived process and repeats the sync cycle using the configured interval, with bounded capture-repair follow-ups.
 
 ## Usage
 
@@ -19,9 +19,9 @@ For service and Docker deployments, prefer `kei service run`. If no config sets 
 
 ## How it works
 
-After a download pass, kei sleeps for the configured number of seconds, then starts another pass. It repeats until stopped.
+Normally kei sleeps for the configured interval. If a bounded 500-asset capture-repair batch makes clean progress and work remains, watch/service follows up after at most 60 seconds. Failed or stalled batches use normal cadence. One-shot sync does not loop through every batch.
 
-Each cycle checks for changes using stored CloudKit sync tokens. If nothing changed, the check usually completes in 1-2 API calls. On the first cycle, or after sync tokens are reset, kei performs a full enumeration.
+Each cycle checks for changes using stored CloudKit sync tokens. Even without provider changes, pending capture or configured-output work can require a cycle. On the first cycle, or after sync tokens are reset, kei performs a full enumeration.
 
 The minimum interval is 60 seconds. Short intervals risk Apple rate limiting.
 
@@ -42,7 +42,7 @@ A second signal force-exits.
 
 ## Periodic reconcile
 
-`[watch].reconcile_every_n_cycles = N` runs a read-only reconcile check every N watch cycles. It catches files deleted from the download directory between syncs. Missing files are marked `failed` so the next sync re-downloads them.
+`[watch].reconcile_every_n_cycles = N` runs a media-read/state-write reconcile check every N watch cycles. It catches files deleted from the download directory between syncs. Missing files are marked `failed` so the next sync re-downloads them.
 
 ```toml
 [watch]
@@ -70,6 +70,18 @@ interval = 3600
 notify_systemd = true
 pid_file = "/run/kei.pid"
 ```
+
+## Authentication and repair
+
+Watch/service waits for submitted 2FA and resumes. Headless foreground login or
+one-shot sync exits with code 3 instead; retry that command after login recovery.
+A session reset changes the reset generation: restart a sleeping worker that
+stops on that change. Explicit metadata and truncated-file repairs are one-shot
+`sync` operations, rejected under `service run`. See [Backup maintenance](Backup-Maintenance).
+
+The systemd unit above is an explanatory custom unit, not the exact generated
+`kei install` default. Restart policies and health checks do not prove backup
+completeness. See [Service](Service).
 
 ## Related
 

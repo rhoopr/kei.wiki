@@ -22,7 +22,7 @@ kei reset sync-token --yes
 
 ### `state`
 
-Deletes the SQLite state database entirely. The next sync treats every asset as new and re-downloads everything. Use this if the database is corrupted or you want a clean start.
+Deletes the SQLite state database, including ownership, retry, and recovery evidence. Back it up first. The next sync must rebuild catalogue knowledge; existing files still follow normal safety/adoption checks. This is not authentication recovery or a substitute for a compatible pre-upgrade backup. See [Upgrade](Upgrade).
 
 | Flag | Description |
 |------|-------------|
@@ -43,6 +43,19 @@ Without `--yes`, the command prompts on a TTY, warning that the next sync re-enu
 ## Flags
 
 Common runtime flags such as `--config`, `--log-level`, `--friendly`, and `--no-friendly` apply to this command.
+
+## Session-only recovery
+
+```sh
+kei reset session
+kei reset session --yes
+```
+
+This removes the account's cookie jar, persisted session, validation/response
+cache, and trust material. It keeps the stored password and state database.
+An active account lock prevents reset. A sleeping watch process stops when it
+sees reset-generation drift; restart it after login recovery. Without `--yes`,
+reset prompts on a terminal and fails in non-interactive use.
 
 ## Related
 

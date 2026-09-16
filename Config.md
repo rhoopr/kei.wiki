@@ -32,6 +32,13 @@ The wizard can save your password through the same credential backend as `kei pa
 
 For accounts with shared libraries, setup defaults to all visible libraries and adds `{library}` to unfiled templates when that keeps primary and shared files separate.
 
+## Version and upgrade checks
+
+Main builds and release packages can differ. Merging source does not publish
+archives or update Docker `latest` or Homebrew. Read [Upgrade](Upgrade) before
+changing versions; back up state and keep historical migration guides scoped to
+their release. Use [Backup maintenance](Backup-Maintenance) for repair commands.
+
 ## Related
 
 - [Configuration](Configuration) - TOML reference

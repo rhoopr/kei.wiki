@@ -63,6 +63,14 @@ Missing edited extras are skipped.
 
 When two live photos share the same base filename and size-based deduplication adds a suffix to the still image, the MOV companion derives from the deduped still name too. That keeps the pair visually matched on disk.
 
+## Existing libraries
+
+Catalogue dimensions and duration are rendition-specific for stills and movies.
+Reconciliation reservations also distinguish rendition and content, retaining
+unselected paths when live resolution changes. Enabling movies after still-only
+downloads can still produce inconsistent companion stems (#773); there is no
+automatic rename/cleanup. See [Upgrade](Upgrade).
+
 ## Related
 
 - [Configuration](Configuration)

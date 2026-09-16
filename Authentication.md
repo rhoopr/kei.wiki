@@ -25,7 +25,7 @@ Once verified, the session can be trusted so that future runs don't require 2FA 
 
 ### Headless MFA (Docker / Cron)
 
-When stdin isn't a terminal - inside a Docker container, a cron job, or a systemd service - kei can't prompt for a 2FA code interactively. Instead, it fires a `2fa_required` notification if `[notifications].script` is configured and waits for the session file to be updated.
+When stdin is not a terminal, foreground login and one-shot sync exit with authentication code 3 when 2FA requires operator action. Watch/service processes instead wait for saved session updates and can send a configured `2fa_required` notification.
 
 Use `login get-code` to trigger a push notification, then `login submit-code` to complete 2FA:
 
@@ -39,7 +39,7 @@ docker exec --user $(id -u):$(id -g) kei kei login get-code
 docker exec -it --user $(id -u):$(id -g) kei kei login submit-code 123456
 ```
 
-`login get-code` performs SRP authentication (if needed) and triggers Apple to push a 2FA code to your trusted devices. `login submit-code` authenticates and submits the code in one step, updating the session file. The running sync process detects the session update and resumes automatically.
+`login get-code` performs SRP authentication (if needed) and triggers Apple to push a 2FA code to your trusted devices. `login submit-code` authenticates and submits the code in one step, updating the session file. A waiting watch/service process detects the session update and resumes. Retry a foreground command that already exited.
 
 For Docker, use the same UID/GID that owns the mounted config directory. This avoids root-owned session files when the container uses `PUID` / `PGID`.
 
@@ -102,7 +102,7 @@ kei detects these auth errors during downloads and automatically triggers re-aut
 This lets large syncs, which can run for hours, survive session invalidation without manual intervention.
 
 > [!NOTE]
-> In headless mode (non-interactive stdin), 2FA prompts won't work. If re-authentication requires 2FA, you'll see a message suggesting to run `kei login` interactively first, then restart the sync.
+> For headless 2FA, use `kei login get-code` and `kei login submit-code <CODE>`. Foreground commands exit with code 3 and need retry; watch/service waits and resumes.
 
 ### Cookie Expiry
 
@@ -169,6 +169,17 @@ Tracking issue: [#221](https://github.com/rhoopr/kei/issues/221).
 Passwords are never stored as plain strings in memory. kei uses `SecretString` values that are auto-zeroized when dropped and redacted from debug/log output.
 
 Multiple password sources are supported - interactive prompt, environment variable, file, shell command, or OS keyring. See [Credentials](Credentials) for the full breakdown.
+
+## Stale sessions
+
+A 403 rejection of persisted state during 2FA delivery gets one clean-state
+retry. For explicit recovery use
+`kei reset session --yes`, then log in again. This preserves the stored password
+and state database while clearing local cookies, session, caches, and trust.
+The account lock prevents reset during active use; restart a sleeping worker
+that stops on reset-generation drift. See [Reset](Reset). Do not delete the
+state database for authentication recovery. Terminal Apple states need operator
+action, not a promise of automatic recovery.
 
 ## Related Flags
 

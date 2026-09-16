@@ -8,11 +8,11 @@ Assets flow from the iCloud API directly into the download pipeline. The API is 
 
 For a library with 100k+ photos, downloads begin within seconds of authentication completing.
 
-On subsequent runs, the pipeline checks for changes using a CloudKit sync token before enumerating. If nothing changed, the cycle completes in 1-2 API calls. When changes exist, only the delta is processed - new assets go through the download pipeline, deletions are logged and skipped. Clear sync tokens with `kei reset sync-token` when you need the next sync to do a full enumeration. See [State Tracking](State-Tracking#incremental-sync).
+On subsequent runs, the pipeline checks for changes using a CloudKit sync token before enumerating. Without provider changes, pending capture, output, reconciliation, and retry work can still require processing. When changes exist, only the delta is processed - new assets go through the download pipeline, deletions are logged and skipped. Clear sync tokens with `kei reset sync-token` when you need the next sync to do a full enumeration. See [State Tracking](State-Tracking#incremental-sync).
 
 ## Concurrent Downloads
 
-Multiple files can be downloaded simultaneously. Set `[download].threads` in TOML. Downloads use `buffer_unordered` - files complete in whatever order they finish, not the order they were started.
+Multiple files can be downloaded simultaneously. Set `[download].threads` in TOML. Concurrent full-enumeration passes can exceed this intended maximum (#817); do not treat it as a measured global cap. Downloads use `buffer_unordered` - files complete in whatever order they finish, not the order they were started.
 
 ## Separate Download Client
 
@@ -61,11 +61,14 @@ Every download is verified against the expected file size (from both the `Conten
 
 ## Crash Safety
 
-State is flushed to SQLite after each successful download. If the process is killed mid-sync, the worst case is one file gets re-downloaded on the next run - nothing is lost.
+Verified media publishes without overwriting a conflicting destination, followed
+by parent-directory fsync and durable state finalization. A file can be safe on
+disk while a failed state write still makes the cycle partial. Retry evidence
+must survive that boundary.
 
-EXIF datetime tags and XMP Toolkit writes use the same temp-file and atomic-rename path as media downloads. If a metadata write fails, the file still lands in the download directory with a warning, but the final path never contains a half-written metadata block.
-
-Content is validated (size and format) while the file is still `.kei-tmp`. A failed validation doesn't leave garbage in the download directory.
+Metadata writers have separate stable-input, fingerprint, and ownership checks.
+A metadata failure can leave a successful media download with pending output
+work. See [Metadata output](Metadata-Output).
 
 ## Graceful Shutdown
 
@@ -80,7 +83,7 @@ When multiple iCloud assets share the same filename (common with generic names l
 - If a file exists with the **same size**, it's considered already downloaded and skipped
 - If a file exists with a **different size**, the new file is saved with a size suffix (e.g., `photo-12345.jpg`)
 
-This matches Python icloudpd's behavior and keeps photos from being silently skipped due to filename collisions.
+These naming rules do not override durable asset/rendition reservations or recorded checksum evidence. Another owner's path cannot be adopted merely because its size matches. A destination race with different bytes fails without overwrite. See [Backup maintenance](Backup-Maintenance) for reconciliation reservations.
 
 ### AM/PM Filename Variants
 
@@ -102,7 +105,14 @@ WEBP images (`org.webmproject.webp`) are correctly classified as images. Previou
 
 ## Atomic Writes
 
-Downloads write to a temporary file (`.kei-tmp` by default), then atomically rename to the final path. This prevents partial files from appearing in the download directory.
+Downloads use temporary media paths and verified no-overwrite publication.
+Different-byte destination races fail before sidecar/state finalization. Explicit
+reconcile-marked truncated-file repair is the consented replacement exception.
+Metadata writers use separate unique temporary paths and guarded replacement.
+
+Stale cleanup requires durable ownership evidence. Suffix and age alone never
+authorize removal; do not blanket-delete `.kei-tmp` files or metadata siblings.
+See [Backup maintenance](Backup-Maintenance).
 
 ## Sync Summary
 
@@ -112,7 +122,7 @@ After each cycle, kei logs a human-readable summary:
 50 downloaded, 350 skipped, 0 failed (400 total)
 ```
 
-Bytes downloaded and bytes written to disk are tracked through the pipeline. The disk number can be higher than the download number when EXIF datetime tags are written to files.
+Issue #818 can undercount transfer bytes and media-type counters in streaming runs. Related reports/metrics are not authoritative totals. Zero failed downloads also does not clear metadata or state failures.
 
 For machine-readable output with per-reason skip breakdowns and byte totals, set `[report].json`. The same stats are available to notification scripts as environment variables.
 

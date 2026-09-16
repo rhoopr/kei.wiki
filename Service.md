@@ -48,25 +48,28 @@ This is a glibc allocator setting. It lowers virtual memory reservations for lon
 
 ### Exit codes for supervisors
 
-Supervisors should treat non-zero sync exits as failures. Code 2 is the one
-that matters most operationally: the sync started and state was preserved, but
-some assets failed. Alert or retry instead of counting it as a clean run.
-
 | Code | Meaning |
-|---:|---|
-| 0 | Sync finished cleanly, or kei stopped after prompting for 2FA. |
-| 1 | Fatal startup, filesystem, CloudKit, or internal error. |
-| 2 | Partial sync. Some assets failed, so the library isn't current yet. |
-| 3 | Authentication failed before sync could run. Fix credentials or session state. |
-| 4 | Apple returned a terminal auth state, such as a locked account or password reset requirement. |
+| ---: | --- |
+| 0 | Successful command completion |
+| 1 | General startup, filesystem, provider, or internal failure |
+| 2 | Partial started sync, including metadata/state/enumeration failures; also Clap usage errors before startup |
+| 3 | Authentication failure or foreground operator action required |
+| 4 | Terminal Apple authentication state, such as a locked account |
 
-`Restart=on-failure`, Docker restart policies, launchd, and Windows SCM all see
-codes 1, 2, 3, and 4 as failures at the process-manager layer. That's what you
-usually want for unattended syncs. If you override that behavior, keep a
-separate alert on exit 2 or on the sync report's failed count.
+Inspect logs to distinguish a usage error from a partial sync. Zero failed media
+downloads does not establish a successful cycle. Process exits, restart policies,
+HTTP health, report success, and backup completeness are separate facts.
+Generated systemd uses `Restart=on-failure`; launchd uses a `NetworkState`
+KeepAlive condition; Windows SCM has configured failure restart actions. The
+Compose example uses `restart: unless-stopped`, including after exit 4. Inspect
+the installed policy rather than assuming all supervisors classify exits alike.
+Terminal auth states require operator action.
 
-Clap also uses exit 2 for invalid arguments before sync starts. A fixed service
-or container command should only hit code 2 after a started sync goes partial.
+Headless foreground commands exit 3 for required 2FA. Watch/service waits for
+`login get-code` / `login submit-code <CODE>` recovery. Explicit metadata refresh
+and truncated-file repair are rejected under `service run`, despite shared help
+listing the options. Run them through `sync` as described in
+[Backup maintenance](Backup-Maintenance).
 
 ### macOS (launchd)
 

@@ -15,9 +15,9 @@ For each iCloud asset:
 | `library` | CloudKit library zone, such as `PrimarySync` or a `SharedSync-*` zone |
 | `asset_id` | Unique iCloud asset identifier |
 | `version_size` | iCloud resource/version identifier for the downloaded variant |
-| `status` | `pending`, `downloaded`, or `failed` |
+| `status` | `pending`, `downloaded`, `failed`, or `policy_excluded` |
 | `checksum` | Apple's MMCS checksum string from iCloud, kept for provider traceability |
-| `download_checksum` | SHA-256 of the downloaded bytes before metadata writes |
+| `download_checksum` | Download hash retained for integrity checks; historical recovery can have populated it from rewritten bytes |
 | `local_checksum` | SHA-256 of the final local file, used by `verify --checksums` |
 | `filename` | Original filename |
 | `local_path` | Where the file was downloaded |
@@ -45,11 +45,11 @@ For each sync run:
 
 ### Near-Instant Subsequent Syncs
 
-On the first run, every asset is enumerated and downloaded. On subsequent runs, assets already marked as `downloaded` are skipped without any filesystem checks. This makes re-running kei nearly instant for unchanged libraries.
+The first run enumerates the selected scope. Later runs use provider checkpoints, recorded paths, filesystem checks, and metadata-aware size/checksum evidence to avoid repeated downloads. A downloaded row is not proof that local bytes still exist or are intact.
 
 ### Automatic Re-Download
 
-If the database says a file is downloaded but the file is missing from disk, it's automatically re-downloaded. This handles cases where files were accidentally deleted or moved.
+When sync checks a recorded path and finds it missing, normal retry can download it without overwriting another file. An unchanged provider precheck is not a complete local integrity scan. Run `reconcile` to record missing/truncated state; replacement of an existing truncated file needs explicit repair consent.
 
 ### Failed Asset Tracking
 
@@ -63,7 +63,7 @@ If a sync is interrupted (Ctrl+C, crash, reboot), the next run picks up where it
 
 ## Incremental Sync
 
-After the first full sync, kei stores a CloudKit syncToken for each library zone. On the next run, it calls Apple's `changes/database` endpoint to check if anything changed. If nothing did, the sync completes in 1-2 API calls instead of the ~75 needed for full library enumeration.
+After the first full sync, kei stores a CloudKit syncToken for each library zone. On the next run, it calls Apple's `changes/database` endpoint to check if anything changed. A clean unchanged cycle can avoid full enumeration. Pending capture, output, reconciliation, or retry work can still require processing.
 
 When changes exist, the `changes/zone` endpoint returns only new, modified, or deleted records since the last token. Created assets are downloaded normally. Deletions and hidden assets are written to state and skipped. kei only advances the stored token after the relevant pass and cycle finish safely.
 
@@ -73,25 +73,24 @@ Watch mode also tracks Apple's database-level changes token separately as `db_sy
 
 ### Token withholding on partial failure
 
-The sync token is only advanced when the run is safe. Unsafe cases include:
+Zone progress requires complete enumeration proof and durable exact recovery
+work. A transfer failure can permit zone progress when those conditions hold.
+Malformed identity, failed grouping/state writes, incomplete enumeration, or
+unsafe reconciliation preserve the affected checkpoint. Count differences alone
+are diagnostics, not authoritative enumeration proof. Bounded runs can advance
+only when the bound did not truncate the stream.
 
-- partial failures or interrupted shutdown
-- dry runs, read-only filename output, and recent-limited runs
-- hard enumeration errors, pagination shortfalls, or ambiguous empty pages
-- source delete or hidden-state writes that fail or update zero rows
-- full-query asset/master records that cannot be paired safely
-- album relation hydration that has not completed
-- path or enumeration config drift before a full reconciliation has run
-
-When token advancement is blocked, `sync_report.json` includes `sync_token_blocked` and reason fields. If kei collected token receiver telemetry, the report includes the expected receiver count, receivers with tokens, missing receivers, blank receivers, dropped receivers, and unique token count even when advancement was not blocked.
+The aggregate database precheck token has stricter clean-cycle and scope gates.
+Report checkpoint reasons separately from failed-download counts; see
+[Reports and Metrics](Reports-and-Metrics).
 
 ### Fallback behavior
 
 If Apple rejects a stored token (expired or invalid), kei logs a warning and automatically falls back to a full enumeration. The new token from the full sync is stored for next time. No manual intervention needed.
 
-kei also falls back to full enumeration when pending or failed assets need another look. The `changes/zone` API only returns new modifications - it can't re-enumerate assets that were already seen but not yet downloaded. Once all pending assets are resolved, incremental sync resumes.
+Pending/failed work normally uses targeted provider revalidation and exact retry tasks, with full-enumeration fallback where required. Unknown or transient provider identity remains durable retry evidence. Policy-excluded rows are not deleted merely because filters omit them.
 
-Path-affecting config drift clears stored zone tokens and forces a full reconciliation. That covers changes such as download directory, folder templates, filename policy, media/resource selection, and date/recent filters where known assets need to be planned into a new path shape.
+Path changes preserve provider checkpoints while local catalogue paths reconcile. Eligibility changes preserve active checkpoints while replacement inventory proof is built. Date-only filter changes do not automatically relocate files. See [Backup maintenance](Backup-Maintenance).
 
 Album-filtered runs can avoid a full library enumeration once trusted album membership snapshots exist. If a selected album lacks a trusted snapshot, kei can run a targeted album backfill to build one, then use incremental routing later.
 
@@ -104,8 +103,8 @@ When a run uses full enumeration instead of incremental sync, kei records a boun
 | Reason | Meaning |
 |--------|---------|
 | `no_stored_token` | First run, reset tokens, or no usable token for the zone |
-| `retry_failed_rows` | Failed rows need re-enumeration before retry |
-| `pending_rows` | Pending rows from a prior run need re-enumeration |
+| `retry_failed_rows` | Failed-row fallback requires a full view |
+| `pending_rows` | Pending-row fallback requires a full view |
 | `metadata_backfill` | Metadata rewrite/backfill work needs a full asset view |
 | `album_relation_hydration_incomplete` | Album relation data is not trusted enough for incremental routing yet |
 | `enum_config_hash_drift` | Enumeration-affecting config changed |
@@ -151,17 +150,17 @@ This scans the download directory, matches files to iCloud assets by filename an
 
 ## Reset State
 
-To start fresh and re-download everything:
+State reset is destructive. Preserve a backup before using it:
 
 ```sh
 kei reset state --yes
 ```
 
-This deletes the database file. The next sync will treat all assets as new.
+This discards ownership and recovery evidence. Back up first; existing files still follow normal adoption/publication rules. Do not use state reset for auth recovery or downgrade.
 
 ## Database Schema
 
-The database uses SQLite. Current schema version is **v15**. Migrations apply automatically when upgrading kei versions; each step runs inside a `SAVEPOINT` so a failure rolls back only that step.
+The database uses SQLite. Current candidate schema version is **v25**. Migrations apply automatically when upgrading kei versions; each step runs inside a `SAVEPOINT` so a failure rolls back only that step.
 
 Tables:
 
@@ -191,6 +190,29 @@ Schema-version highlights:
 | v13 | Adds inventory-drop columns to `sync_runs` so local drift detection can be reported from run history. |
 | v14 | Adds scoped database pre-check token provenance for selected-library and selected-zone incremental checks. |
 | v15 | Adds per-library `CPLAsset.recordName` to `CPLMaster` mappings so hard-delete tombstones can be resolved safely. |
+| v16 | Durable unknown/transient provider-verification evidence |
+| v17 | Durable legacy master-row owner |
+| v18 | Metadata-capture revisions and per-library repair state |
+| v19 | Owned temporary-file claims |
+| v20 | Capture-repair intent and prepared-output receipts |
+| v21 | Per-path metadata evidence/retries for known catalogue paths |
+| v22 | Reverse lookup index for legacy owners |
+| v23 | Verified source checksum; historical provenance stays unknown |
+| v24 | Persistent reconciliation destination reservations |
+| v25 | Provider-content-specific reservations; unknown legacy choices remain occupied |
+
+## Upgrade and evidence limits
+
+See [Upgrade](Upgrade) for safe backup/restore, fractional timestamp compatibility,
+and migrations v16 through v25. The later migrations add provider verification,
+legacy owners, capture revisions, owned temporary files, capture-repair receipts,
+per-path evidence, reverse lookup, verified source checksums, and content-specific
+reconciliation reservations. Older binaries reject newer schemas.
+
+`asset_metadata_paths.source_checksum` proves verified original-source bytes;
+it is distinct from provider MMCS identity and local/download hashes. Historical
+provenance stays unknown. Per-path migration does not discover all old copies.
+Resetting state discards recovery/ownership evidence and is not a downgrade.
 
 ## Related
 

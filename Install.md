@@ -1,6 +1,6 @@
 # Install
 
-kei ships as a single binary. Pick whichever install path fits - all of them produce the same binary.
+kei ships as a single binary. Choose an install path and check its version and build features. Main and published packages can differ.
 
 ## Homebrew (macOS and Linux)
 
@@ -32,22 +32,22 @@ Verify against `SHA256SUMS` published on the same release.
 
 ```sh
 git clone https://github.com/rhoopr/kei.git kei && cd kei
-cargo build --release
+cargo build --locked --release
 ```
 
 Requirements:
 
-- Rust stable (2021 edition).
+- Rust 1.91 or newer (2024 edition).
 - A C++ compiler. The default `xmp` feature vendors Adobe's XMP Toolkit and compiles it from source. On Debian / Ubuntu this is `build-essential`, on macOS it's the Xcode Command Line Tools, on Windows it's the Visual Studio Build Tools. HEIC metadata writes go through a pure-Rust ISO-BMFF writer, so `libheif` is not needed.
 
-The resulting binary lands at `./target/release/kei`.
+The default output is `target/release/kei` (or `kei.exe` on Windows); `CARGO_TARGET_DIR` can change the root.
 
 ## FreeBSD
 
 ```sh
 pkg install dbus
 git clone https://github.com/rhoopr/kei.git kei && cd kei
-cargo build --release --no-default-features
+cargo build --locked --release --no-default-features
 ```
 
 The default `xmp` Cargo feature pulls in Adobe's vendored XMP Toolkit, which doesn't build on FreeBSD ([#256](https://github.com/rhoopr/kei/issues/256)). Passing `--no-default-features` disables it.
@@ -55,14 +55,13 @@ The default `xmp` Cargo feature pulls in Adobe's vendored XMP Toolkit, which doe
 What you give up with `--no-default-features`:
 
 - `[metadata].embed_xmp` and `[metadata].xmp_sidecar` (no XMP writer)
-- `[metadata].set_exif_rating`, `[metadata].set_exif_gps`, and `[metadata].set_exif_description` (these rely on the same write path)
 - HEIC metadata writes
 
-Everything else still works as usual: download pipeline, authentication, state tracking, incremental sync, watch mode, sidecar reads from other tools, EXIF date reads, and `[metadata].set_exif_datetime` on JPEG.
+Everything else still works as usual: download pipeline, authentication, state tracking, incremental sync, watch mode, sidecar reads from other tools, EXIF date reads, and supported native JPEG/TIFF EXIF writes. See [Metadata output](Metadata-Output) for capability boundaries.
 
 ## Building for other targets
 
-`cargo build --release --target <triple>` works for any target in Rust's stable set that also has pre-built `aws-lc-rs` and `libsqlite3-sys` support. The [CI release workflow](https://github.com/rhoopr/kei/blob/main/.github/workflows/release.yml) shows the exact target triples used for official releases.
+`cargo build --locked --release --target <triple>` works for any target in Rust's stable set that also has pre-built `aws-lc-rs` and `libsqlite3-sys` support. The [CI release workflow](https://github.com/rhoopr/kei/blob/main/.github/workflows/release.yml) shows the exact target triples used for official releases.
 
 ## Verifying the binary
 
@@ -71,7 +70,7 @@ kei --version
 kei --help
 ```
 
-Then head to [Home](Home) or the [README quick start](https://github.com/rhoopr/kei#quick-start).
+Then head to [Home](Home) or the [README quick start](https://github.com/rhoopr/kei#start).
 
 ## Registering kei as a service
 
@@ -205,3 +204,10 @@ The exact backend label varies: `systemd user`, `systemd system`, `launchd user`
 ### Dry runs
 
 `kei install --dry-run` renders the unit or plist and reports what would happen, without writing files or invoking the platform service manager. It skips `systemctl daemon-reload`, `launchctl bootstrap`, and SCM `CreateService`. Windows `--dry-run` prints the SCM call it would make and skips the password prompt.
+
+## Version and upgrade checks
+
+Main builds and release packages can differ. Merging source does not publish
+archives or update Docker `latest` or Homebrew. Read [Upgrade](Upgrade) before
+changing versions; back up state and keep historical migration guides scoped to
+their release. Use [Backup maintenance](Backup-Maintenance) for repair commands.

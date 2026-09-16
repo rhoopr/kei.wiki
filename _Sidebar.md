@@ -10,7 +10,7 @@
 - [[install|Install]] - register background service
 - [[uninstall|Service#removing-the-service]] - remove background service
 - [[service|Service]] - worker / service status
-- [[reset|Reset]] - state / sync-token
+- [[reset|Reset]] - session / state / sync-token
 - [[reconcile|Reconcile]] - mark missing or truncated files as failed
 - [[import-existing|Import-Existing]]
 
@@ -39,3 +39,11 @@
 - [[EXIF Handling|Exif]]
 - [[Folder Structure|Folder-Structure]]
 - [[Synology]]
+
+## Current operator guides
+
+- [Upgrade and compatibility](Upgrade)
+- [Backup maintenance and recovery](Backup-Maintenance)
+- [Metadata output and safe refusals](Metadata-Output)
+
+Historical migration pages apply only to their named versions.

@@ -61,14 +61,14 @@ kei uses subcommands for different operations. Run `kei sync` to start a sync; r
 | [`login`](Login) | Authenticate and complete 2FA (`get-code`, `submit-code`) |
 | [`list`](List) | List albums (`albums`) or libraries (`libraries`) |
 | [`password`](Password) | Manage stored credentials (`set`, `clear`, `backend`) |
-| [`reset`](Reset) | Delete state database (`state`) or clear sync tokens (`sync-token`) |
+| [`reset`](Reset) | Clear session (`session`), state database (`state`), or sync tokens (`sync-token`) |
 | [`config`](Config) | Show resolved config (`show`) or run the setup wizard (`setup`) |
 | [`status`](Status) | Show sync status and database summary |
 | [`doctor`](Doctor) | Run redacted local diagnostics for support |
 | [`manifest`](Manifest) | Export the local state catalog without contacting iCloud |
 | [`import-existing`](Import-Existing) | Import existing local files into the state database |
 | [`verify`](Verify) | Verify downloaded files exist and optionally check checksums |
-| [`reconcile`](Reconcile) | Mark missing or truncated local files as failed so the next sync re-downloads them |
+| [`reconcile`](Reconcile) | Mark missing/truncated files in state; existing-file replacement needs explicit repair |
 | [`install`](Install#registering-kei-as-a-service) | Register a background service |
 | [`uninstall`](Service#removing-the-service) | Remove the registered background service; `--purge` also removes state and credentials |
 | [`service`](Service) | Run the service worker or inspect service registration |
@@ -112,3 +112,15 @@ Persistent sync settings live in [Configuration](Configuration).
 | [Folder Structure](Folder-Structure) | Date-based directory organization |
 | [Configuration](Configuration) | TOML config file guide |
 | [Docker](Docker) | Container setup and docker-compose |
+
+## Current operator guides
+
+These guides describe the v0.24 source candidate, not a published release.
+They link to the reviewed documentation in [PR #820](https://github.com/rhoopr/kei/pull/820)
+while its merge is pending. Check [Upgrade](Upgrade) against your installed version.
+
+- [Upgrade and compatibility](Upgrade)
+- [Backup maintenance and recovery](Backup-Maintenance)
+- [Metadata output and safe refusals](Metadata-Output)
+
+Historical migration pages apply only to their named versions.

@@ -62,6 +62,7 @@ kei uses subcommands for different operations. Run `kei sync` to start a sync; r
 | [`list`](List) | List albums (`albums`) or libraries (`libraries`) |
 | [`password`](Password) | Manage stored credentials (`set`, `clear`, `backend`) |
 | [`reset`](Reset) | Clear session (`session`), state database (`state`), or sync tokens (`sync-token`) |
+| [`migrate-state`](https://github.com/rhoopr/kei/blob/3878cb4bb6d52026ffcf672258c48e8efd5abd4b/docs/account-state-migration.md) | Adopt verified legacy account state after fresh login (development) |
 | [`config`](Config) | Show resolved config (`show`) or run the setup wizard (`setup`) |
 | [`status`](Status) | Show sync status and database summary |
 | [`doctor`](Doctor) | Run redacted local diagnostics for support |

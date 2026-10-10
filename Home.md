@@ -66,6 +66,7 @@ kei uses subcommands for different operations. Run `kei sync` to start a sync; r
 | [`config`](Config) | Show resolved config (`show`) or run the setup wizard (`setup`) |
 | [`status`](Status) | Show sync status and database summary |
 | [`doctor`](Doctor) | Run redacted local diagnostics for support |
+| [`support-export`](https://github.com/rhoopr/kei/blob/0f3fdcf037c3fd6711e40a0c849b8b88c37ab8f4/docs/support-export.md) | Collect a privacy-safe offline support file (development, PR #938) |
 | [`manifest`](Manifest) | Export the local state catalog without contacting iCloud |
 | [`import-existing`](Import-Existing) | Import existing local files into the state database |
 | [`verify`](Verify) | Verify downloaded files exist and optionally check checksums |

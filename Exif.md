@@ -22,7 +22,7 @@ encoded media and auxiliary gain-map, depth, and matte content. Ambiguous
 tone-map relationships, conflicting XMP ownership, external item references,
 and unsupported layouts fail without replacing the file. This is advanced
 opt-in support, not universal layout support or historical container repair.
-Whole-file memory amplification remains; see [Upgrade](Upgrade) for #761/#817.
+Stable v0.25.3 buffers whole HEIF files; later streaming is [development-only](Development). The canonical [metadata reference](https://github.com/rhoopr/kei/blob/2c59e9962ea926b810abc814ab34aeea3658d08a/docs/metadata.md) owns the capability and memory qualifications.
 
 ## Existing files and sidecars
 

@@ -130,11 +130,11 @@ Full-enumeration runs include `full_enumeration_reason` in the JSON report and l
 
 ## Progress Bar
 
-A progress bar tracks downloads in real time, showing the number of assets processed out of the total. It auto-hides when stdout is not a TTY (e.g., cron jobs or piped output) or when [`--no-progress-bar`](CLI‑no-progress-bar) is set. For a persistent setting, use `[ui].progress_bar = false`.
+The main streaming bar tracks assets examined by the producer against the pass's advertised asset total; it can advance while file downloads are still running. It auto-hides when stdout is not a TTY (e.g., cron jobs or piped output) or when [`--no-progress-bar`](CLI‑no-progress-bar) is set. For a persistent setting, use `[ui].progress_bar = false`.
 
-Already-downloaded files advance the progress counter on resume, so the bar reflects true progress rather than starting from zero.
+Skipped/already-recorded assets also advance that producer counter. It is an enumeration/dispatch indicator, not a count of verified downloaded files or a cloud-completeness measure.
 
-The total is based on photo count. Each photo can produce multiple files (live photo MOVs, RAW alternates), so the counter may slightly overshoot the total.
+The streaming producer advances once for an examined asset, not once per Live Photo/RAW output file; multiple files per asset do not explain ordinary bar overshoot. Provider estimates, pass selection and shared bars need their own scope. The later cleanup bar is different: its total is the number of explicit file tasks and it advances per completed task. Read the final summary and pending-work evidence instead of using either bar as a completion proof.
 
 ## Related
 

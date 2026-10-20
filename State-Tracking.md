@@ -57,7 +57,7 @@ When sync checks a recorded path and finds it missing, normal retry can download
 
 Assets that fail to download are marked as `failed` with their error message. This includes assets that exhaust retry budgets from `[download.retry]` - they're moved from `pending` to `failed` with a descriptive error rather than being silently skipped.
 
-You can view failed assets with `kei status --failed`. On the next sync, all failed assets are automatically reset to pending and retried with fresh attempt counts - no manual intervention needed.
+You can view failed assets with `kei status --failed`. Normal retry preparation resets eligible non-deleted failed rows to pending and clears stale pending attempt counts in the selected library. This gives the per-run cap a fresh budget; it does not guarantee every row can be downloaded or clear unresolved identity/checkpoint obligations. See [retry layers](Retry) and [failed-only selection](CLI‑retry-failed).
 
 ### Resume After Interruption
 

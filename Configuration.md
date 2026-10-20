@@ -62,7 +62,7 @@ Every field is optional unless a command needs it. `sync` and `import-existing` 
 | `download.legacy_preservation_allow_hardlinks` | `false` | `true`, `false`; TOML only | Waives a legacy-preservation link-count check; shared inodes still need external-writer coordination and can receive timestamp changes. Read [the trust limits](https://github.com/rhoopr/kei/blob/2c59e9962ea926b810abc814ab34aeea3658d08a/docs/backup-maintenance.md#legacy-preservation-and-hardlinks). |
 | `download.temp_suffix` | `.kei-tmp` | Filename suffix string | Suffix for partial media downloads; metadata writers use separate unique names. Cleanup requires ownership evidence. |
 | `download.retry.per_transfer` | `3` | Integer `0..100` | Retries inside a single transfer. |
-| `download.retry.per_asset` | `10` | Integer `0` or greater; `0` disables the cap | Lifetime cap on download attempts per asset across sync runs. |
+| `download.retry.per_asset` | `10` | Integer `0` or greater; `0` disables the cap | Cap on recorded rendition attempts during a run; eligible failed/pending rows receive fresh counts during later retry preparation. See [Retry](Retry). |
 | `filters.libraries` | `["primary"]` | `primary`, `shared`, `all`, `none`, zone name, `!name`, `=literal` | Selects libraries for default library and unfiled passes. |
 | `filters.albums` | `["all"]` | `all`, `none`, album name, `!name`, `=literal` | Selects user album passes. |
 | `filters.smart_folders` | `["none"]` | `none`, `all`, `all-with-sensitive`, folder name, `!name`, `=literal` | Selects Apple smart-folder passes. |

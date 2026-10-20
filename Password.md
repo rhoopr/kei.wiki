@@ -27,9 +27,7 @@ The account comes from `[auth].username` in the config file, or from `ICLOUD_USE
 
 ## Backends
 
-On desktop platforms, kei uses the OS keyring: macOS Keychain, Linux Secret Service, or Windows Credential Manager. In headless environments without a keyring, it falls back to an AES-256-GCM encrypted file in the data directory.
-
-See [Credentials](Credentials) for details and alternative password sources.
+Use [Credentials: credential store](Credentials#credential-store) for backend selection, trust limits and alternative password sources. This page owns set/clear/backend syntax.
 
 ## Set a stored password without a terminal
 

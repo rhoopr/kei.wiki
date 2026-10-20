@@ -14,9 +14,9 @@ kei sync --retry-failed
 - Default: off
 - Available on `sync` and `service run`
 
-When set, kei skips the normal CloudKit enumeration path and re-queues failed assets from the state DB. Use it after fixing a transient cause such as disk space, session expiry, or a CDN outage.
+At startup, kei prepares eligible failed rows for retry and stops early when none are found. During processing it filters out previously unknown assets, while known pending work can still participate. It can contact iCloud to revalidate identities and enumerate provider data; do not use this as an offline replay or a guarantee that full enumeration is skipped. Use it after fixing a transient cause such as disk space, session expiry, or a CDN outage.
 
-Normal syncs also retry failed assets alongside newly discovered work. `--retry-failed` is the explicit failed-only form.
+Normal syncs also prepare eligible failed/pending rows with fresh attempt counts alongside newly discovered work. `--retry-failed` is the explicit failed-only form.
 
 Retry limits come from TOML:
 

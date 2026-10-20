@@ -4,17 +4,15 @@ kei authenticates with Apple's iCloud services using the same protocol as icloud
 
 Before changing account protection or logging in, check [ADP](#advanced-data-protection-adp) and [registered hardware security keys](#hardware-security-keys-fido--webauthn). Kei needs web access and ADP disabled; disabling ADP changes the protection of its covered categories. Keeping ADP enabled means Kei cannot back up that library. App-specific passwords and SMS-only 2FA are unsupported. For a new setup, start with [Home](Home#getting-started).
 
-## SRP-6a
+## Sign in
 
-Authentication uses Apple's custom SRP-6a (Secure Remote Password) implementation. Your password is never sent to Apple's servers - instead, a zero-knowledge proof is exchanged.
+Use the same configuration and account as your backup worker. Store a password using [Password](Password) if you want unattended operation, then sign in without downloading media:
 
-The flow:
+```sh
+kei login --config /path/to/config.toml
+```
 
-1. Client sends username to Apple's auth endpoint
-2. Apple returns a salt and server public value
-3. Client computes a proof using the password, salt, and server value
-4. Apple verifies the proof and returns a session token
-5. Both sides derive a shared key without the password crossing the wire
+Complete the trusted-device prompt. For a new backup, continue with the [small trial](Home#getting-started). To renew a worker's 2FA or recover a rejected session, use the task sections below. Password-source and storage policy belongs in [Credentials](Credentials).
 
 ## Two-Factor Authentication
 
@@ -57,58 +55,16 @@ A typical Docker workflow:
 6. Run `login get-code` then `login submit-code` from your phone or laptop
 7. Sync resumes
 
-## Session Persistence
+## Stale sessions
 
-After successful authentication, session cookies and trust tokens are saved to the data directory. By default, that is the config directory. Set top-level `data_dir` in TOML when you need a different location. Docker uses `KEI_DATA_DIR=/config` as runtime glue.
-
-Files are written with `0o600` permissions. Corrupt files are detected and recovered automatically.
-
-### Validation Cache
-
-After a successful `/validate` or `/accountLogin` call, the response is cached to a file alongside the session data. If kei runs again within 10 minutes, it loads the cache and skips the `/validate` call entirely. If the session has actually gone stale, the first CloudKit call will 421 and trigger re-auth, so this is safe.
-
-Useful in practice for test suites, watch mode with short intervals, and Docker containers that restart frequently.
-
-### Auth Flow Order
-
-When a session token exists on disk, kei tries to reuse it before falling back to a full SRP handshake. The order:
-
-1. **Validation cache** - if the session was validated in the last 10 minutes, skip straight to CloudKit
-2. `/validate` - Apple's session validation endpoint
-3. `/accountLogin` - sends `dsWebAuthToken` + `trustToken`, more lenient than `/validate` and succeeds for most persisted sessions
-4. **SRP** - full password-based authentication (last resort)
-
-`/accountLogin` is the key optimization here. `/validate` is strict and often rejects sessions that `/accountLogin` accepts (e.g. post-2FA trusted sessions loaded from disk). Since Apple rate-limits SRP to roughly 10 handshakes per rolling window, avoiding unnecessary SRP calls matters.
-
-At each step, a 503 (rate limited) bails immediately instead of cascading to the next strategy. A 421 (misdirected request) triggers a connection pool reset before escalating.
-
-### Lock Files
-
-An advisory per-account lock uses the hashed exact-username/realm namespace described in [account-state adoption](Migrate-State). Active operations require account ownership. Watch mode releases the session lock during idle sleep and must reacquire it before a new cycle; failure stops that worker. Do not start a second sync/import against an active account or infer the filename from the raw username.
-
-### Proactive Session Refresh
-
-In watch mode, the session is validated before each download cycle. If the session has expired, kei automatically re-authenticates using the stored password or prompts for credentials. This prevents long-running syncs from failing silently due to expired sessions.
-
-### Mid-Sync Session Recovery
-
-Apple can invalidate a session at any time, including during an active download. When this happens, downloads start failing with HTTP 401 or 403 errors.
-
-kei detects these auth errors during downloads and automatically triggers re-authentication:
-
-1. After 3 consecutive auth errors, the download pass is paused
-2. The session is re-validated and re-authenticated if needed
-3. The download pass resumes from where it left off (already-downloaded files are skipped)
-4. Up to 3 re-authentication attempts are made before giving up
-
-This lets large syncs, which can run for hours, survive session invalidation without manual intervention.
-
-> [!NOTE]
-> For headless 2FA, use `kei login get-code` and `kei login submit-code <CODE>`. Foreground commands exit with code 3 and need retry; watch/service waits and resumes.
-
-### Cookie Expiry
-
-Cookies with past expiry dates are pruned on load and skipped when persisting new Set-Cookie headers. This prevents stale cookies from accumulating in the cookie jar.
+A 403 rejection of persisted state during 2FA delivery gets one clean-state
+retry. For explicit recovery use
+`kei reset session --yes`, then log in again. This preserves the stored password
+and state database while clearing local cookies, session, caches, and trust.
+The account lock prevents reset during active use; restart a sleeping worker
+that stops on reset-generation drift. See [Reset](Reset). Do not delete the
+state database for authentication recovery. Terminal Apple states need operator
+action, not a promise of automatic recovery.
 
 ## Advanced Data Protection (ADP)
 
@@ -174,16 +130,74 @@ Passwords are never stored as plain strings in memory. kei uses `SecretString` v
 
 Multiple password sources are supported - interactive prompt, environment variable, file, shell command, or OS keyring. See [Credentials](Credentials) for the full breakdown.
 
-## Stale sessions
+## Understand session reuse
 
-A 403 rejection of persisted state during 2FA delivery gets one clean-state
-retry. For explicit recovery use
-`kei reset session --yes`, then log in again. This preserves the stored password
-and state database while clearing local cookies, session, caches, and trust.
-The account lock prevents reset during active use; restart a sleeping worker
-that stops on reset-generation drift. See [Reset](Reset). Do not delete the
-state database for authentication recovery. Terminal Apple states need operator
-action, not a promise of automatic recovery.
+The remaining sections explain protocol, caching, concurrency and session recovery. They are reference for an existing setup.
+
+## SRP-6a
+
+Authentication uses Apple's custom SRP-6a (Secure Remote Password) implementation. Your password is never sent to Apple's servers - instead, a zero-knowledge proof is exchanged.
+
+The flow:
+
+1. Client sends username to Apple's auth endpoint
+2. Apple returns a salt and server public value
+3. Client computes a proof using the password, salt, and server value
+4. Apple verifies the proof and returns a session token
+5. Both sides derive a shared key without the password crossing the wire
+
+## Session Persistence
+
+After successful authentication, session cookies and trust tokens are saved to the data directory. By default, that is the config directory. Set top-level `data_dir` in TOML when you need a different location. Docker uses `KEI_DATA_DIR=/config` as runtime glue.
+
+Files are written with `0o600` permissions. Corrupt files are detected and recovered automatically.
+
+### Validation Cache
+
+After a successful `/validate` or `/accountLogin` call, the response is cached to a file alongside the session data. If kei runs again within 10 minutes, it loads the cache and skips the `/validate` call entirely. If the session has actually gone stale, the first CloudKit call will 421 and trigger re-auth, so this is safe.
+
+Useful in practice for test suites, watch mode with short intervals, and Docker containers that restart frequently.
+
+### Auth Flow Order
+
+When a session token exists on disk, kei tries to reuse it before falling back to a full SRP handshake. The order:
+
+1. **Validation cache** - if the session was validated in the last 10 minutes, skip straight to CloudKit
+2. `/validate` - Apple's session validation endpoint
+3. `/accountLogin` - sends `dsWebAuthToken` + `trustToken`, more lenient than `/validate` and succeeds for most persisted sessions
+4. **SRP** - full password-based authentication (last resort)
+
+`/accountLogin` is the key optimization here. `/validate` is strict and often rejects sessions that `/accountLogin` accepts (e.g. post-2FA trusted sessions loaded from disk). Since Apple rate-limits SRP to roughly 10 handshakes per rolling window, avoiding unnecessary SRP calls matters.
+
+At each step, a 503 (rate limited) bails immediately instead of cascading to the next strategy. A 421 (misdirected request) triggers a connection pool reset before escalating.
+
+### Lock Files
+
+An advisory per-account lock uses the hashed exact-username/realm namespace described in [account-state adoption](Migrate-State). Active operations require account ownership. Watch mode releases the session lock during idle sleep and must reacquire it before a new cycle; failure stops that worker. Do not start a second sync/import against an active account or infer the filename from the raw username.
+
+### Proactive Session Refresh
+
+In watch mode, the session is validated before each download cycle. If the session has expired, kei automatically re-authenticates using the stored password or prompts for credentials. This prevents long-running syncs from failing silently due to expired sessions.
+
+### Mid-Sync Session Recovery
+
+Apple can invalidate a session at any time, including during an active download. When this happens, downloads start failing with HTTP 401 or 403 errors.
+
+kei detects these auth errors during downloads and automatically triggers re-authentication:
+
+1. After a pass reaches its threshold of 3 auth errors, the download pass is paused
+2. The session is re-validated and re-authenticated if needed
+3. The download pass resumes from where it left off (already-downloaded files are skipped)
+4. Up to 3 re-authentication attempts are made before giving up
+
+This lets large syncs, which can run for hours, survive session invalidation without manual intervention.
+
+> [!NOTE]
+> For headless 2FA, use `kei login get-code` and `kei login submit-code <CODE>`. Foreground commands exit with code 3 and need retry; watch/service waits and resumes.
+
+### Cookie Expiry
+
+Cookies with past expiry dates are pruned on load and skipped when persisting new Set-Cookie headers. This prevents stale cookies from accumulating in the cookie jar.
 
 ## Related Flags
 

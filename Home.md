@@ -131,3 +131,7 @@ Use the procedure for your installed release. Stable v0.25.3 uses account-bound 
 - [Get help](Support): collect existing evidence offline and review it before sharing.
 
 Historical migration pages apply only to their named versions. [Development features](Development) are pinned separately and are not v0.25.3 instructions.
+
+## Older flags and migration
+
+Use the [legacy flag index](Legacy-Flags) for all 53 removed surfaces. Current runtime flags remain linked from [Sync](Sync). Binary installation is [Install](Install); registration and background control belong to [Service](Service#register-the-worker).

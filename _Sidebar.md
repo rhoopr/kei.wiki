@@ -17,7 +17,7 @@
 - [[manifest|Manifest]] / [[verify|Verify]]
 - [[password|Password]] - credentials
 - [[config|Config]] - show / setup
-- [[install|Install]] - register background service
+- [[Run in the background|Service#register-the-worker]]
 - [[uninstall|Service#removing-the-service]] - remove background service
 - [[service|Service]] - worker / service status
 - [[reset|Reset]] - session / state / sync-token
@@ -26,11 +26,12 @@
 
 **Getting Started**
 
-- [[Install]]
+- [[Install the CLI|Install]]
 - [[Configuration]]
 - [[Docker]]
 - [[v0.22 Migration|v0.22-Migration]]
 - [[v0.20 Migration|v0.20-Migration]]
+- [[Older flags and migration|Legacy-Flags]]
 - [[Migration from Python|Migration-from-Python]]
 
 **Features**

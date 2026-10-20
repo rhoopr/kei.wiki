@@ -47,11 +47,7 @@ See [Docker](Docker) for the full headless setup workflow.
 
 ## Foreground versus unattended authentication
 
-Headless foreground login or one-shot sync exits with code 3 if 2FA needs action.
-Use `kei login get-code` and `kei login submit-code <CODE>` with the same account
-configuration, then retry the foreground command. Watch/service processes wait
-and resume from saved session state. Stored password-file/command sources avoid
-headless prompts. See [Authentication](Authentication) and [Credentials](Credentials).
+For foreground exit/retry versus a waiting watch/service worker, follow [Authentication: headless MFA](Authentication#headless-mfa-docker--cron). Use the same account/config and, for Docker exec, its config-owner UID:GID.
 
 ## Related
 

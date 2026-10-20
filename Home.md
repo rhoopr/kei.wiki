@@ -1,5 +1,7 @@
 # kei Documentation
 
+> Guide links labeled "Draft" point to unmerged [PR #1018](https://github.com/rhoopr/kei/pull/1018), pinned to its documentation revision. Their procedures target released v0.25.3 behavior; they are not released documentation. Other release links remain pinned to v0.25.3.
+
 kei syncs iCloud Photos media to local storage.
 
 > Coming from Python icloudpd? See [Migration from Python](Migration-from-Python).
@@ -17,7 +19,7 @@ Choose the route that matches your data. These lessons and operator guides are p
 | Your situation | Start here |
 |---|---|
 | New native installation | [Make a small first backup](https://github.com/rhoopr/kei/blob/a2081bfd109993c76f34ac13b12ee15b48c86008/README.md#make-a-small-first-backup) after reviewing [compatibility and storage](https://github.com/rhoopr/kei/blob/a2081bfd109993c76f34ac13b12ee15b48c86008/README.md#before-you-install) |
-| New Docker or NAS installation | [First backup with Docker](https://github.com/rhoopr/kei/blob/a2081bfd109993c76f34ac13b12ee15b48c86008/docs/docker-first-backup.md); [Synology](Synology) adds DSM-specific paths and permissions |
+| New Docker or NAS installation | [Draft: First backup with Docker](https://github.com/rhoopr/kei/blob/17954394a826c33604b34c78147778ab4657c5c4/docs/docker-first-backup.md); [Synology](Synology) adds DSM-specific paths and permissions |
 | Existing Python or other photo archive | [Migration from Python](Migration-from-Python) and an [import preview](Import-Existing) before syncing |
 | Existing Kei installation | [Upgrade](Upgrade) before opening state; v0.24.x and older may need [account-state adoption](Migrate-State) |
 

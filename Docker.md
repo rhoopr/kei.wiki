@@ -1,5 +1,7 @@
 # Docker
 
+> Guide links labeled "Draft" point to unmerged [PR #1018](https://github.com/rhoopr/kei/pull/1018), pinned to its documentation revision. Their procedures target released v0.25.3 behavior; they are not released documentation. Other release links remain pinned to v0.25.3.
+
 Multi-arch images are published to `ghcr.io/rhoopr/kei`. The image is based on `debian:bookworm-slim` with `bash` and `curl` included, so notification scripts work out of the box.
 
 The current image runs:
@@ -60,7 +62,7 @@ services:
       - /path/to/photos:/photos
 ```
 
-Complete password storage and first login below before starting the unattended worker. For a new installation, follow the [bounded first-backup lesson](https://github.com/rhoopr/kei/blob/a2081bfd109993c76f34ac13b12ee15b48c86008/docs/docker-first-backup.md); it uses an empty destination and a one-shot trial before service mode.
+Complete password storage and first login below before starting the unattended worker. For a new installation, follow the [Draft: bounded first-backup lesson](https://github.com/rhoopr/kei/blob/17954394a826c33604b34c78147778ab4657c5c4/docs/docker-first-backup.md); it uses an empty destination and a one-shot trial before service mode.
 
 `service run` keeps the container alive. If `[watch].interval` is missing, it falls back to once per day.
 

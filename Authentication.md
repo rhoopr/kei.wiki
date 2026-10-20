@@ -2,6 +2,8 @@
 
 kei authenticates with Apple's iCloud services using the same protocol as icloud.com.
 
+Before changing account protection or logging in, check [ADP](#advanced-data-protection-adp) and [registered hardware security keys](#hardware-security-keys-fido--webauthn). Kei needs web access and ADP disabled; disabling ADP changes the protection of its covered categories. Keeping ADP enabled means Kei cannot back up that library. App-specific passwords and SMS-only 2FA are unsupported. For a new setup, start with [Home](Home#getting-started).
+
 ## SRP-6a
 
 Authentication uses Apple's custom SRP-6a (Secure Remote Password) implementation. Your password is never sent to Apple's servers - instead, a zero-knowledge proof is exchanged.
@@ -35,13 +37,13 @@ kei login get-code
 kei login submit-code 123456
 
 # Docker
-docker exec --user $(id -u):$(id -g) kei kei login get-code
-docker exec -it --user $(id -u):$(id -g) kei kei login submit-code 123456
+docker exec --user UID:GID kei kei login get-code --config /config/config.toml
+docker exec -it --user UID:GID kei kei login submit-code 123456 --config /config/config.toml
 ```
 
 `login get-code` performs SRP authentication (if needed) and triggers Apple to push a 2FA code to your trusted devices. `login submit-code` authenticates and submits the code in one step, updating the session file. A waiting watch/service process detects the session update and resumes. Retry a foreground command that already exited.
 
-For Docker, use the same UID/GID that owns the mounted config directory. This avoids root-owned session files when the container uses `PUID` / `PGID`.
+For Docker, replace `UID:GID` with the numeric config owner: configured PUID/PGID, or `0:0` for default root. The SSH/host user can have different IDs. This avoids root-owned session files when the container uses `PUID` / `PGID`.
 
 Both commands use the same `--config` path as the running worker. For multiple accounts, use the config whose `[auth].username` matches the session you want to update.
 
@@ -49,7 +51,7 @@ A typical Docker workflow:
 
 1. Complete first-time setup (see [Docker - Setup](Docker#setup))
 2. The container runs headless, syncing on an interval
-3. Apple's session token expires (usually after a few weeks)
+3. Apple's session token expires (with no guaranteed lifetime)
 4. The next sync cycle detects the expired session and fires `2fa_required`
 5. You get an alert from your notification script (Slack, email, push, whatever)
 6. Run `login get-code` then `login submit-code` from your phone or laptop
@@ -82,7 +84,7 @@ At each step, a 503 (rate limited) bails immediately instead of cascading to the
 
 ### Lock Files
 
-A per-account lock file (`{data_dir}/{username}.lock`) prevents multiple kei instances from running against the same account simultaneously. The lock is advisory and held for the lifetime of the process. If a second instance is started for the same account, it fails immediately with an error message.
+An advisory per-account lock uses the hashed exact-username/realm namespace described in [account-state adoption](Migrate-State). Active operations require account ownership. Watch mode releases the session lock during idle sleep and must reacquire it before a new cycle; failure stops that worker. Do not start a second sync/import against an active account or infer the filename from the raw username.
 
 ### Proactive Session Refresh
 
@@ -113,6 +115,8 @@ Cookies with past expiry dates are pruned on load and skipped when persisting ne
 Apple's [Advanced Data Protection](https://support.apple.com/en-us/108756) encrypts iCloud data end-to-end, which blocks the web API that kei and other tools (like icloudpd) use. This affects any tool that talks to iCloud through the CloudKit web service.
 
 ### How to fix it
+
+Disabling ADP removes end-to-end encryption for the data categories it protects. Read [Apple's explanation](https://support.apple.com/en-us/108756) before deciding. Keeping your existing protection and stopping setup is a valid choice; web access alone does not make ADP compatible.
 
 kei needs both of these settings configured on your iPhone/iPad. The toggle names vary by OS version.
 
@@ -147,7 +151,7 @@ kei checks the `iCDPEnabled` field from Apple's auth response and bails early wi
 
 ## Hardware Security Keys (FIDO / WebAuthn)
 
-kei does not yet support Apple IDs with hardware security keys (YubiKey, passkey, Titan, etc.) registered. Apple's auth flow on these accounts requires a WebAuthn assertion that kei can't perform headless, and sessions minted through any other path get rejected by CloudKit with `HTTP 401 AUTHENTICATION_FAILED "no auth method found"`.
+kei does not yet support Apple IDs with hardware security keys (such as YubiKey or Titan) registered. Apple's auth flow on these accounts requires a WebAuthn assertion that kei can't perform headless, and sessions minted through any other path get rejected by CloudKit with `HTTP 401 AUTHENTICATION_FAILED "no auth method found"`.
 
 ### How it looks
 
@@ -155,7 +159,7 @@ Starting in v0.9.1, kei detects this case at sign-in and bails with a clear erro
 
 ### How to fix it
 
-To use kei with a FIDO-enabled account, remove the security keys:
+Kei cannot authenticate this account type. Removing registered keys changes your account's protection; do not treat it as a routine troubleshooting step. If you decide to change that protection after reviewing Apple's guidance, the settings paths are:
 
 | Platform | Path |
 |---|---|

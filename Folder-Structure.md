@@ -120,9 +120,7 @@ Names used as directory components are sanitized to prevent path traversal and i
 
 Date folders use Apple's usable capture offset, with host-local fallback. Changing
 only date bounds changes eligibility, not the destination of every existing file.
-Selected smart folders can leave reconciliation pending (#770). Enabling Live
-Photo movies after still-only downloads can produce inconsistent stems (#773).
-See [Upgrade](Upgrade) before relying on either workflow.
+Stable v0.25.3 includes the demonstrated smart-folder reconciliation and future Live Photo companion-stem fixes (#770/#773). Existing duplicates or historically misnamed companions are not automatically renamed or cleaned up. The official-release smart-folder reporter check was limited to the reported Linux/Debian LXC selection; physical NAS behavior and downstream pairing remain separately unqualified. Read [Upgrade](Upgrade) before changing a working archive.
 
 ## Related
 

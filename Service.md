@@ -1,6 +1,6 @@
 # Service
 
-`kei install` registers kei to start at boot and run continuously. This page explains what runs after `kei install`, what each platform writes, and how to inspect or control the worker from native tools.
+`kei install` registers a background worker. Windows SCM and Linux system services can start at boot; macOS uses your login-session LaunchAgent, and Linux user services depend on login/linger configuration. This page explains what runs after `kei install`, what each platform writes, and how to inspect or control the worker from native tools.
 
 For install commands, see [Install](Install#registering-kei-as-a-service).
 
@@ -97,6 +97,8 @@ SCM starts it at boot and restarts it on failure.
 
 ## Checking status
 
+Start unattended operation only after a successful [small trial](Home#getting-started). If work is incomplete or Apple reports indexing, use [Incomplete backups](Incomplete-Backups); a running supervisor does not establish a complete backup.
+
 `kei status` starts with a cross-platform service summary:
 
 ```text
@@ -115,7 +117,9 @@ Common variants:
 
 ## Updating after a kei upgrade
 
-Replacing the binary in place is enough. The service artifact continues to point at the same path. Restart the service to pick up the new binary:
+Follow [Upgrade](Upgrade) before replacing a working binary or opening state. Stop writers and keep matched configuration/state/media backups and the old binary/image. The steps below only explain restarting the existing registration after that compatibility procedure.
+
+For a compatible upgrade whose executable path stays the same, the registration does not need rebuilding. The service artifact continues to point at the same path. Restart the service to pick up the new binary:
 
 - Linux: `systemctl --user restart kei.service`
 - macOS: `launchctl kickstart -k gui/$(id -u)/com.rhoopr.kei`

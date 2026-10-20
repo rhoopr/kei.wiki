@@ -4,7 +4,9 @@ kei uses a SQLite database to track the state of every asset across sync runs.
 
 ## Database Location
 
-The state database is stored at `{data_dir}/{username}.db` (default: `~/.config/kei/{username}.db`).
+Stable v0.25.3 uses account-bound hashed filenames under the resolved `data_dir`, based on the exact configured username and iCloud realm. Do not construct the filename from a raw username or rename old databases into that namespace. [Account-state adoption](Migrate-State) covers older unowned databases; [the state owner](https://github.com/rhoopr/kei/blob/a2081bfd109993c76f34ac13b12ee15b48c86008/src/state/db/account.rs) validates ownership independently of schema version.
+
+The default data directory is the parent of the resolved config file, normally `~/.config/kei`; Docker sets `KEI_DATA_DIR=/config`. Preserve a matched cold backup before a newer binary opens state, including through inspection commands.
 
 ## What's Tracked
 
@@ -62,6 +64,8 @@ You can view failed assets with `kei status --failed`. On the next sync, all fai
 If a sync is interrupted (Ctrl+C, crash, reboot), the next run picks up where it left off. Assets already downloaded are skipped, and only pending/failed assets are attempted.
 
 ## Incremental Sync
+
+Apple indexing can make downloads provisional and retain recovery obligations across restarts. A `FINISHED` observation alone does not clear inventory/materialization/replay work. See [Incomplete backups](Incomplete-Backups) before resetting tokens to address a hold.
 
 After the first full sync, kei stores a CloudKit syncToken for each library zone. On the next run, it calls Apple's `changes/database` endpoint to check if anything changed. A clean unchanged cycle can avoid full enumeration. Pending capture, output, reconciliation, or retry work can still require processing.
 
@@ -160,7 +164,9 @@ This discards ownership and recovery evidence. Back up first; existing files sti
 
 ## Database Schema
 
-The database uses SQLite. Current candidate schema version is **v25**. Migrations apply automatically when upgrading kei versions; each step runs inside a `SAVEPOINT` so a failure rolls back only that step.
+The database uses SQLite. Stable v0.25.3 uses schema **v35**. The v1-v25 list below records historical highlights, not the complete current schema. Migrations apply automatically when upgrading kei versions; each step runs inside a `SAVEPOINT` so a failure rolls back only that step.
+
+The historical core tables below remain useful reference; the [v0.25.3 schema owner](https://github.com/rhoopr/kei/blob/a2081bfd109993c76f34ac13b12ee15b48c86008/src/state/schema.rs) defines the additional current tables. Migrations require owned state; unowned legacy databases use explicit account adoption.
 
 Tables:
 
@@ -203,7 +209,7 @@ Schema-version highlights:
 
 ## Upgrade and evidence limits
 
-See [Upgrade](Upgrade) for safe backup/restore, fractional timestamp compatibility,
+See [Upgrade](Upgrade) and [account adoption](Migrate-State) for current stable backup/restore and ownership requirements, plus fractional timestamp compatibility,
 and migrations v16 through v25. The later migrations add provider verification,
 legacy owners, capture revisions, owned temporary files, capture-repair receipts,
 per-path evidence, reverse lookup, verified source checksums, and content-specific

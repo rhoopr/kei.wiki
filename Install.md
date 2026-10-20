@@ -13,7 +13,7 @@ Tap: [rhoopr/homebrew-kei](https://github.com/rhoopr/homebrew-kei). Upgrades com
 ## Docker
 
 ```sh
-docker pull ghcr.io/rhoopr/kei:latest
+docker pull ghcr.io/rhoopr/kei:0.25.3
 ```
 
 Multi-arch (amd64 + arm64). See [Docker](Docker) for Compose files, headless 2FA, health checks, and Prometheus metrics.
@@ -32,8 +32,11 @@ Verify against `SHA256SUMS` published on the same release.
 
 ```sh
 git clone https://github.com/rhoopr/kei.git kei && cd kei
+git checkout --detach v0.25.3
 cargo build --locked --release
 ```
+
+These source examples select the stable v0.25.3 tag. Building an unpinned main checkout can expose unreleased behavior even when its package version matches the release. Platform/build instructions here were source-reviewed; this documentation pass did not execute native or physical NAS installs.
 
 Requirements:
 
@@ -47,6 +50,7 @@ The default output is `target/release/kei` (or `kei.exe` on Windows); `CARGO_TAR
 ```sh
 pkg install dbus
 git clone https://github.com/rhoopr/kei.git kei && cd kei
+git checkout --detach v0.25.3
 cargo build --locked --release --no-default-features
 ```
 
@@ -70,7 +74,7 @@ kei --version
 kei --help
 ```
 
-Then head to [Home](Home) or the [README quick start](https://github.com/rhoopr/kei#start).
+Then head to [Home](Home) or the [README quick start](https://github.com/rhoopr/kei/blob/a2081bfd109993c76f34ac13b12ee15b48c86008/README.md#make-a-small-first-backup).
 
 ## Registering kei as a service
 
@@ -207,7 +211,4 @@ The exact backend label varies: `systemd user`, `systemd system`, `launchd user`
 
 ## Version and upgrade checks
 
-Main builds and release packages can differ. Merging source does not publish
-archives or update Docker `latest` or Homebrew. Read [Upgrade](Upgrade) before
-changing versions; back up state and keep historical migration guides scoped to
-their release. Use [Backup maintenance](Backup-Maintenance) for repair commands.
+Stable guidance here targets v0.25.3. Read [Upgrade](Upgrade) before opening existing state with a newer binary/image. Main and package versions can differ; [Development](Development) is revision-scoped. [Backup maintenance](Backup-Maintenance) distinguishes inspection from explicit repair.

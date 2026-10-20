@@ -10,7 +10,7 @@ These are checked in order. The first one that provides a value wins.
 |--------|---------------|---------------------|
 | CLI flag | `--password` or `ICLOUD_PASSWORD` | Once at startup |
 | File | `--password-file` | Each auth attempt |
-| Command | `--password-command` | Each auth attempt |
+| Command (Unix only; unsupported on native Windows) | `--password-command` | Each auth attempt |
 | Credential store | `--save-password` or `password set` | Each auth attempt |
 | Interactive prompt | (none) | Each auth attempt |
 

@@ -5,7 +5,7 @@ Detect assets the state DB thinks are downloaded but are missing or truncated on
 ## Usage
 
 ```sh
-# Preview what would change (safe, no writes)
+# Preview repair-row changes; opening older owned state can still migrate it
 kei reconcile --dry-run
 
 # Apply: flip every missing or truncated file's row to status=failed
@@ -25,21 +25,21 @@ For each asset with `status = 'downloaded'` in the state DB, check whether the r
 
 ## Safety
 
-- **Never deletes media.** Reconcile reads media but writes SQLite state unless `--dry-run` is used.
+- **Never deletes media.** Reconcile reads media and explicitly queues repair rows; `--dry-run` skips those row changes, while state opening can still migrate the database.
 - **Never deletes DB rows.** Missing or truncated assets are flipped from `downloaded` to `failed`, not purged. The row keeps its metadata, checksum, and history.
-- **`--dry-run` is a read-only preview.** Reports the count of would-flip assets; writes nothing.
+- **`--dry-run` skips repair-row changes.** Opening owned state still uses the migration-capable database opener. Back up before inspection with a newer binary; preview is not a cold-backup operation.
 
 ## Flags
 
 | Flag | Description |
 |------|-------------|
-| `--dry-run` | Preview the count without updating the state DB |
+| `--dry-run` | Preview repair-row changes; state opening can still migrate an older owned DB |
 
-Common runtime flags such as `--config`, `--log-level`, `--friendly`, and `--no-friendly` apply to this command.
+Global `--config`, `--log-level`, and `--verbose` apply to this command. Friendly-mode toggles belong to `sync`.
 
 ## Periodic reconcile in watch mode
 
-Watch-mode users can run reconcile on a schedule with `[watch].reconcile_every_n_cycles` instead of invoking the command by hand. Off by default. Pair it with `[watch].interval` for things like hourly sync plus daily reconcile.
+Watch-mode users can enable a full diagnostic walk with `[watch].reconcile_every_n_cycles`, off by default. This scheduled walk only warns; it does not replace explicit state-writing `kei reconcile`. The separate bounded automatic drift probe can mark rows failed. See [Watch Mode](Watch-Mode#periodic-reconcile).
 
 ## Explicit replacement
 

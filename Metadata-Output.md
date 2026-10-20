@@ -1,9 +1,11 @@
 # Metadata output
 
-Read the [metadata output guide](https://github.com/rhoopr/kei/blob/85afa190fe7d623ba57bbb172f566f0b70dfbabf/docs/metadata.md) for the current candidate.
-The guide is pinned to [PR #820](https://github.com/rhoopr/kei/pull/820), which is
-not yet merged. It describes the merged source candidate `28fac20`
-(`0.23.2-dev`, schema 25), not a published v0.24 release. Check your installed
-version: release archives, Docker `latest`, and Homebrew can differ.
+Kei captures provider metadata in its catalogue automatically. Local embedded metadata writes and XMP sidecars are opt-in and off by default. Back up originals before enabling embedded writes.
 
-See also [Sync](Sync), [State Tracking](State-Tracking), and [EXIF handling](Exif).
+The repository owns the [format, feature and preservation reference](https://github.com/rhoopr/kei/blob/a2081bfd109993c76f34ac13b12ee15b48c86008/docs/metadata.md) for stable v0.25.3. Native JPEG/TIFF EXIF is available without the `xmp` feature. Supported XMP/HEIF output needs that feature; compiled capability alone does not enable writes.
+
+Read [the release's MOV limitations](https://github.com/rhoopr/kei/blob/a2081bfd109993c76f34ac13b12ee15b48c86008/docs/v0.25.3-upgrade.md#metadata-and-remaining-recovery-limits) before enabling in-file output for a library containing movies. The demonstrated unsafe layout is guarded; existing damage is not repaired. Sidecars do not repair damaged containers.
+
+Stable v0.25.3 still buffers HEIF files during embedded writes. Main's later streaming change is [development-only](Development); neither establishes universal format, filesystem or memory qualification. Ordinary writes preserve native timestamps; explicit timestamp replacement belongs in [Backup maintenance](Backup-Maintenance).
+
+See [Configuration](Configuration) for settings, [EXIF handling](Exif) for the existing detail, [Sync](Sync), and [State Tracking](State-Tracking).

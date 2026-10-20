@@ -4,6 +4,8 @@ kei can write machine-readable sync status for service, Docker, and watch-mode d
 
 ## JSON sync report
 
+Raw cycle reports include account details, paths and asset/error information even when passwords are absent. Keep them private; [Support](Support) describes the allowlisted offline export. The field tables below cover the earlier core schema; optional managed-layout and unresolved-work fields also exist in v0.25.3.
+
 Set a report path in TOML:
 
 ```toml
@@ -157,7 +159,7 @@ Docker exposes the same endpoint inside the container. Publish the port if your 
 
 ## Health
 
-The HTTP server also exposes `/healthz`. Docker's packaged healthcheck curls port 9090 inside the container.
+The HTTP server also exposes `/healthz`. Docker's packaged healthcheck uses `KEI_HEALTHCHECK_PORT`, defaulting to 9090 inside the container; match it to `[server].port`.
 
 `/healthz` returns the latest health snapshot as JSON: `last_sync_at`, `last_success_at`, `consecutive_failures`, and `last_error`. Before the first cycle it returns HTTP 503 with `{"status":"no sync cycle completed yet"}`. After cycles start, it returns HTTP 503 when there are at least 5 consecutive failures or the last success is stale.
 
@@ -219,16 +221,14 @@ Scripts run through `/bin/sh` with stdin closed, stdout closed, stderr inherited
 
 ## Counter and checkpoint limits
 
-Issue #818 remains open: streaming aggregation can undercount `bytes_downloaded`,
-`disk_bytes_written`, `photos_downloaded`, and `videos_downloaded`, including
-related metrics. Do not treat affected values as authoritative transfer totals.
+Stable v0.25.3 includes #887, which fixed the demonstrated #818 transfer and media counter aggregation defect. Preserve that qualification for historical reports from affected builds; a fixed counter is still not proof of selected or historical cloud completeness.
 A zero failed-download count does not clear metadata, state, enumeration, or
 checkpoint failures. No media loss was demonstrated by that counter report.
 
 Zone tokens can progress after transfer failures when enumeration proof and
 exact durable retry work permit it. Aggregate database prechecks have stricter
 gates. See [State Tracking](State-Tracking) and the serializer-backed sample in
-[candidate validation evidence](https://github.com/rhoopr/kei/blob/85afa190fe7d623ba57bbb172f566f0b70dfbabf/docs/v0.24-validation.md).
+[historical v0.24 validation evidence](https://github.com/rhoopr/kei/blob/a2081bfd109993c76f34ac13b12ee15b48c86008/docs/v0.24-validation.md).
 
 ## Related
 

@@ -1,3 +1,13 @@
+**Start and recover**
+
+- [[Home]]
+- [Small native backup](https://github.com/rhoopr/kei/blob/a2081bfd109993c76f34ac13b12ee15b48c86008/README.md#make-a-small-first-backup)
+- [First Docker backup](https://github.com/rhoopr/kei/blob/a2081bfd109993c76f34ac13b12ee15b48c86008/docs/docker-first-backup.md)
+- [[Existing media archive|Migration-from-Python]]
+- [[Upgrade]] / [[Account-state adoption|Migrate-State]]
+- [[Incomplete backups|Incomplete-Backups]]
+- [[Get help|Support]]
+
 **Commands**
 
 - [[sync|Sync]] - download photos
@@ -46,4 +56,4 @@
 - [Backup maintenance and recovery](Backup-Maintenance)
 - [Metadata output and safe refusals](Metadata-Output)
 
-Historical migration pages apply only to their named versions.
+Historical migration pages apply only to their named versions. [Development features](Development) are scoped to an exact main revision; stable guidance targets v0.25.3.

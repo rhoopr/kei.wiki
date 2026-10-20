@@ -55,6 +55,8 @@ Persistent sync settings live in TOML. Common examples:
 | HTTP metrics server | `[server].bind`, `[server].port` |
 | Notification script | `[notifications].script` |
 
+For a new installation, follow [Home](Home#getting-started) before these command examples. For a held or partial cycle, use [Incomplete backups](Incomplete-Backups).
+
 Use [Configuration](Configuration) for the TOML reference and [v0.20 Migration](v0.20-Migration) for old flag mappings.
 
 Full enumerations are reported with a bounded `full_enumeration_reason` when kei can explain why it did not use incremental sync. Common reasons include no stored token, retry or pending rows, metadata backfill, album relation hydration, explicit `--retry-failed`, and config drift that affects enumeration or paths.
@@ -97,6 +99,10 @@ replacement. It cannot be combined with refresh or dry-run/print-only mode.
 Follow the full configuration and consent steps in [Backup maintenance](Backup-Maintenance).
 
 ## Related
+
+- Runtime reference: [`--config`](CLI‑config), [`--dry-run`](CLI‑dry-run), [`--retry-failed`](CLI‑retry-failed), [`--only-print-filenames`](CLI‑only-print-filenames), [`--save-password`](CLI‑save-password).
+- Selection overrides: [`--recent`](CLI‑recent), [`--recent-scope`](CLI‑recent-scope), [`--skip-created-before`](CLI‑skip-created-before), [`--skip-created-after`](CLI‑skip-created-after).
+- Output and secrets: [`--friendly`](CLI‑friendly), [`--no-friendly`](CLI‑no-friendly), [`--no-progress-bar`](CLI‑no-progress-bar), [`--log-level`](CLI‑log-level), [`--password`](CLI‑password), [`--password-file`](CLI‑password-file), [`--password-command`](CLI‑password-command).
 
 - [Configuration](Configuration)
 - [Content Filtering](Content-Filtering)

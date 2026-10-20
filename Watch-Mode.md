@@ -42,7 +42,7 @@ A second signal force-exits.
 
 ## Periodic reconcile
 
-`[watch].reconcile_every_n_cycles = N` runs a media-read/state-write reconcile check every N watch cycles. It catches files deleted from the download directory between syncs. Missing files are marked `failed` so the next sync re-downloads them.
+`[watch].reconcile_every_n_cycles = N` runs a full diagnostic walk every N watch cycles. It reads recorded media paths and warns about missing/truncated files without changing their rows. Use explicit `kei reconcile` to queue that drift. Separately, the automatic bounded pre-cycle drift probe can inspect up to 128 downloaded rows and mark missing/truncated rows failed; it is not this configured full walk.
 
 ```toml
 [watch]

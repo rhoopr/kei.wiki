@@ -67,9 +67,7 @@ When two live photos share the same base filename and size-based deduplication a
 
 Catalogue dimensions and duration are rendition-specific for stills and movies.
 Reconciliation reservations also distinguish rendition and content, retaining
-unselected paths when live resolution changes. Enabling movies after still-only
-downloads can still produce inconsistent companion stems (#773); there is no
-automatic rename/cleanup. See [Upgrade](Upgrade).
+unselected paths when live resolution changes. Stable v0.25.3 includes the demonstrated #773 future companion-stem fix. Previously misnamed companions and duplicates remain; there is no automatic historical rename/cleanup or downstream pairing guarantee. See [Upgrade](Upgrade).
 
 ## Related
 

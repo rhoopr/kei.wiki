@@ -28,16 +28,13 @@ Prints the resolved TOML from the config file, supported env/bootstrap values, r
 
 Runs an interactive wizard and writes a TOML file. By default it writes to `--config`, or `~/.config/kei/config.toml`. Use `-o` / `--output` to write somewhere else.
 
-The wizard can save your password through the same credential backend as `kei password set`. It does not write plaintext passwords to TOML.
+The wizard can save your password through the same credential backend as `kei password set`. It does not write plaintext passwords to TOML. Its final prompt defaults to immediately starting a sync of the saved selection. For a controlled trial, choose manual operation, decline that prompt, then follow [the first-backup lesson](Home#getting-started). Avoid immediate sync against an existing archive.
 
 For accounts with shared libraries, setup defaults to all visible libraries and adds `{library}` to unfiled templates when that keeps primary and shared files separate.
 
 ## Version and upgrade checks
 
-Main builds and release packages can differ. Merging source does not publish
-archives or update Docker `latest` or Homebrew. Read [Upgrade](Upgrade) before
-changing versions; back up state and keep historical migration guides scoped to
-their release. Use [Backup maintenance](Backup-Maintenance) for repair commands.
+Stable guidance here targets v0.25.3. Read [Upgrade](Upgrade) before opening existing state with a newer binary/image. Main and package versions can differ; [Development](Development) is revision-scoped. [Backup maintenance](Backup-Maintenance) distinguishes inspection from explicit repair.
 
 ## Related
 

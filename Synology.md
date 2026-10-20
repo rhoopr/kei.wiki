@@ -1,8 +1,8 @@
 # Synology
 
-kei runs on a Synology NAS via Container Manager (DSM 7.2+). The image is the same multi-arch `ghcr.io/rhoopr/kei:latest` used everywhere else; this page covers the Synology-specific setup so kei's output ends up in the right place and Synology Photos can index it.
+kei runs on a Synology NAS via Container Manager (DSM 7.2+). The draft examples pin the multi-arch stable image `ghcr.io/rhoopr/kei:0.25.3`; this page covers the Synology-specific setup so kei's output ends up in the right place and Synology Photos can index it.
 
-If you just want a working setup and don't need to know why each step exists, follow the [quickstart](#quickstart) below. The rest of the page is reference.
+For a new empty destination, follow the [quickstart](#quickstart) below after reviewing [account compatibility](Authentication). The remaining sections contain task details, reference and background. These DSM/platform instructions were reviewed against source but have not been executed on a physical NAS for this documentation pass.
 
 ## Quickstart
 
@@ -12,12 +12,12 @@ If you just want a working setup and don't need to know why each step exists, fo
 
 3. **Create the kei config directory** under `/volume1/docker/kei/config` (or wherever you keep container configs).
 
-4. **Open Container Manager > Project**, create a new project, and paste this `docker-compose.yml`:
+4. **Prepare the project Compose file** with these mounts and the numeric IDs you checked. Keep unattended startup stopped until password, login and the trial below are complete. Container Manager project controls vary by DSM version; the one-off commands below run on the Docker host in the directory containing this file, not inside a container terminal:
 
     ```yaml
     services:
       kei:
-        image: ghcr.io/rhoopr/kei:latest
+        image: ghcr.io/rhoopr/kei:0.25.3
         container_name: kei
         restart: unless-stopped
         stop_grace_period: 30s
@@ -32,7 +32,7 @@ If you just want a working setup and don't need to know why each step exists, fo
           - /volume1/homes/your-user/Photos/PhotoLibrary/kei:/photos
     ```
 
-5. **Create `/volume1/docker/kei/config/config.toml`:**
+5. **Create `/volume1/docker/kei/config/config.toml` before starting the worker:**
 
     ```toml
     [auth]
@@ -45,27 +45,36 @@ If you just want a working setup and don't need to know why each step exists, fo
     interval = 86400
     ```
 
-6. **Store your iCloud password.** From the DSM terminal or Container Manager's container terminal, with the project running:
+6. **Store your iCloud password before starting the worker.** From a Docker-host terminal in the project directory:
 
     ```sh
-    docker exec -it kei kei password set
+    docker compose run --rm -it kei password set --config /config/config.toml
     ```
 
 7. **Complete first-run 2FA.** Same place:
 
     ```sh
-    docker exec -it kei kei login
+    docker compose run --rm -it kei login --config /config/config.toml
     ```
 
     Approve the 2FA prompt on a trusted Apple device, then enter the code.
 
-8. **Restart the project from Container Manager.** kei picks up the stored credentials and starts syncing. Synology Photos's universal scanner picks up new files via inotify within seconds.
+8. **Try one small foreground sync before service mode.** For this trial, temporarily omit `[watch].interval` from the saved TOML so plain `sync` remains one-shot:
+
+    ```sh
+    docker compose run --rm -it kei sync --config /config/config.toml --recent 10
+    docker compose run --rm kei status --config /config/config.toml
+    ```
+
+    Inspect warnings and pending work, then open expected selected media under the host photo path. Ten asset candidates can produce more or fewer than ten files. Follow the [complete Docker lesson](https://github.com/rhoopr/kei/blob/a2081bfd109993c76f34ac13b12ee15b48c86008/docs/docker-first-backup.md) for checks and credential alternatives.
+
+9. **Restore the intended watch interval, then start the project.** The unattended worker uses the saved selection without the trial's one-run recent cap. Synology Photos indexing is separate from Kei completion; verify it on your DSM/library setup.
 
 That's it for the common case. The rest of this page covers the parts that aren't obvious.
 
 ## Why PUID and PGID matter on Synology
 
-Without these set, kei writes root-owned files into your `/photos` mount. Synology Photos indexes on behalf of a regular user account and won't see those files. See [Docker > Run as a non-root user](Docker#run-as-a-non-root-user-puidpgid) for the general mechanism. The Synology-specific bit: `PUID=1026 PGID=100` matches the first regular DSM user and the `users` group on a default install. Run `id <your-user>` on DSM if you're not sure.
+Without these set, the container runs as root and may leave media that the intended Synology Photos user cannot read. Visibility also depends on DSM permissions and indexing configuration. See [Docker > Run as a non-root user](Docker#run-as-a-non-root-user-puidpgid) for the general mechanism. `PUID=1026 PGID=100` is an example from a default DSM setup, not a universal owner. Always use `id <your-user>` on your NAS and replace the example values.
 
 ## Directory layout choices
 
@@ -83,16 +92,16 @@ Inside that, kei's default `[download].folder_structure = "%Y/%m/%d"` writes yea
 
 Synology DSM defaults to SSH being available only to admins. Two options for running the interactive 2FA prompt:
 
-- **Container Manager terminal.** Open the running container and pick "Terminal > Bash". Run `kei login`. Enter the code when prompted.
-- **SSH.** Enable SSH in Control Panel > Terminal & SNMP, log in as an admin user, then `sudo docker exec -it kei kei login`.
+- **Container Manager terminal.** Check which numeric user the terminal uses before any auth/state-writing command. It must match the owner of `/config`. If the UI cannot select that owner, use the host SSH route below.
+- **SSH on the Docker host.** If you already use an authorized DSM host terminal, run `docker exec -it --user UID:GID kei kei login --config /config/config.toml`. Replace `UID:GID` with the project's actual numeric PUID/PGID, not the SSH administrator's IDs. Use the host's required Docker privileges; this guide does not require changing SSH/security settings for a trial.
 
-Once 2FA is done, kei stores the session in `/config` and reauths automatically until Apple invalidates the session (every few months). Set up a [notification script](#notify-on-session-expiry) so you find out as soon as it does.
+Once 2FA is done, kei stores the session in `/config` and reauths automatically until Apple invalidates the session (with no guaranteed lifetime). Set up a [notification script](#notify-on-session-expiry) so you find out as soon as it does.
 
 ## Sync completion notifications and reindexing
 
-Synology Photos's universal scanner uses inotify and picks up new files within seconds, so for most setups you don't need to do anything explicit. If you want a DSM notification when a sync finishes, set `[notifications].script`.
+Synology Photos commonly uses inotify to discover new files. Timing and visibility depend on DSM, permissions and library configuration; confirm results on your NAS rather than treating an indexing delay as a failed Kei download. If you want a DSM notification when a sync finishes, set `[notifications].script`.
 
-A starter is in the kei repo at [`scripts/notify-synology-photos.sh`](https://github.com/rhoopr/kei/blob/main/scripts/notify-synology-photos.sh). It sends a DSM notification (using the documented `SYNO.Core.Notification.Mail` API, stable since DSM 6) with the sync stats. To use it, drop it in `/volume1/docker/kei/config/notify.sh`, make it executable, and add to your config:
+A starter is in the kei repo at [`scripts/notify-synology-photos.sh`](https://github.com/rhoopr/kei/blob/a2081bfd109993c76f34ac13b12ee15b48c86008/scripts/notify-synology-photos.sh). It sends a DSM notification (using the documented `SYNO.Core.Notification.Mail` API, stable since DSM 6) with the sync stats. To use it, drop it in `/volume1/docker/kei/config/notify.sh`, make it executable, and add to your config:
 
 ```toml
 [notifications]
@@ -105,11 +114,11 @@ For explicit reindexing, the safest path is SSH from the host to the NAS and run
 
 ## Notify on session expiry
 
-When Apple invalidates the session, kei fires a `session_expired` or `2fa_required` event and waits for you to submit a code. Wire `[notifications].script` to a script that filters on `$KEI_EVENT` and posts to DSM Notification Center. The [included Synology example](https://github.com/rhoopr/kei/blob/main/scripts/notify-synology-photos.sh) is a copy-and-adapt starting point.
+When Apple invalidates the session, kei fires a `session_expired` or `2fa_required` event and waits for you to submit a code. Wire `[notifications].script` to a script that filters on `$KEI_EVENT` and posts to DSM Notification Center. The [included Synology example](https://github.com/rhoopr/kei/blob/a2081bfd109993c76f34ac13b12ee15b48c86008/scripts/notify-synology-photos.sh) is a copy-and-adapt starting point.
 
 ## Health checks and metrics port
 
-Container Manager respects the image's `HEALTHCHECK` and surfaces the same `/healthz` and `/metrics` endpoints documented in [Docker > Health checks](Docker#health-checks) and [Prometheus metrics](Docker#prometheus-metrics). Some older DSM 6.x setups used 9090 for Cockpit; if that conflicts, set `[server].port = 9091`, republish the port, and override the Docker healthcheck because the packaged check curls 9090.
+Container Manager respects the image's `HEALTHCHECK` and surfaces the same `/healthz` and `/metrics` endpoints documented in [Docker > Health checks](Docker#health-checks) and [Prometheus metrics](Docker#prometheus-metrics). Some older DSM 6.x setups used 9090 for Cockpit; if that conflicts, set `[server].port = 9091`, set `KEI_HEALTHCHECK_PORT=9091` in the container environment, and publish the intended host port. These are separate settings.
 
 ## Troubleshooting
 
@@ -117,9 +126,9 @@ Container Manager respects the image's `HEALTHCHECK` and surfaces the same `/hea
 
 **Synology Photos doesn't see new files.** Universal scanner may be paused or excluded. Settings > Photos > Library > make sure the path containing kei's output is included. If it is, try a manual reindex via the script above; inotify can lag on heavily loaded volumes.
 
-**Container restart loop with "no stored password".** kei needs a stored password before running headless. Re-run step 5 from the quickstart.
+**Container restart loop with "no stored password".** kei needs a stored password before running headless. Re-run the password-storage step 6 with the same config and intended owner.
 
-**ARM-based DS218j or older.** Image is `linux/arm64`; ARMv7 is not published. Either run on a modern ARM64 unit (DS220+, DS920+, etc.) or build from source on the older NAS.
+**Unsupported CPU architecture.** Published Docker platforms are `linux/amd64` and `linux/arm64`; ARMv7 is not published. Check the exact NAS model against vendor CPU specifications and the image platform. Model names such as DS218j, DS220+ or DS920+ are not interchangeable architecture labels. Source builds and runtime on older NAS models remain unqualified here.
 
 ## Foreground versus unattended authentication
 
@@ -131,10 +140,7 @@ headless prompts. See [Authentication](Authentication) and [Credentials](Credent
 
 ## Version and upgrade checks
 
-Main builds and release packages can differ. Merging source does not publish
-archives or update Docker `latest` or Homebrew. Read [Upgrade](Upgrade) before
-changing versions; back up state and keep historical migration guides scoped to
-their release. Use [Backup maintenance](Backup-Maintenance) for repair commands.
+Stable guidance here targets v0.25.3. Read [Upgrade](Upgrade) before opening existing state with a newer binary/image. Main and package versions can differ; [Development](Development) is revision-scoped. [Backup maintenance](Backup-Maintenance) distinguishes inspection from explicit repair.
 
 ## Related
 

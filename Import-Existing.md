@@ -2,6 +2,8 @@
 
 Scan a local directory and mark matching iCloud assets as already downloaded in the state database. The next sync skips those files instead of re-downloading them.
 
+Use the same account, realm and configuration as your worker. Opening owned state with a newer binary can migrate it, even for local inspection or an import preview. Read [Upgrade](Upgrade) and take the matched cold backup first; older unowned databases need [account-state adoption](Migrate-State).
+
 ## Usage
 
 Put the directory and path-shaping settings in TOML:
@@ -18,16 +20,16 @@ folder_structure = "%Y/%m/%d"
 resolution = "original"
 ```
 
-Then run:
-
-```sh
-kei import-existing --config ~/.config/kei/config.toml
-```
-
-Dry run first when you're not sure the config matches the tree:
+Preserve the existing archive and state, stop other writers, and preview before actual adoption:
 
 ```sh
 kei import-existing --config ~/.config/kei/config.toml --dry-run
+```
+
+Inspect matched and unmatched results and fix path differences first. A preview still authenticates/enumerates and can initialize or migrate owned state. Once the results match your intended archive, adopt with:
+
+```sh
+kei import-existing --config ~/.config/kei/config.toml
 ```
 
 ## When to use it
@@ -78,7 +80,7 @@ Explicit albums and smart folders are collection-scoped here too. A named album 
 | `--config` | TOML config path |
 | `--library` | One-run library scope for import. Same grammar as `[filters].libraries` |
 | `--recent` | Only check N recent assets. Count form only; the `30d` days form is sync-only |
-| `--dry-run` | Report matches without writing state rows |
+| `--dry-run` | Report matches without writing adoption rows; state opening can still migrate |
 | `--strict` | Verify a cloud prefix before adopting |
 | `--force-empty` | Override the empty-library safety guard |
 | `--no-progress-bar` | Disable progress bar |

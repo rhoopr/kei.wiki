@@ -2,6 +2,8 @@
 
 Show a summary of the state database: total assets, download counts, service status, and last sync time.
 
+Use the same account, realm and configuration as your worker. Opening owned state with a newer binary can migrate it, even for local inspection or an import preview. Read [Upgrade](Upgrade) and take the matched cold backup first; older unowned databases need [account-state adoption](Migrate-State).
+
 ## Usage
 
 ```sh

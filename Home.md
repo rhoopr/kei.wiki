@@ -4,42 +4,47 @@ kei syncs iCloud Photos media to local storage.
 
 > Coming from Python icloudpd? See [Migration from Python](Migration-from-Python).
 >
-> Upgrading from v0.21 or older? See [v0.22 Migration](v0.22-Migration).
+> Upgrading an existing Kei install? Read [Upgrade](Upgrade) before opening state. The historical [v0.22 mapping](v0.22-Migration) covers its named release.
 >
-> Upgrading from v0.19 or older? See [v0.20 Migration](v0.20-Migration).
+> Older flags and environment settings are mapped in [v0.20 Migration](v0.20-Migration); continue through the current upgrade procedure afterward.
 >
 > See [Releases](https://github.com/rhoopr/kei/releases) for the current version.
 
 ## Getting Started
 
+Choose the route that matches your data. These lessons and operator guides are pinned to stable v0.25.3; check `kei --version` before following them.
+
+| Your situation | Start here |
+|---|---|
+| New native installation | [Make a small first backup](https://github.com/rhoopr/kei/blob/a2081bfd109993c76f34ac13b12ee15b48c86008/README.md#make-a-small-first-backup) after reviewing [compatibility and storage](https://github.com/rhoopr/kei/blob/a2081bfd109993c76f34ac13b12ee15b48c86008/README.md#before-you-install) |
+| New Docker or NAS installation | [First backup with Docker](https://github.com/rhoopr/kei/blob/a2081bfd109993c76f34ac13b12ee15b48c86008/docs/docker-first-backup.md); [Synology](Synology) adds DSM-specific paths and permissions |
+| Existing Python or other photo archive | [Migration from Python](Migration-from-Python) and an [import preview](Import-Existing) before syncing |
+| Existing Kei installation | [Upgrade](Upgrade) before opening state; v0.24.x and older may need [account-state adoption](Migrate-State) |
+
+For native installation, see [Install](Install), then check:
+
 ```sh
-# Homebrew (macOS and Linux)
-brew install rhoopr/kei/kei
-
-# Generate a TOML config
-kei config setup
-
-# Run one sync
-kei sync
+kei --version
+kei --help
 ```
 
-A minimal `~/.config/kei/config.toml`:
+Use a fresh writable destination for a trial. In `kei config setup`, choose manual operation and answer **no** when asked to start the first sync: that prompt defaults to **yes** and can start the whole saved selection. The native lesson then uses `kei sync --recent 10`, inspects selected media and recorded progress, and expands the selection deliberately. A recent-assets limit counts candidates, not exact output files or a complete backup.
+
+Have your Apple Account password and trusted device ready. SMS-only 2FA, app-specific passwords, and accounts with registered hardware security keys are unsupported. Kei requires iCloud Photos web access and ADP disabled. Disabling ADP changes the protection of the data categories it covers; [read the consequence](Authentication#advanced-data-protection-adp) before deciding. If you want ADP to remain enabled, Kei cannot back up that library.
+
+A minimal `~/.config/kei/config.toml` for a new native trial is:
 
 ```toml
 [auth]
 username = "you@example.com"
 
 [download]
-directory = "/photos"
+directory = "~/Photos/kei-first-backup"
 ```
 
-Docker users mount the same file at `/config/config.toml`. See [Docker](Docker).
+Docker uses container paths instead: mount the configuration at `/config/config.toml` and set the container download directory to `/photos`. Follow the Docker lesson for both persistent mounts, credential setup and a one-shot trial before starting a worker.
 
-See [Install](Install) for pre-built binaries, source builds, Docker, and the FreeBSD `--no-default-features` build.
-
-Use `--dry-run` to preview one run. Use `kei login` to verify credentials without starting a download.
-
-> kei requires ADP to be off and "Access iCloud Data on the Web" to be on. See [Authentication](Authentication#advanced-data-protection-adp).
+Use `kei login` to sign in without downloading media. [Preview modes](CLI‑dry-run) still authenticate and can create runtime artifacts; they are not a cold-backup step.
 
 ## Source model
 
@@ -62,11 +67,11 @@ kei uses subcommands for different operations. Run `kei sync` to start a sync; r
 | [`list`](List) | List albums (`albums`) or libraries (`libraries`) |
 | [`password`](Password) | Manage stored credentials (`set`, `clear`, `backend`) |
 | [`reset`](Reset) | Clear session (`session`), state database (`state`), or sync tokens (`sync-token`) |
-| [`migrate-state`](https://github.com/rhoopr/kei/blob/3878cb4bb6d52026ffcf672258c48e8efd5abd4b/docs/account-state-migration.md) | Adopt verified legacy account state after fresh login (development) |
+| [`migrate-state`](Migrate-State) | Adopt explicitly confirmed legacy account state after fresh login (stable since v0.25.0) |
 | [`config`](Config) | Show resolved config (`show`) or run the setup wizard (`setup`) |
 | [`status`](Status) | Show sync status and database summary |
 | [`doctor`](Doctor) | Run redacted local diagnostics for support |
-| [`support-export`](https://github.com/rhoopr/kei/blob/5de18a07119dd26a71ac7bc3c1f1d16a06e63d58/docs/support-export.md) | Collect a privacy-safe offline support file (available in main; older releases may lack this command) |
+| [`support-export`](Support) | Collect an offline support file for local review (available in v0.25.3; older releases may lack it) |
 | [`manifest`](Manifest) | Export the local state catalog without contacting iCloud |
 | [`import-existing`](Import-Existing) | Import existing local files into the state database |
 | [`verify`](Verify) | Verify downloaded files exist and optionally check checksums |
@@ -77,7 +82,7 @@ kei uses subcommands for different operations. Run `kei sync` to start a sync; r
 
 ## Common runtime flags
 
-These apply broadly and are still CLI flags:
+These remain CLI flags; availability depends on the command. Friendly-mode toggles belong to `sync`, and password sources belong to commands that authenticate. Use command-specific help and the linked reference.
 
 | Flag | Description |
 |------|-------------|
@@ -117,12 +122,12 @@ Persistent sync settings live in [Configuration](Configuration).
 
 ## Current operator guides
 
-These guides describe the v0.24 source candidate, not a published release.
-They link to the reviewed documentation in [PR #820](https://github.com/rhoopr/kei/pull/820)
-while its merge is pending. Check [Upgrade](Upgrade) against your installed version.
+Use the procedure for your installed release. Stable v0.25.3 uses account-bound state and schema 35. Take a matched cold backup before a newer binary opens state; even `status` can migrate an owned database.
 
-- [Upgrade and compatibility](Upgrade)
-- [Backup maintenance and recovery](Backup-Maintenance)
-- [Metadata output and safe refusals](Metadata-Output)
+- [Upgrade and compatibility](Upgrade): origin-version choices, account adoption and rollback.
+- [Backup maintenance and recovery](Backup-Maintenance): choose an inspection or explicit repair.
+- [Metadata output and safe refusals](Metadata-Output): capabilities, opt-in writes and preservation limits.
+- [Incomplete backups](Incomplete-Backups): indexing, held checkpoints and pending work.
+- [Get help](Support): collect existing evidence offline and review it before sharing.
 
-Historical migration pages apply only to their named versions.
+Historical migration pages apply only to their named versions. [Development features](Development) are pinned separately and are not v0.25.3 instructions.

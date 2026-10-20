@@ -42,7 +42,7 @@ Without `--yes`, the command prompts on a TTY, warning that the next sync re-enu
 
 ## Flags
 
-Common runtime flags such as `--config`, `--log-level`, `--friendly`, and `--no-friendly` apply to this command.
+Global `--config`, `--log-level`, and `--verbose` apply to this command. Friendly-mode toggles belong to `sync`.
 
 ## Session-only recovery
 

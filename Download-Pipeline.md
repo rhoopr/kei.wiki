@@ -12,7 +12,7 @@ On subsequent runs, the pipeline checks for changes using a CloudKit sync token 
 
 ## Concurrent Downloads
 
-Multiple files can be downloaded simultaneously. Set `[download].threads` in TOML. Concurrent full-enumeration passes can exceed this intended maximum (#817); do not treat it as a measured global cap. Downloads use `buffer_unordered` - files complete in whatever order they finish, not the order they were started.
+Multiple files can be downloaded simultaneously. Set `[download].threads` in TOML. Stable v0.25.3 divides the total worker budget across concurrent full-enumeration passes, rounding down. The historical #817 budget defect is fixed in this release. Downloads use `buffer_unordered` - files complete in whatever order they finish, not the order they were started.
 
 ## Separate Download Client
 
@@ -55,7 +55,7 @@ Once re-authenticated, the download pass resumes. Already-downloaded files are n
 
 ## Download Verification
 
-Every download is verified against the expected file size (from both the `Content-Length` header and the API's `size` field) and validated for correct content type using magic byte checks (JPEG, HEIC, PNG, MOV, etc.). HTML and JSON error pages served by Apple's CDN are detected and rejected with an automatic retry.
+Downloads check expected sizes and recognize known media signatures. A non-error media signature mismatch warns and can still be saved; HTML/JSON CDN error payloads are hard-rejected. These CDN error payloads trigger retry. See [Content Validation](Content-Validation) for the exact boundary.
 
 > **Note:** Apple's `fileChecksum` field in the CloudKit API is an MMCS (MobileMe Chunked Storage) compound signature used for internal chunk routing - it is not a SHA-1 or SHA-256 content hash. It cannot be used to verify downloaded file content. File integrity after download is checked by `verify --checksums`, which compares a locally-computed SHA-256 (stored at download time) against the file on disk.
 
@@ -122,7 +122,7 @@ After each cycle, kei logs a human-readable summary:
 50 downloaded, 350 skipped, 0 failed (400 total)
 ```
 
-Issue #818 can undercount transfer bytes and media-type counters in streaming runs. Related reports/metrics are not authoritative totals. Zero failed downloads also does not clear metadata or state failures.
+Stable v0.25.3 includes #887, which fixed the demonstrated #818 streaming transfer/media counter aggregation defect. Historical reports from affected builds remain affected; corrected counters still do not prove completeness or clear metadata/state failures.
 
 For machine-readable output with per-reason skip breakdowns and byte totals, set `[report].json`. The same stats are available to notification scripts as environment variables.
 

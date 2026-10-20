@@ -25,7 +25,7 @@ Trailing newlines are stripped. The file should contain only the password.
 ```yaml
 services:
   kei:
-    image: ghcr.io/rhoopr/kei:latest
+    image: ghcr.io/rhoopr/kei:0.25.3
     secrets:
       - icloud_password
     command:

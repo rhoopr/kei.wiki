@@ -23,7 +23,7 @@ kei sync --only-print-filenames | grep '\.MOV$'
 - Available on `sync` and `service run`
 - Not available in TOML
 
-kei authenticates, enumerates, applies filters, derives paths, and prints each path that would be written. It doesn't create files, write state rows, or advance sync tokens.
+kei authenticates, enumerates, applies filters, derives paths, and prints planned paths without media downloads. It uses normal non-dry-run initialization, including runtime/auth files and opening owned state, which can migrate it. Print-only is not a no-write substitute for a cold backup.
 
 This mode forces machine output. Friendly UI is disabled automatically.
 

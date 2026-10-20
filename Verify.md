@@ -2,6 +2,8 @@
 
 Check that downloaded files still exist on disk and optionally verify their content.
 
+Use the same account, realm and configuration as your worker. Opening owned state with a newer binary can migrate it, even for local inspection or an import preview. Read [Upgrade](Upgrade) and take the matched cold backup first; older unowned databases need [account-state adoption](Migrate-State).
+
 ## Usage
 
 ```sh
@@ -19,7 +21,7 @@ kei verify --checksums
 
 Without `--checksums`, verify reads the state database and checks that each file marked as `downloaded` exists at its `local_path`. Missing files are reported.
 
-With `--checksums`, it also computes the SHA-256 of each file and compares it against the hash stored at download time. This catches files that exist but have been modified or corrupted since download.
+With `--checksums`, it computes SHA-256 where a local checksum baseline exists and compares it with that stored value. Rows without a baseline skip the hash comparison even though the current summary counts them as verified. A clean result therefore does not establish that every file was hashed, that the selected scope covers iCloud, or that damaged files can be restored.
 
 ## Evidence limits
 

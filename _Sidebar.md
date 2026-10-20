@@ -1,10 +1,8 @@
 **Start and recover**
 
-> Guide links labeled "Draft" point to unmerged [PR #1018](https://github.com/rhoopr/kei/pull/1018), pinned to its documentation revision. Their procedures target released v0.25.3 behavior; they are not released documentation. Other release links remain pinned to v0.25.3.
-
 - [[Home]]
 - [Small native backup](https://github.com/rhoopr/kei/blob/a2081bfd109993c76f34ac13b12ee15b48c86008/README.md#make-a-small-first-backup)
-- [Draft: First Docker backup](https://github.com/rhoopr/kei/blob/17954394a826c33604b34c78147778ab4657c5c4/docs/docker-first-backup.md)
+- [First Docker backup](https://github.com/rhoopr/kei/blob/2c59e9962ea926b810abc814ab34aeea3658d08a/docs/docker-first-backup.md)
 - [[Existing media archive|Migration-from-Python]]
 - [[Upgrade]] / [[Account-state adoption|Migrate-State]]
 - [[Incomplete backups|Incomplete-Backups]]

@@ -1,7 +1,5 @@
 # kei Documentation
 
-> Guide links labeled "Draft" point to unmerged [PR #1018](https://github.com/rhoopr/kei/pull/1018), pinned to its documentation revision. Their procedures target released v0.25.3 behavior; they are not released documentation. Other release links remain pinned to v0.25.3.
-
 kei syncs iCloud Photos media to local storage.
 
 > Coming from Python icloudpd? See [Migration from Python](Migration-from-Python).
@@ -14,12 +12,12 @@ kei syncs iCloud Photos media to local storage.
 
 ## Getting Started
 
-Choose the route that matches your data. These lessons and operator guides are pinned to stable v0.25.3; check `kei --version` before following them.
+Choose the route that matches your data. These lessons and operator guides describe stable v0.25.3; links pin their documentation revision. Check `kei --version` before following them.
 
 | Your situation | Start here |
 |---|---|
 | New native installation | [Make a small first backup](https://github.com/rhoopr/kei/blob/a2081bfd109993c76f34ac13b12ee15b48c86008/README.md#make-a-small-first-backup) after reviewing [compatibility and storage](https://github.com/rhoopr/kei/blob/a2081bfd109993c76f34ac13b12ee15b48c86008/README.md#before-you-install) |
-| New Docker or NAS installation | [Draft: First backup with Docker](https://github.com/rhoopr/kei/blob/17954394a826c33604b34c78147778ab4657c5c4/docs/docker-first-backup.md); [Synology](Synology) adds DSM-specific paths and permissions |
+| New Docker or NAS installation | [First backup with Docker](https://github.com/rhoopr/kei/blob/2c59e9962ea926b810abc814ab34aeea3658d08a/docs/docker-first-backup.md); [Synology](Synology) adds DSM-specific paths and permissions |
 | Existing Python or other photo archive | [Migration from Python](Migration-from-Python) and an [import preview](Import-Existing) before syncing |
 | Existing Kei installation | [Upgrade](Upgrade) before opening state; v0.24.x and older may need [account-state adoption](Migrate-State) |
 
@@ -95,7 +93,7 @@ These remain CLI flags; availability depends on the command. Friendly-mode toggl
 | `-p, --password` | One-run password input. Prefer safer sources when possible |
 | `--password-file` | Read the password from a file or Docker secret |
 | `--password-command` | Read the password from an external command |
-| `--dry-run` | Preview without writing files or state |
+| `--dry-run` | Preview selected work; authentication and runtime effects remain |
 | `--only-print-filenames` | Print planned paths for scripting |
 | `--retry-failed` | Re-sync only previously failed assets |
 | `--recent`, `--recent-scope`, `--skip-created-before`, `--skip-created-after` | One-run date or recency scope |

@@ -1,8 +1,6 @@
 # Synology
 
-> Guide links labeled "Draft" point to unmerged [PR #1018](https://github.com/rhoopr/kei/pull/1018), pinned to its documentation revision. Their procedures target released v0.25.3 behavior; they are not released documentation. Other release links remain pinned to v0.25.3.
-
-kei runs on a Synology NAS via Container Manager (DSM 7.2+). The draft examples pin the multi-arch stable image `ghcr.io/rhoopr/kei:0.25.3`; this page covers the Synology-specific setup so kei's output ends up in the right place and Synology Photos can index it.
+kei runs on a Synology NAS via Container Manager (DSM 7.2+). The examples pin the multi-arch stable image `ghcr.io/rhoopr/kei:0.25.3`; this page covers the Synology-specific setup so kei's output ends up in the right place and Synology Photos can index it.
 
 For a new empty destination, follow the [quickstart](#quickstart) below after reviewing [account compatibility](Authentication). The remaining sections contain task details, reference and background. These DSM/platform instructions were reviewed against source but have not been executed on a physical NAS for this documentation pass.
 
@@ -68,7 +66,7 @@ For a new empty destination, follow the [quickstart](#quickstart) below after re
     docker compose run --rm kei status --config /config/config.toml
     ```
 
-    Inspect warnings and pending work, then open expected selected media under the host photo path. Ten asset candidates can produce more or fewer than ten files. Follow the [Draft: complete Docker lesson](https://github.com/rhoopr/kei/blob/17954394a826c33604b34c78147778ab4657c5c4/docs/docker-first-backup.md) for checks and credential alternatives.
+    Inspect warnings and pending work, then open expected selected media under the host photo path. Ten asset candidates can produce more or fewer than ten files. Follow the [complete Docker lesson](https://github.com/rhoopr/kei/blob/2c59e9962ea926b810abc814ab34aeea3658d08a/docs/docker-first-backup.md) for checks and credential alternatives.
 
 9. **Restore the intended watch interval, then start the project.** The unattended worker uses the saved selection without the trial's one-run recent cap. Synology Photos indexing is separate from Kei completion; verify it on your DSM/library setup.
 

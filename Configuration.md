@@ -1,7 +1,5 @@
 # Configuration
 
-> Guide links labeled "Draft" point to unmerged [PR #1018](https://github.com/rhoopr/kei/pull/1018), pinned to its documentation revision. Their procedures target released v0.25.3 behavior; they are not released documentation. Other release links remain pinned to v0.25.3.
-
 TOML is the primary place for durable settings.
 
 Use CLI flags for one run. Use env vars for secrets, config path/bootstrap, process-manager glue, and tests.
@@ -61,7 +59,7 @@ Every field is optional unless a command needs it. `sync` and `import-existing` 
 | `download.folder_structure_smart_folders` | `{smart-folder}` | strftime template plus optional leading `{library}` and leading `{smart-folder}` | Directory template for smart-folder passes. |
 | `download.threads` | `10`; `1` when `bandwidth_limit` is set and `threads` is unset | Integer `1..64` | Total worker maximum across active passes; full enumeration divides the budget across concurrent passes, rounding down. |
 | `download.bandwidth_limit` | unset | Positive byte rate with optional `K`, `M`, `G`, `Ki`, `Mi`, `Gi` suffix | Caps total download throughput. |
-| `download.legacy_preservation_allow_hardlinks` | `false` | `true`, `false`; TOML only | Waives a legacy-preservation link-count check; shared inodes still need external-writer coordination and can receive timestamp changes. Read [Draft: the trust limits](https://github.com/rhoopr/kei/blob/17954394a826c33604b34c78147778ab4657c5c4/docs/backup-maintenance.md#legacy-preservation-and-hardlinks). |
+| `download.legacy_preservation_allow_hardlinks` | `false` | `true`, `false`; TOML only | Waives a legacy-preservation link-count check; shared inodes still need external-writer coordination and can receive timestamp changes. Read [the trust limits](https://github.com/rhoopr/kei/blob/2c59e9962ea926b810abc814ab34aeea3658d08a/docs/backup-maintenance.md#legacy-preservation-and-hardlinks). |
 | `download.temp_suffix` | `.kei-tmp` | Filename suffix string | Suffix for partial media downloads; metadata writers use separate unique names. Cleanup requires ownership evidence. |
 | `download.retry.per_transfer` | `3` | Integer `0..100` | Retries inside a single transfer. |
 | `download.retry.per_asset` | `10` | Integer `0` or greater; `0` disables the cap | Lifetime cap on download attempts per asset across sync runs. |

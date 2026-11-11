@@ -1,5 +1,7 @@
 # Service
 
+Version note: the registration and removal procedures on this page describe stable v0.25.3. The v0.30.0-beta.1 candidate removed `kei install` and `kei uninstall`, while retaining `kei service run` and `kei service status`. Manage existing registrations with the host service manager. Read the [beta upgrade guide](https://github.com/rhoopr/kei/blob/43c900b8b3e065aa86d79856b4f97965b60ee2d9/docs/v0.30.0-beta.1-upgrade.md) before opening existing state.
+
 `kei install` registers a background worker. Windows SCM and Linux system services can start at boot; macOS uses your login-session LaunchAgent, and Linux user services depend on login/linger configuration. This page explains what runs after `kei install`, what each platform writes, and how to inspect or control the worker from native tools.
 
 Install the binary and finish a [small trial](Home#getting-started) first. [Register the worker](#register-the-worker) below only when the saved selection and credential source are ready.

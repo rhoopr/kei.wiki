@@ -58,7 +58,7 @@ kei uses a small CLI surface:
 
 ## Commands
 
-kei uses subcommands for different operations. Run `kei sync` to start a sync; running `kei` by itself prints top-level help. Run `kei <command> --help` for command-specific options and a link to the full guide.
+This table describes the v0.30.0-beta.1 candidate. Qualification is still in progress; see the [beta upgrade guide](https://github.com/rhoopr/kei/blob/43c900b8b3e065aa86d79856b4f97965b60ee2d9/docs/v0.30.0-beta.1-upgrade.md) before testing existing state. The stable lessons above remain version-specific. Run `kei sync` to start a sync; running `kei` by itself prints top-level help. Run `kei <command> --help` for command-specific options.
 
 | Command | Description |
 |---------|-------------|
@@ -76,9 +76,35 @@ kei uses subcommands for different operations. Run `kei sync` to start a sync; r
 | [`import-existing`](Import-Existing) | Import existing local files into the state database |
 | [`verify`](Verify) | Verify downloaded files exist and optionally check checksums |
 | [`reconcile`](Reconcile) | Mark missing/truncated files in state; existing-file replacement needs explicit repair |
-| [`install`](Install#registering-kei-as-a-service) | Register a background service |
-| [`uninstall`](Service#removing-the-service) | Remove the registered background service; `--purge` also removes state and credentials |
 | [`service`](Service) | Run the service worker or inspect service registration |
+
+## Earlier service registration commands
+
+Stable v0.25.3 also provides [`install`](Install#registering-kei-as-a-service) to register a background service and [`uninstall`](Service#removing-the-service) to remove it. Those commands were removed in v0.30.0-beta.1. The beta retains `service run` and `service status`; use the service manager to manage an existing registration. Do not follow older installer or purge examples with the beta binary.
+
+## Stable v0.25.3 commands
+
+Use this table with the stable v0.25.3 lessons and guides above.
+
+| Command | Description |
+|---------|-------------|
+| [`sync`](Sync) | Download photos from iCloud |
+| [`login`](Login) | Authenticate and complete 2FA |
+| [`list`](List) | List albums or libraries |
+| [`password`](Password) | Manage stored credentials |
+| [`reset`](Reset) | Clear session, state, or sync tokens |
+| [`migrate-state`](Migrate-State) | Adopt explicitly confirmed legacy account state |
+| [`config`](Config) | Show configuration or run setup |
+| [`status`](Status) | Show sync status |
+| [`doctor`](Doctor) | Run local diagnostics |
+| [`support-export`](Support) | Collect an offline support file |
+| [`manifest`](Manifest) | Export the local state catalog |
+| [`import-existing`](Import-Existing) | Import existing local files |
+| [`verify`](Verify) | Verify local files |
+| [`reconcile`](Reconcile) | Mark missing or truncated files in state |
+| [`install`](Install#registering-kei-as-a-service) | Register a background service |
+| [`uninstall`](Service#removing-the-service) | Remove a service registration |
+| [`service`](Service) | Run the worker or inspect registration |
 
 ## Common runtime flags
 

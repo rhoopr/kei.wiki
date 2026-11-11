@@ -2,6 +2,8 @@
 
 kei ships as a single binary. Choose an install path and check its version and build features. Main and published packages can differ.
 
+For v0.30.0-beta.1, follow the [beta upgrade guide](https://github.com/rhoopr/kei/blob/43c900b8b3e065aa86d79856b4f97965b60ee2d9/docs/v0.30.0-beta.1-upgrade.md). This candidate is opt-in and is still being qualified. The `kei install` and `kei uninstall` service-registration commands described below belong to older releases and are absent from the beta; `service run` and `service status` remain available.
+
 ## Homebrew (macOS and Linux)
 
 ```sh

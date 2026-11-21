@@ -116,6 +116,8 @@ See [State Tracking](State-Tracking#full-enumeration-reasons) for the sync-token
 
 ## Prometheus metrics
 
+See [Monitor kei with Prometheus and Grafana](Prometheus-and-Grafana) for a scrape configuration and three dashboard panels.
+
 The HTTP server exposes `/metrics` when watch or service mode is running:
 
 ```toml

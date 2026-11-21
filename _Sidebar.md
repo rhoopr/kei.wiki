@@ -45,6 +45,7 @@
 - [[Content Filtering|Content-Filtering]]
 - [[Retry & Resilience|Retry]]
 - [[Reports and Metrics|Reports-and-Metrics]]
+- [[Prometheus and Grafana|Prometheus-and-Grafana]]
 - [[Watch Mode|Watch-Mode]]
 - [[Service]]
 - [[EXIF Handling|Exif]]

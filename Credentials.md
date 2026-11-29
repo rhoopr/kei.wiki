@@ -8,7 +8,7 @@ These are checked in order. The first one that provides a value wins.
 
 | Source | Flag / env var | When it's evaluated |
 |--------|---------------|---------------------|
-| CLI flag | `--password` or `ICLOUD_PASSWORD` | Once at startup |
+| Direct input (not recommended) | `--password` or `ICLOUD_PASSWORD` | Once at startup |
 | File | `--password-file` | Each auth attempt |
 | Command (Unix only; unsupported on native Windows) | `--password-command` | Each auth attempt |
 | Credential store | `--save-password` or `password set` | Each auth attempt |
@@ -82,12 +82,7 @@ secrets:
     file: ./icloud_password.txt
 ```
 
-**Environment variable** (least secure - visible in `docker inspect`)
-
-```yaml
-environment:
-  - ICLOUD_PASSWORD=${ICLOUD_PASSWORD}
-```
+**Not recommended: environment variable.** kei still reads `ICLOUD_PASSWORD`, but don't put the password in the Compose `environment:` section. Anyone who can run `docker inspect` on the host can read it there. Use the credential store or a Docker secret instead.
 
 ## Recommendations
 
@@ -105,7 +100,7 @@ Regardless of source, passwords are handled as `SecretString` values internally.
 
 Redaction also covers passwords that are split across adjacent log writes. If a password file is missing or secure at startup and later becomes readable but too permissive, kei still warns at the time it can inspect the file.
 
-Plaintext `[auth].password` is not supported. Use `kei password set`, `[auth].password_file`, `[auth].password_command`, or `ICLOUD_PASSWORD` for automation.
+Plaintext `[auth].password` is not supported. Use `kei password set`, or for unattended runs `[auth].password_file` or `[auth].password_command`.
 
 ## Set a stored password without a terminal
 
@@ -115,8 +110,9 @@ kei password --password-command 'op read op://vault/icloud/password' set
 ```
 
 Choose one source. Without a usable source, headless `password set` fails before
-prompting. Prefer the credential store, file, or command over direct password
-arguments. Direct password inputs remain supported; #678 has not removed them.
+prompting. `--password` and `ICLOUD_PASSWORD` still work, but they expose the
+password in process listings, shell history or `docker inspect`. Use the
+credential store, a password file or a password command instead.
 
 ## Related
 

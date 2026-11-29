@@ -102,7 +102,7 @@ Every field is optional unless a command needs it. `sync` and `import-existing` 
 | `ui.progress_bar` | `true` | `true`, `false` | Durable progress-bar preference. `--no-progress-bar` can still disable it for one run. |
 | `import.strict` | `false` | `true`, `false` | During import-existing, verifies a cloud prefix before adopting same-name, same-size files. |
 
-Plaintext `[auth].password` is not supported. Use `kei password set`, `[auth].password_file`, `[auth].password_command`, or `ICLOUD_PASSWORD` for automation.
+Plaintext `[auth].password` is not supported. Use `kei password set`, or for unattended runs `[auth].password_file` or `[auth].password_command`.
 
 ## One-run flags
 

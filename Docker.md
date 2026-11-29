@@ -100,12 +100,7 @@ secrets:
 
 ### Environment variable
 
-```yaml
-environment:
-  - ICLOUD_PASSWORD=${ICLOUD_PASSWORD}
-```
-
-This is the least private option because `docker inspect` can show env vars.
+Not recommended. kei still reads `ICLOUD_PASSWORD`, but anyone who can run `docker inspect` on the host can read environment variables. Use a [stored credential](#stored-credential) or a [Docker secret](#docker-secret) instead.
 
 ## First login and 2FA
 
